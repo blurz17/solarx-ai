@@ -8,7 +8,7 @@ echo ==================================================
 echo.
 
 echo [1/3] Python inference service on http://127.0.0.1:8001 ...
-start "SolarX AI (Python)" /D "%~dp0" cmd /k "set OPENBLAS_NUM_THREADS=1 && set OMP_NUM_THREADS=1 && python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001"
+start "SolarX AI (Python)" /D "%~dp0" cmd /k "set OPENBLAS_NUM_THREADS=1 && set OMP_NUM_THREADS=1 && python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001"
 
 echo [2/3] ASP.NET Core API on http://127.0.0.1:8000 ...
 start "SolarX API (.NET)" /D "%~dp0" cmd /k "dotnet watch --project src\SolarX.Api run"
