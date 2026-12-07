@@ -1,0 +1,12 @@
+{
+  "success": true,
+  "algorithm_used": "Gradient Boosting",
+  "actual_ac_power": 720.0,
+  "expected_ac_power": 812.62,
+  "power_loss": 92.62,
+  "loss_percentage": 11.4,
+  "performance_ratio": 0.886,
+  "status": "WARNING (SOILING / THERMAL)",
+  "diagnosis": "Moderate underperformance (11.4% gap) not explained by weather — typical of dust/soiling or partial shading.",
+  "recommendation": "Schedule panel washing/cleaning and inspect nearby shading obstacles."
+}

@@ -1,0 +1,127 @@
+{
+  "total_models": 4,
+  "default_algorithm": "Gradient Boosting",
+  "algorithms": [
+    "Gradient Boosting",
+    "XGBoost",
+    "Random Forest",
+    "Linear Regression"
+  ],
+  "target": "AC_POWER",
+  "features": [
+    "IRRADIATION",
+    "MODULE_TEMPERATURE",
+    "AMBIENT_TEMPERATURE",
+    "TEMP_DIFF",
+    "relative_humidity_2m",
+    "cloud_cover",
+    "wind_speed_10m",
+    "HOUR_SIN",
+    "HOUR_COS"
+  ],
+  "benchmarks": [
+    {
+      "name": "Gradient Boosting",
+      "is_winner": true,
+      "train_mae": 98.45,
+      "val_mae": 86.69,
+      "test_mae": 86.5,
+      "train_rmse": 206.12,
+      "val_rmse": 181.77,
+      "test_rmse": 178.8,
+      "train_r2": 0.741,
+      "val_r2": 0.7402,
+      "test_r2": 0.7394,
+      "notes": "Selected Production Winner — lowest MAE/RMSE and zero overfitting."
+    },
+    {
+      "name": "Random Forest",
+      "is_winner": false,
+      "train_mae": 95.62,
+      "val_mae": 92.44,
+      "test_mae": 88.77,
+      "train_rmse": 205.45,
+      "val_rmse": 191.38,
+      "test_rmse": 183.37,
+      "train_r2": 0.7427,
+      "val_r2": 0.712,
+      "test_r2": 0.7259,
+      "notes": "Strong ensemble of 100 decision trees (max_depth=10)."
+    },
+    {
+      "name": "XGBoost",
+      "is_winner": false,
+      "train_mae": 94.79,
+      "val_mae": 87.53,
+      "test_mae": 90.42,
+      "train_rmse": 203.38,
+      "val_rmse": 182.25,
+      "test_rmse": 181.7,
+      "train_r2": 0.7478,
+      "val_r2": 0.7388,
+      "test_r2": 0.7309,
+      "notes": "Boosted trees (200 estimators, lr=0.05) — close runner-up on validation."
+    },
+    {
+      "name": "Linear Regression",
+      "is_winner": false,
+      "train_mae": 138.14,
+      "val_mae": 115.58,
+      "test_mae": 122.67,
+      "train_rmse": 240.04,
+      "val_rmse": 202.81,
+      "test_rmse": 193.7,
+      "train_r2": 0.6487,
+      "val_r2": 0.6765,
+      "test_r2": 0.6942,
+      "notes": "Linear baseline wrapped in a StandardScaler pipeline."
+    }
+  ],
+  "feature_importances": [
+    {
+      "feature": "IRRADIATION",
+      "label": "Solar Irradiation",
+      "importance": 0.946
+    },
+    {
+      "feature": "wind_speed_10m",
+      "label": "Wind Speed (10m)",
+      "importance": 0.015
+    },
+    {
+      "feature": "AMBIENT_TEMPERATURE",
+      "label": "Ambient Air Temp",
+      "importance": 0.011
+    },
+    {
+      "feature": "MODULE_TEMPERATURE",
+      "label": "Panel Module Temp",
+      "importance": 0.008
+    },
+    {
+      "feature": "TEMP_DIFF",
+      "label": "Thermal Buildup (Module - Air)",
+      "importance": 0.007
+    },
+    {
+      "feature": "cloud_cover",
+      "label": "Cloud Cover",
+      "importance": 0.005
+    },
+    {
+      "feature": "relative_humidity_2m",
+      "label": "Relative Humidity",
+      "importance": 0.004
+    },
+    {
+      "feature": "HOUR_SIN",
+      "label": "Hour Cyclical (Sin)",
+      "importance": 0.002
+    },
+    {
+      "feature": "HOUR_COS",
+      "label": "Hour Cyclical (Cos)",
+      "importance": 0.002
+    }
+  ]
+}

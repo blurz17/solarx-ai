@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "version": "1.0.0",
+  "models_loaded": true,
+  "default_algorithm": "Gradient Boosting",
+  "algorithms_available": [
+    "Gradient Boosting",
+    "XGBoost",
+    "Random Forest",
+    "Linear Regression"
+  ]
+}
