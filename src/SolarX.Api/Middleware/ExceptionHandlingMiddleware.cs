@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Polly.Timeout;
 
 namespace SolarX.Api.Middleware;
 
@@ -30,9 +31,11 @@ public sealed class ExceptionHandlingMiddleware(
                 throw;
             }
 
-            var isUpstream = exception is HttpRequestException or TaskCanceledException;
+            var isUpstream = exception is HttpRequestException
+                or TaskCanceledException
+                or TimeoutRejectedException;
             var statusCode = isUpstream
-                ? StatusCodes.Status502BadGateway
+                ? StatusCodes.Status503ServiceUnavailable
                 : StatusCodes.Status500InternalServerError;
 
             context.Response.Clear();
@@ -42,14 +45,17 @@ public sealed class ExceptionHandlingMiddleware(
             var problem = new ProblemDetails
             {
                 Status = statusCode,
-                Title = isUpstream ? "Upstream service error" : "An unexpected error occurred",
+                Title = isUpstream ? "Upstream service unavailable" : "An unexpected error occurred",
                 Detail = isUpstream
-                    ? "A dependent service could not be reached. Check that the Python AI service is running."
+                    ? "The Python inference service could not be reached or timed out."
                     : "The server could not complete the request.",
                 Instance = context.Request.Path,
             };
 
-            await context.Response.WriteAsJsonAsync(problem);
+            await context.Response.WriteAsJsonAsync(
+                problem,
+                options: (System.Text.Json.JsonSerializerOptions?)null,
+                contentType: "application/problem+json");
         }
     }
 }

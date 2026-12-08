@@ -1,0 +1,125 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Net;
+using System.Net.Http.Json;
+using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.Configuration;
+using WireMock.RequestBuilders;
+using WireMock.ResponseBuilders;
+using WireMock.Server;
+
+namespace SolarX.Api.IntegrationTests;
+
+/// <summary>
+/// Pins the ASP.NET -> Python boundary: one retry, a bounded per-attempt
+/// timeout, and 503 ProblemDetails (never 500/502) when Python is unusable.
+/// </summary>
+public sealed class UpstreamBoundaryTests
+{
+    [Fact]
+    public async Task PredictAndHealth_Return503ProblemDetails_AndRetryExactlyOnce()
+    {
+        using var python = WireMockServer.Start();
+        python
+            .Given(Request.Create().WithPath("/internal/infer").UsingPost())
+            .RespondWith(Response.Create().WithStatusCode(500));
+        python
+            .Given(Request.Create().WithPath("/internal/models").UsingGet())
+            .RespondWith(Response.Create().WithStatusCode(500));
+
+        using var factory = new UpstreamFactory(python.Url!, timeoutSeconds: 5);
+        var client = factory.CreateClient();
+
+        var prediction = await client.PostAsJsonAsync("/api/v2/predictions", PredictionBody());
+
+        prediction.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        prediction.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+        var problem = await prediction.Content.ReadAsStringAsync();
+        problem.Should().Contain("Python inference service");
+
+        var ready = await client.GetAsync("/health/ready");
+
+        ready.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        ready.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+
+        CountRequests(python, "/internal/infer").Should().Be(2, "one attempt plus one retry");
+        CountRequests(python, "/internal/models").Should().Be(2, "one attempt plus one retry");
+    }
+
+    [Fact]
+    public async Task Predict_TimesOutPerAttempt_AndStillRetriesOnce()
+    {
+        using var python = WireMockServer.Start();
+        python
+            .Given(Request.Create().WithPath("/internal/infer").UsingPost())
+            .RespondWith(Response.Create()
+                .WithStatusCode(200)
+                .WithHeader("Content-Type", "application/json")
+                .WithBody("""{"algorithm":"Gradient Boosting","predictions":[],"allAlgorithms":{}}""")
+                .WithDelay(TimeSpan.FromMilliseconds(1_500)));
+
+        // Production uses 10s; the test shortens it so the boundary stays fast.
+        using var factory = new UpstreamFactory(python.Url!, timeoutSeconds: 1);
+        var client = factory.CreateClient();
+
+        var stopwatch = Stopwatch.StartNew();
+        var response = await client.PostAsJsonAsync("/api/v2/predictions", PredictionBody());
+        stopwatch.Stop();
+
+        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
+        stopwatch.Elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.FromSeconds(2));
+
+        // WireMock records a request once its delayed response completes, which
+        // is after the client has already abandoned the attempt. Wait for the
+        // second attempt to surface in the journal before asserting the count.
+        await WaitForRequestsAsync(python, "/internal/infer", expected: 2);
+        CountRequests(python, "/internal/infer").Should().Be(2, "the timeout applies to each attempt");
+    }
+
+    private static async Task WaitForRequestsAsync(WireMockServer server, string path, int expected)
+    {
+        var deadline = Stopwatch.StartNew();
+        while (CountRequests(server, path) < expected && deadline.Elapsed < TimeSpan.FromSeconds(10))
+        {
+            await Task.Delay(100);
+        }
+    }
+
+    private static int CountRequests(WireMockServer server, string path) =>
+        server.LogEntries.Count(entry => entry.RequestMessage?.Path == path);
+
+    private static object PredictionBody() => new
+    {
+        weather = new
+        {
+            irradiation = 0.75,
+            ambientTemperature = 31,
+            moduleTemperature = 48,
+            relativeHumidity = 40,
+            cloudCover = 25,
+            windSpeed = 10,
+            hour = 12,
+        },
+        algorithm = "gradient-boosting",
+        inverterCount = 1,
+    };
+
+    private sealed class UpstreamFactory(string baseUrl, int timeoutSeconds)
+        : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.ConfigureAppConfiguration((_, configuration) =>
+            {
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["AiService:BaseUrl"] = baseUrl,
+                    ["AiService:TimeoutSeconds"] = timeoutSeconds.ToString(CultureInfo.InvariantCulture),
+                });
+            });
+        }
+    }
+}

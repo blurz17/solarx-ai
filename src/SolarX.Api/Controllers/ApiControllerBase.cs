@@ -49,7 +49,7 @@ public abstract class ApiControllerBase : ControllerBase
             "not_found" => StatusCodes.Status404NotFound,
             "bad_request" => StatusCodes.Status400BadRequest,
             "validation_failed" => StatusCodes.Status400BadRequest,
-            "upstream_unavailable" => StatusCodes.Status502BadGateway,
+            "upstream_unavailable" => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError,
         };
 

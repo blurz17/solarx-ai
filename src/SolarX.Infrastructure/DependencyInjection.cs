@@ -1,7 +1,9 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
+using Polly;
 using SolarX.Application.Abstractions;
 using SolarX.Infrastructure.Ai;
 using SolarX.Infrastructure.Csv;
@@ -28,8 +30,29 @@ public static class DependencyInjection
             {
                 var options = sp.GetRequiredService<IOptions<AiServiceOptions>>().Value;
                 http.BaseAddress = new Uri(options.BaseUrl);
+
+                // The resilience pipeline owns the per-attempt budget. Keeping the
+                // HttpClient timeout infinite prevents it from also capping the
+                // single retry inside one shared deadline.
+                http.Timeout = Timeout.InfiniteTimeSpan;
             })
-            .AddStandardResilienceHandler();
+            .AddResilienceHandler("python-ai", (builder, context) =>
+            {
+                var options = context.ServiceProvider
+                    .GetRequiredService<IOptions<AiServiceOptions>>()
+                    .Value;
+
+                builder.AddRetry(new HttpRetryStrategyOptions
+                {
+                    MaxRetryAttempts = 1,
+                    Delay = TimeSpan.FromMilliseconds(200),
+                    BackoffType = DelayBackoffType.Constant,
+                    UseJitter = false,
+                });
+
+                // Added after retry, so each attempt gets its own timeout window.
+                builder.AddTimeout(TimeSpan.FromSeconds(options.TimeoutSeconds));
+            });
 
         services
             .AddHttpClient<OpenMeteoClient>(http =>
