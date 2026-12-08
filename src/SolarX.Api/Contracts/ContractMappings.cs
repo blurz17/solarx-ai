@@ -4,6 +4,8 @@ using SolarX.Domain.Audit;
 using SolarX.Domain.Forecasting;
 using SolarX.Domain.Loss;
 using SolarX.Domain.Prediction;
+using SolarX.Domain.Weather;
+
 namespace SolarX.Api.Contracts;
 
 public static class ContractMappings
@@ -109,6 +111,7 @@ public static class ContractMappings
         new(
             metadata.DefaultAlgorithm,
             metadata.Target,
+            metadata.LoadedAlgorithms.Count,
             metadata.LoadedAlgorithms,
             metadata.Algorithms
                 .Select(a => new AlgorithmResponse(
@@ -118,6 +121,7 @@ public static class ContractMappings
                     string.Equals(a.Id, metadata.DefaultAlgorithm, StringComparison.OrdinalIgnoreCase),
                     metadata.LoadedAlgorithms.Contains(a.PythonKey, StringComparer.OrdinalIgnoreCase)))
                 .ToList(),
+            ModelFeatureNames.All,
             metadata.Benchmarks
                 .Select(b => new BenchmarkResponse(
                     b.Algorithm,

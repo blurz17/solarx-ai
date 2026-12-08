@@ -33,7 +33,7 @@ public static class ModelRegistry
             98.45, 86.69, 86.50,
             206.12, 181.77, 178.80,
             0.7410, 0.7402, 0.7394,
-            "Selected production winner — lowest MAE/RMSE and zero overfitting."),
+            "Selected Production Winner — lowest MAE/RMSE and zero overfitting."),
         new("random-forest", "Random Forest", false,
             95.62, 92.44, 88.77,
             205.45, 191.38, 183.37,

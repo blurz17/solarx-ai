@@ -30,8 +30,10 @@ public sealed record FeatureImportanceResponse(
 public sealed record ModelsResponse(
     string DefaultAlgorithm,
     string Target,
+    int TotalModels,
     IReadOnlyList<string> LoadedAlgorithms,
     IReadOnlyList<AlgorithmResponse> Algorithms,
+    IReadOnlyList<string> Features,
     IReadOnlyList<BenchmarkResponse> Benchmarks,
     IReadOnlyList<FeatureImportanceResponse> FeatureImportances);
 
