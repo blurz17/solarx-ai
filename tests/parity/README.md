@@ -110,3 +110,17 @@ python tests/parity/parity.py --v1-base http://127.0.0.1:8005 --v2-base http://1
 When both responses report `clear-sky-fallback`, the harness compares every
 hourly row and daily aggregate numerically. This is the run used for the parity
 sign-off.
+
+## Recorded sign-off
+
+The final migration check is stored in `results/`:
+
+| File | Setup | Result |
+|---|---|---|
+| `live.txt` | v1 on 8001, v2 on 8003, live Open-Meteo | every capability PASS; forecast compared structurally |
+| `fallback.txt` | v1 on 8005, v2 on 8006, weather proxy blocked | every capability PASS; forecast compared numerically |
+
+Both runs exit `0` and report only the 73 additive `statusLabel` / benchmark
+`algorithm` notes, so there are no semantic differences. Run the harness again
+before the legacy `/api/*` routes are removed; after the strip only these
+recorded results and the golden responses remain.
