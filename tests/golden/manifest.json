@@ -10,6 +10,16 @@
     "notes": "Bundled data/processed/test.csv, no plant filter."
   },
   {
+    "name": "demo-audit-plant",
+    "method": "GET",
+    "url": "http://127.0.0.1:8001/api/demo-audit",
+    "status": 200,
+    "contentType": "application/json",
+    "capturedAt": "2026-12-08T01:08:23+00:00",
+    "file": "responses/demo-audit-plant.json",
+    "notes": "Same dataset filtered to plant 4136001; available_plants narrows too."
+  },
+  {
     "name": "forecast",
     "method": "GET",
     "url": "http://127.0.0.1:8001/api/forecast",

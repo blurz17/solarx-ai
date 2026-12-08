@@ -137,6 +137,17 @@ def capture_http(base_url: str, manifest: list[dict]) -> None:
         notes="Bundled data/processed/test.csv, no plant filter.",
     )
 
+    demo_plant_query = {"algorithm": ALGORITHM, "plant_id": 4136001}
+    write_json(REQUESTS_DIR / "demo-audit-plant.json", demo_plant_query)
+    record(
+        manifest,
+        "demo-audit-plant",
+        "GET",
+        f"{base}/api/demo-audit",
+        requests.get(f"{base}/api/demo-audit", params=demo_plant_query, timeout=300),
+        notes="Same dataset filtered to plant 4136001; available_plants narrows too.",
+    )
+
     csv_query = {"algorithm": ALGORITHM}
     write_json(
         REQUESTS_DIR / "loss-audit-csv.json",

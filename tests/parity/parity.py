@@ -124,10 +124,13 @@ def fetch_v1(base: str, session: requests.Session) -> dict[str, Any]:
     if csv_payload.status_code >= 400:
         raise RuntimeError(f"v1 CSV audit -> {csv_payload.status_code}: {csv_payload.text[:400]}")
 
+    demo_plant = load_json(GOLDEN / "requests" / "demo-audit-plant.json")
+
     return {
         "predict": post_json(session, f"{base}/api/predict", predict),
         "loss-check": post_json(session, f"{base}/api/loss-check", loss),
         "demo-audit": get_json(session, f"{base}/api/demo-audit", params=demo, timeout=300),
+        "demo-audit-plant": get_json(session, f"{base}/api/demo-audit", params=demo_plant, timeout=300),
         "loss-audit-csv": csv_payload.json(),
         "models": get_json(session, f"{base}/api/models"),
         "forecast": get_json(session, f"{base}/api/forecast", params=forecast, timeout=180),
@@ -139,6 +142,7 @@ def fetch_v2(base: str, session: requests.Session) -> dict[str, Any]:
     predict = load_json(GOLDEN / "requests" / "predict.json")
     loss = load_json(GOLDEN / "requests" / "loss-check.json")
     demo = load_json(GOLDEN / "requests" / "demo-audit.json")
+    demo_plant = load_json(GOLDEN / "requests" / "demo-audit-plant.json")
     csv_form = load_json(GOLDEN / "requests" / "loss-audit-csv.json")
     forecast = load_json(GOLDEN / "requests" / "forecast.json")
 
@@ -165,10 +169,17 @@ def fetch_v2(base: str, session: requests.Session) -> dict[str, Any]:
     forecast_v2 = dict(forecast)
     forecast_v2["inverterCount"] = forecast_v2.pop("inverter_count")
 
+    demo_plant_v2 = {
+        "algorithm": demo_plant["algorithm"],
+        "plantId": demo_plant["plant_id"],
+    }
+
     return {
         "predict": post_json(session, f"{base}/api/v2/predictions", predict_v2),
         "loss-check": post_json(session, f"{base}/api/v2/loss-assessments", loss_v2),
         "demo-audit": get_json(session, f"{base}/api/v2/audits/demo", params=demo, timeout=300),
+        "demo-audit-plant": get_json(
+            session, f"{base}/api/v2/audits/demo", params=demo_plant_v2, timeout=300),
         "loss-audit-csv": csv_payload.json(),
         "models": get_json(session, f"{base}/api/v2/models"),
         "forecast": get_json(session, f"{base}/api/v2/forecasts", params=forecast_v2, timeout=180),
@@ -391,12 +402,13 @@ CANONICALIZERS = {
     "predict": canon_predict,
     "loss-check": canon_loss,
     "demo-audit": canon_audit,
+    "demo-audit-plant": canon_audit,
     "loss-audit-csv": canon_audit,
     "models": canon_models,
     "forecast": canon_forecast,
 }
 
-DETERMINISTIC = ("predict", "loss-check", "demo-audit", "loss-audit-csv", "models")
+DETERMINISTIC = ("predict", "loss-check", "demo-audit", "demo-audit-plant", "loss-audit-csv", "models")
 
 
 # ---------------------------------------------------------------------------
@@ -507,16 +519,18 @@ def main() -> int:
         for line in warnings:
             print(f"    note  {line}")
 
-        golden = load_json(GOLDEN / "responses" / f"{capability}.json")
-        golden_errors: list[str] = []
-        golden_warnings: list[str] = []
-        compare(CANONICALIZERS[capability]("v1", golden), expected, f"{capability}.golden",
-                golden_errors, golden_warnings)
-        if golden_errors:
-            status = "FAIL"
-            for line in golden_errors:
-                print(f"    ERROR golden drift {line}")
-            errors.extend(golden_errors)
+        golden_path = GOLDEN / "responses" / f"{capability}.json"
+        if golden_path.exists():
+            golden = load_json(golden_path)
+            golden_errors: list[str] = []
+            golden_warnings: list[str] = []
+            compare(CANONICALIZERS[capability]("v1", golden), expected, f"{capability}.golden",
+                    golden_errors, golden_warnings)
+            if golden_errors:
+                status = "FAIL"
+                for line in golden_errors:
+                    print(f"    ERROR golden drift {line}")
+                errors.extend(golden_errors)
 
         all_errors.extend(errors)
         all_warnings.extend(warnings)

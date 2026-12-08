@@ -63,6 +63,7 @@ tests/golden/
 | `predict.json` | `POST /api/predict` | `module_temperature: null`, so the ambient + 25 × irradiation fallback is exercised. `inverter_count: 4` pins the station-total rule. |
 | `loss-check.json` | `POST /api/loss-check` | Actual power chosen to land in the WARNING band (0.78 ≤ PR < 0.90). |
 | `demo-audit.json` | `GET /api/demo-audit` | Full bundled dataset: 9,922 active readings, 44 inverters, 5 days, 2 plants. |
+| `demo-audit-plant.json` | `GET /api/demo-audit?plant_id=4136001` | Same dataset filtered to plant 4136001: 4,994 readings, 22 inverters, and `available_plants` contains only the selected plant. |
 | `loss-audit-csv.json` | `POST /api/loss-audit-csv` | `fixtures/sample-audit.csv`: 3 inverters that land in HEALTHY, WARNING and CRITICAL, plus 2 daytime outage readings. |
 | `forecast.json` | `GET /api/forecast` | Live Open-Meteo response, 3 days × 24 hours. |
 | `forecast-fallback.json` | in-process | Same forecast code with the weather HTTP call patched to fail, forcing the clear-sky fallback. |
@@ -87,7 +88,7 @@ Because the weather columns are identical, the fixture also pins the
 
 | Golden | Deterministic? | Notes |
 |---|---|---|
-| `predict`, `loss-check`, `demo-audit`, `loss-audit-csv`, `models`, `health` | Yes | Same model files + same inputs ⇒ same output. |
+| `predict`, `loss-check`, `demo-audit`, `demo-audit-plant`, `loss-audit-csv`, `models`, `health` | Yes | Same model files + same inputs ⇒ same output. |
 | `forecast.json` | **No** | Calls the live Open-Meteo API. Values and dates change between captures. |
 | `forecast-fallback.json` | Values yes, dates no | Clear-sky weather is a function of hour only; the date moves with the clock. |
 

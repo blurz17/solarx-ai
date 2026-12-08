@@ -43,14 +43,15 @@ Exit code `0` means every compared value matched. Exit code `1` prints one
 | `predict` | `POST /api/predict` | `POST /api/v2/predictions` | algorithm id, per-inverter, station total, inverter count, all four model values, derived features |
 | `loss-check` | `POST /api/loss-check` | `POST /api/v2/loss-assessments` | actual/expected/loss, percentage, ratio, status code, diagnosis, recommendation |
 | `demo-audit` | `GET /api/demo-audit` | `GET /api/v2/audits/demo` | available plants, summary, 44 inverters, 5 daily rows |
+| `demo-audit-plant` | `GET /api/demo-audit?plant_id=4136001` | `GET /api/v2/audits/demo?plantId=4136001` | same projection after the plant filter; proves `availablePlants` narrows to the filtered rows (22 inverters, 4,994 readings) |
 | `loss-audit-csv` | `POST /api/loss-audit-csv` | `POST /api/v2/audits` | same audit projection for the 3-inverter fixture |
 | `models` | `GET /api/models` | `GET /api/v2/models` | default, target, model count, algorithm ids, feature order, 4 benchmarks, 9 importances |
 | `forecast` | `GET /api/forecast` | `GET /api/v2/forecasts` | source, timezone, location, inverter count, algorithm, daily and hourly structure; numeric values only in fallback mode |
 
 For every deterministic capability the harness also re-fetches v1 live and
-compares it with the captured golden in `tests/golden/responses/`. A mismatch
-there means either the golden is stale or v1 changed, and is reported as
-`golden drift`.
+compares it with the captured golden in `tests/golden/responses/` (when one
+exists). A mismatch there means either the golden is stale or v1 changed, and is
+reported as `golden drift`.
 
 ## Normalisation
 
