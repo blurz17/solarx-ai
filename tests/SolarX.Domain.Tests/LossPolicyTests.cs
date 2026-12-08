@@ -62,4 +62,28 @@ public sealed class LossPolicyTests
         result.Status.Should().Be(LossStatus.CriticalUnderperformance);
         result.Status.ToCode().Should().Be("CRITICAL_UNDERPERFORMANCE");
     }
+
+    [Fact]
+    public void Assess_ReturnsStandby_WhenExpectedPowerIsBelowStartupFloor()
+    {
+        // Irradiation is high, but the expected output is under 15 kW.
+        var result = LossPolicy.Assess(actualKw: 10, expectedKw: 12, irradiation: 0.8, tempDiff: 10);
+
+        result.Status.Should().Be(LossStatus.Standby);
+        result.Status.ToCode().Should().Be("STANDBY");
+        result.LossKw.Should().Be(2);
+        result.LossPercent.Should().Be(0.0);
+        result.PerformanceRatio.Should().Be(1.0);
+    }
+
+    [Fact]
+    public void Assess_ReportsNegativeLoss_WhenActualExceedsExpected()
+    {
+        var result = LossPolicy.Assess(actualKw: 120, expectedKw: 100, irradiation: 0.8, tempDiff: 10);
+
+        result.Status.Should().Be(LossStatus.Healthy);
+        result.LossKw.Should().Be(-20);
+        result.LossPercent.Should().Be(0.0);
+        result.PerformanceRatio.Should().Be(1.2);
+    }
 }

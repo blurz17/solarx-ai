@@ -68,6 +68,48 @@ public sealed class PredictPowerHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_RoundsPerInverterBeforeScalingStationTotal()
+    {
+        var client = Substitute.For<IAiInferenceClient>();
+        client.InferAsync(Arg.Any<AiInferenceRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new AiInferenceResult(
+                [844.789],
+                new Dictionary<string, IReadOnlyList<double>> { ["Gradient Boosting"] = [844.789] }));
+
+        var handler = new PredictPowerHandler(client);
+
+        var result = await handler.HandleAsync(new PredictPowerQuery(Weather(), null, 4));
+
+        result.Value.PerInverterKw.Should().Be(844.79);
+        result.Value.StationTotalKw.Should().Be(3379.16);
+    }
+
+    [Fact]
+    public async Task HandleAsync_ZeroesEveryAlgorithmAtNight()
+    {
+        var client = Substitute.For<IAiInferenceClient>();
+        client.InferAsync(Arg.Any<AiInferenceRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new AiInferenceResult(
+                [12.5],
+                new Dictionary<string, IReadOnlyList<double>>
+                {
+                    ["Gradient Boosting"] = [12.5],
+                    ["XGBoost"] = [-3.0],
+                    ["Random Forest"] = [9.0],
+                    ["Linear Regression"] = [15.0],
+                }));
+
+        var handler = new PredictPowerHandler(client);
+        var weather = Weather() with { Irradiation = 0.0, Hour = 0 };
+
+        var result = await handler.HandleAsync(new PredictPowerQuery(weather, "xgboost", 5));
+
+        result.Value.Models.Should().OnlyContain(m => m.PerInverterKw == 0.0);
+        result.Value.PerInverterKw.Should().Be(0.0);
+        result.Value.StationTotalKw.Should().Be(0.0);
+    }
+
+    [Fact]
     public async Task HandleAsync_RejectsUnknownAlgorithm()
     {
         var handler = new PredictPowerHandler(Substitute.For<IAiInferenceClient>());
