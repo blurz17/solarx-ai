@@ -30,15 +30,17 @@ public sealed class FleetAuditRunner(IAiInferenceClient inferenceClient)
             algorithm = ModelCatalog.Default;
         }
 
-        var availablePlants = readings
+        var filtered = string.IsNullOrWhiteSpace(plantId)
+            ? readings
+            : readings.Where(r => string.Equals(r.PlantId, plantId, StringComparison.Ordinal)).ToList();
+
+        // The legacy audit reports the plants present in the (already filtered)
+        // dataset, so a plant filter narrows this list to the selected plant.
+        var availablePlants = filtered
             .Select(r => r.PlantId)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();
-
-        var filtered = string.IsNullOrWhiteSpace(plantId)
-            ? readings
-            : readings.Where(r => string.Equals(r.PlantId, plantId, StringComparison.Ordinal)).ToList();
 
         var active = filtered
             .Where(r => r.Irradiation >= LossPolicy.StandbyIrradiationThreshold)
