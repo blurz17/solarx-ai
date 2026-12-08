@@ -567,16 +567,17 @@ class SolarMLService:
 
         result: Dict[str, Any] = {
             "algorithm": algo_used,
-            "predictions": [round(float(value), 2) for value in chosen],
+            # Keep full precision here. Rounding is a presentation concern owned
+            # by the ASP.NET layer; audit/forecast aggregation must see the same
+            # unrounded values as the legacy implementation.
+            "predictions": [float(value) for value in chosen],
             "allAlgorithms": {},
         }
 
         if include_all:
             for name, candidate in self.models.items():
                 predictions = np.clip(candidate.predict(X), 0.0, None)
-                result["allAlgorithms"][name] = [
-                    round(float(value), 2) for value in predictions
-                ]
+                result["allAlgorithms"][name] = [float(value) for value in predictions]
 
         return result
 
