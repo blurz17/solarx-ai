@@ -34,7 +34,7 @@ SolarX.Api (ASP.NET Core 10, 8000)
 Python service (8001): joblib models + scikit-learn/XGBoost prediction only.
 ```
 
-The public API is **versioned at `/api/v2`**, uses **camelCase JSON** and returns **RFC 7807 ProblemDetails** errors. Business rules (loss thresholds, fleet aggregation, CSV handling, forecasting) live in C#. Python is inference-only. The legacy FastAPI `/api/*` endpoints remain available for rollback during migration.
+The public API is **versioned at `/api/v2`**, uses **camelCase JSON** and returns **RFC 7807 ProblemDetails** errors. Business rules (loss thresholds, fleet aggregation, CSV handling, forecasting) live in C#. Python is inference-only and exposes no public routes.
 
 ### Projects
 
@@ -51,7 +51,7 @@ tests/
   SolarX.Domain.Tests/
   SolarX.Application.Tests/
   SolarX.Api.IntegrationTests/
-backend/                          # Python model server (legacy + /internal/*)
+ai-service/                       # Python inference service (/internal/* + /health)
 frontend/                         # React dashboard
 models/                           # trained .joblib files
 data/processed/test.csv           # bundled audit demo dataset
@@ -89,7 +89,7 @@ Data was split strictly by date (Train: May 15 – Jun 7, Validation: Jun 8 – 
 ## Requirements
 
 - .NET SDK **10.0.403** (pinned by `global.json`)
-- Python **3.11+** with `pip install -r backend/requirements.txt`
+- Python **3.11+** with `pip install -r ai-service/requirements.txt`
 - Node.js **20+** with `npm install` in `frontend/`
 
 ---
@@ -123,8 +123,8 @@ Open **http://localhost:5173**. Vite proxies `/api` to `http://localhost:8000`.
 **1. Python inference service**
 
 ```bash
-pip install -r backend/requirements.txt
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
+pip install -r ai-service/requirements.txt
+python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001
 ```
 
 **2. ASP.NET Core API**
@@ -231,12 +231,12 @@ The solution includes domain, application and API integration test projects. Int
 ## Repository Structure
 
 ```text
-├── backend/                     # FastAPI model server (legacy /api/* + /internal/*)
+├── ai-service/                  # Private FastAPI inference service
 │   ├── app/
-│   │   ├── config.py            # Paths, feature list & model registry
-│   │   ├── main.py              # Endpoints
+│   │   ├── config.py            # Model paths & feature list
+│   │   ├── main.py              # /health, /internal/infer, /internal/models
 │   │   ├── schemas.py           # Pydantic schemas
-│   │   └── service.py           # Model load + inference + legacy logic
+│   │   └── service.py           # Model loading + inference only
 │   └── requirements.txt
 ├── frontend/                    # React 18 + Vite web UI (port 5173)
 │   ├── src/

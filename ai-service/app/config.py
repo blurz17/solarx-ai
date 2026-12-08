@@ -1,22 +1,13 @@
-"""Configuration settings for SolarX AI FastAPI Backend."""
+"""Configuration settings for the SolarX inference service."""
 
-import os
 from pathlib import Path
 
-APP_NAME = "SolarX AI — Solar Performance, Loss & Forecasting API"
+APP_NAME = "SolarX AI — Inference Service"
 APP_VERSION = "1.0.0"
 
-# Project root directory (e:\MY-PROJECTS\solar panel)
+# Project root directory (the repository that contains models/).
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 MODELS_DIR = PROJECT_ROOT / "models"
-DATA_PROCESSED_DIR = PROJECT_ROOT / "data" / "processed"
-
-ALLOWED_ORIGINS = [
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:3000",
-    "*",
-]
 
 MODEL_FILES = {
     "Gradient Boosting": "gradient_boosting.joblib",
