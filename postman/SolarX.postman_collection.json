@@ -1,0 +1,152 @@
+{
+  "info": {
+    "name": "SolarX v2 API",
+    "description": "Smoke tests for the ASP.NET Core SolarX API. Run with run-newman.ps1 or import into Postman. Covers health, prediction, the bundled demo audit, a one-day forecast and one validation failure.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('status is ok', () => pm.expect(body.status).to.eql('ok'));",
+              "pm.test('models are loaded', () => pm.expect(body.modelsLoaded).to.be.true);",
+              "pm.test('all four algorithms are loaded', () => pm.expect(body.algorithmsAvailable).to.have.lengthOf(4));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/health"
+      }
+    },
+    {
+      "name": "Predict power",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('algorithm echoes the environment', () => pm.expect(body.algorithm).to.eql(pm.environment.get('algorithm')));",
+              "pm.test('station total scales the per-inverter value', () => pm.expect(body.stationTotalKw).to.be.closeTo(body.perInverterKw * body.inverterCount, 0.01));",
+              "pm.test('all four models are returned', () => pm.expect(body.models).to.have.lengthOf(4));",
+              "pm.test('derived features are present', () => {",
+              "  pm.expect(body.derived.moduleTemperature).to.be.a('number');",
+              "  pm.expect(body.derived.tempDiff).to.be.a('number');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"weather\": {\n    \"irradiation\": 0.82,\n    \"ambientTemperature\": 31.5,\n    \"moduleTemperature\": null,\n    \"relativeHumidity\": 46.0,\n    \"cloudCover\": 18.0,\n    \"windSpeed\": 12.0,\n    \"hour\": 12\n  },\n  \"algorithm\": \"{{algorithm}}\",\n  \"inverterCount\": 4\n}"
+        },
+        "url": "{{baseUrl}}/api/v2/predictions"
+      }
+    },
+    {
+      "name": "Demo audit",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('both demo plants are reported', () => pm.expect(body.availablePlants).to.have.members(['4135001', '4136001']));",
+              "pm.test('inverter rows are returned', () => pm.expect(body.inverters.length).to.be.greaterThan(0));",
+              "pm.test('summary counts the active readings', () => pm.expect(body.summary.activeReadings).to.be.greaterThan(0));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v2/audits/demo?algorithm={{algorithm}}"
+      }
+    },
+    {
+      "name": "Forecast (one day)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('one daily summary is returned', () => pm.expect(body.daily).to.have.lengthOf(1));",
+              "pm.test('24 hourly rows are returned', () => pm.expect(body.hourly).to.have.lengthOf(24));",
+              "pm.test('station totals follow the inverter count', () => {",
+              "  body.hourly.forEach(row => {",
+              "    pm.expect(row.predictedStationTotalKw).to.be.closeTo(row.predictedPerInverterKw * body.inverterCount, 0.011 * body.inverterCount);",
+              "  });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/v2/forecasts?latitude=12.97&longitude=77.59&days=1&inverterCount=2&algorithm={{algorithm}}"
+      }
+    },
+    {
+      "name": "Predict power - irradiation out of range",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 400', () => pm.response.to.have.status(400));",
+              "pm.test('problem+json content type', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/problem+json'));",
+              "const body = pm.response.json();",
+              "pm.test('the irradiation field is named', () => {",
+              "  const keys = Object.keys(body.errors || {});",
+              "  pm.expect(keys.some(key => key.toLowerCase().includes('irradiation'))).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"weather\": {\n    \"irradiation\": 2.0,\n    \"ambientTemperature\": 31.5,\n    \"moduleTemperature\": null,\n    \"relativeHumidity\": 46.0,\n    \"cloudCover\": 18.0,\n    \"windSpeed\": 12.0,\n    \"hour\": 12\n  },\n  \"algorithm\": \"{{algorithm}}\",\n  \"inverterCount\": 4\n}"
+        },
+        "url": "{{baseUrl}}/api/v2/predictions"
+      }
+    }
+  ]
+}
