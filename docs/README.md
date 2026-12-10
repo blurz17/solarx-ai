@@ -38,6 +38,7 @@ API handover material (this is what you give the Angular developer):
 3. Require the agent to update `TODO.md` (tick the box, add a one-line note) in the same commit as the code.
 4. Reject a PR that adds an endpoint not present in `api/openapi.yaml`.
 5. After a phase ships, run the phase's acceptance list from its file, then update `x-solarx-status` in `openapi.yaml` from `planned` to `implemented`.
+6. Branch, commit and PR conventions live in `CONTRIBUTING.md`; the PR body uses `.github/pull_request_template.md`.
 
 ## Ground rules (short version)
 

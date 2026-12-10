@@ -14,7 +14,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P0-03** CI runs `dotnet restore/build/test` and executes `tests/golden/verify.py` against a live Python + API stack on every push and PR. `scripts/check-golden-changes.ps1` fails any fixture edit without a `contract-change:` line in the commit body; it compares against `origin/main` and falls back to the nearest shared base when histories are unrelated.
 - [x] **P0-04** `docs/api/errors.md` documents every `Error.Code` → HTTP status from `ApiControllerBase.FromError`, the framework-generated 400/413/415/500/503 responses, and the planned `invalid_credentials`, `token_expired`, `invalid_current_password`, `email_taken`, `unknown_model`, `dataset_invalid`, `payload_too_large` and `unsupported_media_type` codes plus 429 rate limiting. Linked from `README.md`, `AGENTS.md` and the frontend guide.
 - [x] **P0-05** `scripts/check-openapi-coverage.ps1` reads the controller route attributes and fails unless every route is in `openapi.yaml` with `x-solarx-status: implemented` (and the reverse: no implemented operation without a controller). The two missing health aliases (`/api/v2/health/live`, `/api/v2/health/ready`) are now in the spec. Wired into CI.
-- [ ] **P0-06** Branch convention + PR template (what changed, contract change y/n, phase + task IDs, test evidence).
+- [x] **P0-06** `CONTRIBUTING.md` defines the branch convention (`phase-2/p2-05-persist-audits`), commit format, the local CI checks and the no-push-to-main rule. `.github/pull_request_template.md` asks for what changed, phase + task IDs, contract change y/n, test evidence and the repo guardrails.
 
 ## Phase 1 — Identity, sessions, password
 
