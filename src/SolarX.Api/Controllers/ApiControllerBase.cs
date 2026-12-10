@@ -55,6 +55,8 @@ public abstract class ApiControllerBase : ControllerBase
             "unauthorized" => StatusCodes.Status401Unauthorized,
             "invalid_current_password" => StatusCodes.Status400BadRequest,
             "upstream_unavailable" => StatusCodes.Status503ServiceUnavailable,
+            "unsupported_media_type" => StatusCodes.Status415UnsupportedMediaType,
+            "payload_too_large" => StatusCodes.Status413RequestEntityTooLarge,
             _ => StatusCodes.Status500InternalServerError,
         };
 

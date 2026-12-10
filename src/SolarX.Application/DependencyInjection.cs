@@ -2,6 +2,7 @@ using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using SolarX.Application.Audits;
 using SolarX.Application.Auth;
+using SolarX.Application.Datasets;
 using SolarX.Application.Forecasting;
 using SolarX.Application.Loss;
 using SolarX.Application.Models;
@@ -28,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<GetCurrentUserHandler>();
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<ChangePasswordHandler>();
+        services.AddScoped<UploadDatasetHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;
