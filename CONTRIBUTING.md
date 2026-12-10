@@ -36,6 +36,39 @@ why in the PR and tick both in the same commit; otherwise split the PR.
 - No secrets, connection strings or tokens in the diff. No commented-out code.
   A `TODO` needs a task ID: `// TODO(P4-02): ...`.
 
+## Database and tests
+
+Every test runs against a real PostgreSQL 16. There is no SQLite or in-memory
+provider, locally or in CI.
+
+- **Locally** the integration tests start a `postgres:16` Testcontainers
+  container, so Docker Desktop must be running.
+- **Without Docker** (or to reuse a local server) set
+  `SOLARX_TEST_POSTGRES` to an admin connection string on a running PostgreSQL 16,
+  for example
+  `Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres`.
+  The helper creates and drops one uniquely named database per test class.
+- **CI** supplies a `postgres:16` service and the same `SOLARX_TEST_POSTGRES`
+  variable, so the tests never start a container there.
+
+Apply migrations to a development database with the pinned local tool:
+
+```powershell
+dotnet tool restore
+$env:ConnectionStrings__SolarX = 'Host=127.0.0.1;Port=5432;Database=solarx;Username=postgres;Password=postgres'
+dotnet ef database update --project src/SolarX.Infrastructure --startup-project src/SolarX.Infrastructure
+```
+
+Create a new migration after changing a model:
+
+```powershell
+dotnet ef migrations add <Name> --project src/SolarX.Infrastructure --startup-project src/SolarX.Infrastructure --output-dir Persistence/Migrations
+```
+
+Migrations live in `src/SolarX.Infrastructure/Persistence/Migrations` and are
+applied explicitly. Nothing calls `EnsureCreated()`, and the API does not
+auto-migrate on startup.
+
 ## Before you push
 
 Run the same checks CI runs:

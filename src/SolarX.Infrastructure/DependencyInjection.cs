@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -8,6 +9,8 @@ using SolarX.Application.Abstractions;
 using SolarX.Infrastructure.Ai;
 using SolarX.Infrastructure.Csv;
 using SolarX.Infrastructure.Data;
+using SolarX.Infrastructure.Persistence;
+using SolarX.Infrastructure.Persistence.Repositories;
 using SolarX.Infrastructure.Time;
 using SolarX.Infrastructure.Weather;
 
@@ -15,6 +18,9 @@ namespace SolarX.Infrastructure;
 
 public static class DependencyInjection
 {
+    private const string LocalDatabaseFallback =
+        "Host=127.0.0.1;Port=5432;Database=solarx;Username=postgres;Password=postgres";
+
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -22,6 +28,22 @@ public static class DependencyInjection
     {
         services.Configure<AiServiceOptions>(configuration.GetSection("AiService"));
         services.Configure<DataOptions>(configuration.GetSection("Data"));
+
+        var connectionString = configuration.GetConnectionString("SolarX");
+        if (string.IsNullOrWhiteSpace(connectionString))
+        {
+            if (environment.IsProduction())
+            {
+                throw new InvalidOperationException(
+                    "ConnectionStrings:SolarX is required outside the Development environment.");
+            }
+
+            connectionString = LocalDatabaseFallback;
+        }
+
+        services.AddDbContext<SolarXDbContext>(options => options.UseNpgsql(connectionString));
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         services.AddSingleton<IClock, SystemClock>();
 

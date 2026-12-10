@@ -18,7 +18,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 
 ## Phase 1 — Identity, sessions, password
 
-- [ ] **P1-01** Add `User` entity + store (email unique, normalized, password hash via `PasswordHasher<T>`, `createdAt`, `lastLoginAt`, `isActive`). No `emailVerified` column: there is no verification step.
+- [x] **P1-01** Add `User` entity + store (email unique, normalized, password hash via `PasswordHasher<T>`, `createdAt`, `lastLoginAt`, `isActive`). No `emailVerified` column: there is no verification step.
 - [ ] **P1-02** Add refresh-session table (`refresh_tokens`: hashed token, userId, expiry, revokedAt, deviceLabel, ip).
 - [ ] **P1-03** `POST /api/v2/auth/register` — email + password, password policy, 409 on duplicate, 201 with user summary (no auto-login unless decided).
 - [ ] **P1-04** `POST /api/v2/auth/login` — access token (JWT, 15 min) + refresh token (30 days, rotating), `invalid_credentials` 401 code distinct from validation 400, lockout after N failures.
