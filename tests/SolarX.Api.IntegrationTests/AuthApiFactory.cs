@@ -6,8 +6,11 @@ namespace SolarX.Api.IntegrationTests;
 /// <summary>
 /// Boots the real API against a test database. The connection string arrives
 /// through configuration, the same key the production host reads.
+/// Rate limiting is disabled so rate windows don't leak between test hosts
+/// sharing localhost; use <see cref="RateLimitedAuthApiFactory"/> for the
+/// tests that specifically assert 429 responses.
 /// </summary>
-public sealed class AuthApiFactory(string connectionString) : WebApplicationFactory<Program>
+public class AuthApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
     public const string SigningKey = "integration-test-signing-key-0123456789abcdef";
 
@@ -15,5 +18,19 @@ public sealed class AuthApiFactory(string connectionString) : WebApplicationFact
     {
         builder.UseSetting("ConnectionStrings:SolarX", connectionString);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
+        builder.UseSetting("RateLimiting:Enabled", "false");
+    }
+}
+
+/// <summary>
+/// Like <see cref="AuthApiFactory"/>, but with rate limiting enabled, for the
+/// tests that assert 429 responses on /auth/login and /auth/reset-password.
+/// </summary>
+public sealed class RateLimitedAuthApiFactory(string connectionString) : AuthApiFactory(connectionString)
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        base.ConfigureWebHost(builder);
+        builder.UseSetting("RateLimiting:Enabled", "true");
     }
 }

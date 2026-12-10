@@ -1,12 +1,16 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.Extensions.Options;
+using SolarX.Application.Abstractions;
+using SolarX.Application.Common;
 
 namespace SolarX.Api.Middleware;
 
 /// <summary>
 /// Rate limit policy for one endpoint: separate fixed windows for IP and email.
-/// Counters live in memory and reset when the process restarts; they are not
-/// shared between instances. A distributed store is the upgrade path.
+/// Counters live in an injected <see cref="IRateLimitStore"/> and reset when the
+/// process restarts; they are not shared between instances. A distributed store
+/// is the upgrade path.
 /// </summary>
 public sealed record RateLimitPolicy(
     string Name,
@@ -23,27 +27,40 @@ public sealed record RateLimitPolicy(
 /// </summary>
 public sealed class RateLimitFilter : IActionFilter
 {
-    private static readonly Dictionary<string, Window> _windows = new();
-
+    private readonly IRateLimitStore _store;
+    private readonly RateLimitingOptions _options;
     private readonly RateLimitPolicy _policy;
 
-    public RateLimitFilter(RateLimitPolicy policy) => _policy = policy;
+    public RateLimitFilter(
+        IRateLimitStore store,
+        IOptions<RateLimitingOptions> options,
+        RateLimitPolicy policy)
+    {
+        _store = store;
+        _options = options.Value;
+        _policy = policy;
+    }
 
     public void OnActionExecuting(ActionExecutingContext context)
     {
+        if (!_options.Enabled)
+        {
+            return;
+        }
+
         var ip = context.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
         var email = ExtractEmail(context.ActionArguments) ?? string.Empty;
         var now = DateTimeOffset.UtcNow;
 
         // IP-based window is checked first.
-        if (!TryConsume($"{_policy.Name}:ip:{ip}", _policy.IpLimit, _policy.IpWindow, now, out var ipRetryAfter))
+        if (!_store.TryConsume($"{_policy.Name}:ip:{ip}", _policy.IpLimit, _policy.IpWindow, now, out var ipRetryAfter))
         {
             SetLimitedResponse(context, ipRetryAfter);
             return;
         }
 
         // Email-based window is checked second.
-        if (!TryConsume($"{_policy.Name}:email:{email}", _policy.EmailLimit, _policy.EmailWindow, now, out var emailRetryAfter))
+        if (!_store.TryConsume($"{_policy.Name}:email:{email}", _policy.EmailLimit, _policy.EmailWindow, now, out var emailRetryAfter))
         {
             SetLimitedResponse(context, emailRetryAfter);
             return;
@@ -52,51 +69,7 @@ public sealed class RateLimitFilter : IActionFilter
 
     public void OnActionExecuted(ActionExecutedContext context) { }
 
-    private static bool TryConsume(
-        string key,
-        int limit,
-        TimeSpan window,
-        DateTimeOffset now,
-        out int retryAfterSeconds)
-    {
-        lock (_windows)
-        {
-            if (!_windows.TryGetValue(key, out var w) || now >= w.ExpiresAt)
-            {
-                w = new Window(now + window, limit);
-                _windows[key] = w;
-            }
-
-            if (w.Remaining <= 0)
-            {
-                retryAfterSeconds = w.RetryAfterSeconds;
-                return false;
-            }
-
-            w.Remaining--;
-            retryAfterSeconds = 0;
-            return true;
-        }
-    }
-
-    private static void SetLimitedResponse(ActionExecutingContext context, int retryAfterSeconds)
-    {
-        context.Result = new ObjectResult(new
-        {
-            type = "https://tools.ietf.org/html/rfc7231#section-6.5.4",
-            title = "Too many requests",
-            status = StatusCodes.Status429TooManyRequests,
-            detail = $"Too many attempts. Try again in {retryAfterSeconds} seconds.",
-            instance = context.HttpContext.Request.Path,
-        })
-        {
-            StatusCode = StatusCodes.Status429TooManyRequests,
-        };
-        context.HttpContext.Response.Headers["Retry-After"] = retryAfterSeconds.ToString();
-        context.HttpContext.Response.ContentType = "application/problem+json";
-    }
-
-    private static string? ExtractEmail(IDictionary<string, object?> arguments)
+    private static string ExtractEmail(IDictionary<string, object?> arguments)
     {
         foreach (var value in arguments.Values)
         {
@@ -134,17 +107,21 @@ public sealed class RateLimitFilter : IActionFilter
         return null;
     }
 
-    private sealed class Window
+    private static void SetLimitedResponse(ActionExecutingContext context, int retryAfterSeconds)
     {
-        public DateTimeOffset ExpiresAt { get; }
-        public int Remaining { get; set; }
-        public int RetryAfterSeconds => (int)(ExpiresAt - DateTimeOffset.UtcNow).TotalSeconds;
-
-        public Window(DateTimeOffset expiresAt, int remaining)
+        context.Result = new ObjectResult(new
         {
-            ExpiresAt = expiresAt;
-            Remaining = remaining;
-        }
+            type = "https://tools.ietf.org/html/rfc7231#section-6.5.4",
+            title = "Too many requests",
+            status = StatusCodes.Status429TooManyRequests,
+            detail = $"Too many attempts. Try again in {retryAfterSeconds} seconds.",
+            instance = context.HttpContext.Request.Path,
+        })
+        {
+            StatusCode = StatusCodes.Status429TooManyRequests,
+        };
+        context.HttpContext.Response.Headers["Retry-After"] = retryAfterSeconds.ToString();
+        context.HttpContext.Response.ContentType = "application/problem+json";
     }
 }
 
@@ -158,7 +135,10 @@ public sealed class RateLimitAttribute(string policy) : Attribute, IFilterFactor
     public bool IsReusable => false;
 
     public IFilterMetadata CreateInstance(IServiceProvider serviceProvider) =>
-        new RateLimitFilter(ResolvePolicy(policy));
+        new RateLimitFilter(
+            serviceProvider.GetRequiredService<IRateLimitStore>(),
+            serviceProvider.GetRequiredService<IOptions<RateLimitingOptions>>(),
+            ResolvePolicy(policy));
 
     private static RateLimitPolicy ResolvePolicy(string policy) =>
         policy switch

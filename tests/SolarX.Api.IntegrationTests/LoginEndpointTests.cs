@@ -147,50 +147,6 @@ public sealed class LoginEndpointTests(PostgresServerFixture server) : IAsyncLif
         problem.GetProperty("errors").GetProperty("password").GetArrayLength().Should().BeGreaterThan(0);
     }
 
-    [Fact]
-    public async Task Login_RateLimit_Returns429AfterEmailLimitExceeded()
-    {
-        await RegisterAsync("ratelimit@solarclean.demo", "RateLimit");
-
-        var statusCodes = new List<HttpStatusCode>();
-        for (var attempt = 0; attempt < 6; attempt++)
-        {
-            var response = await _client.PostAsJsonAsync(
-                "/api/v2/auth/login",
-                new { email = "ratelimit@solarclean.demo", password = "wrong-password", rememberMe = false });
-            statusCodes.Add(response.StatusCode);
-        }
-
-        // The email limit is 5 per 15 minutes: attempts 1-5 get 401, attempt 6 gets 429.
-        statusCodes.Take(5).Should().OnlyContain(code => code == HttpStatusCode.Unauthorized);
-        statusCodes[5].Should().Be(HttpStatusCode.TooManyRequests);
-
-        var limited = await _client.PostAsJsonAsync(
-            "/api/v2/auth/login",
-            new { email = "ratelimit@solarclean.demo", password = "wrong-password", rememberMe = false });
-
-        limited.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
-        limited.Content.Headers.Contains("Retry-After").Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task Login_RateLimit_IpLimitAfterMultipleEmails()
-    {
-        // Use different emails so the per-email limit isn't hit; the per-IP
-        // limit (10 per 5 minutes) is what triggers.
-        var statusCodes = new List<HttpStatusCode>();
-        for (var attempt = 0; attempt < 11; attempt++)
-        {
-            var response = await _client.PostAsJsonAsync(
-                "/api/v2/auth/login",
-                new { email = "ratelimit-ip-" + attempt + "@solarclean.demo", password = "wrong-password", rememberMe = false });
-            statusCodes.Add(response.StatusCode);
-        }
-
-        statusCodes.Take(10).Should().OnlyContain(code => code == HttpStatusCode.Unauthorized);
-        statusCodes[10].Should().Be(HttpStatusCode.TooManyRequests);
-    }
-
     private async Task<Guid> RegisterAsync(string email, string displayName)
     {
         var response = await _client.PostAsJsonAsync(

@@ -6,6 +6,7 @@ using Microsoft.Extensions.Http.Resilience;
 using Microsoft.Extensions.Options;
 using Polly;
 using SolarX.Application.Abstractions;
+using SolarX.Application.Common;
 using SolarX.Infrastructure.Ai;
 using SolarX.Infrastructure.Auth;
 using SolarX.Infrastructure.Csv;
@@ -48,6 +49,9 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+
+        services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
+        services.Configure<RateLimitingOptions>(configuration.GetSection("RateLimiting"));
 
         services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
         services.AddSingleton<IAccessTokenIssuer>(serviceProvider =>

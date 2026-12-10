@@ -46,8 +46,10 @@ provider, locally or in CI.
 - **Without Docker** (or to reuse a local server) set
   `SOLARX_TEST_POSTGRES` to an admin connection string on a running PostgreSQL 16,
   for example
-  `Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=postgres`.
-  The helper creates and drops one uniquely named database per test class.
+  `Host=localhost;Port=5432;Database=postgres;Username=postgres;Password=<your-password>`.
+  The password is whatever the local server was initialized with; there is no
+  hardcoded default in the repo. The helper creates and drops one uniquely named
+  database per test class.
 - **CI** supplies a `postgres:16` service and the same `SOLARX_TEST_POSTGRES`
   variable, so the tests never start a container there.
 
@@ -55,7 +57,7 @@ Apply migrations to a development database with the pinned local tool:
 
 ```powershell
 dotnet tool restore
-$env:ConnectionStrings__SolarX = 'Host=127.0.0.1;Port=5432;Database=solarx;Username=postgres;Password=postgres'
+$env:ConnectionStrings__SolarX = 'Host=127.0.0.1;Port=5432;Database=solarx;Username=postgres;Password=<your-password>'
 dotnet ef database update --project src/SolarX.Infrastructure --startup-project src/SolarX.Infrastructure
 ```
 
