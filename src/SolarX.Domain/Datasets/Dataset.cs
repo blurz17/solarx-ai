@@ -36,4 +36,8 @@ public sealed class Dataset
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid CreatedByUserId { get; set; }
+
+    public DateTimeOffset? ProcessedAt { get; set; }
+
+    public DateTimeOffset? DeletedAt { get; set; }
 }

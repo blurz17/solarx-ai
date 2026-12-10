@@ -73,6 +73,12 @@ internal sealed class DatasetConfiguration : IEntityTypeConfiguration<Dataset>
             .HasColumnName("created_by_user_id")
             .IsRequired();
 
+        builder.Property(dataset => dataset.ProcessedAt)
+            .HasColumnName("processed_at");
+
+        builder.Property(dataset => dataset.DeletedAt)
+            .HasColumnName("deleted_at");
+
         builder.HasOne<Workspace>()
             .WithMany()
             .HasForeignKey(dataset => dataset.WorkspaceId)

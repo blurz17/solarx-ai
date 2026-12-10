@@ -17,6 +17,8 @@ public sealed class DatasetsController(
     GetDatasetHandler getDatasetHandler,
     GetDatasetPreviewHandler previewHandler,
     ProcessDatasetHandler processDatasetHandler,
+    ListDatasetsHandler listDatasetsHandler,
+    DeleteDatasetHandler deleteDatasetHandler,
     WorkspaceHandler workspaceHandler) : ApiControllerBase
 {
     private const long MaxUploadBytes = 20L * 1024 * 1024; // 20 MB
@@ -184,6 +186,72 @@ public sealed class DatasetsController(
 
         return result.IsSuccess
             ? Accepted(new DatasetProcessResponse(result.Value.DatasetId, result.Value.Status))
+            : FromError(result.Error!);
+    }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(DatasetListResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> List(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 20,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        var workspaceId = await workspaceHandler.GetWorkspaceIdForUserAsync(userId, cancellationToken);
+        if (workspaceId is null)
+        {
+            return FromError(new Error("not_found", "Workspace not found for the current user."));
+        }
+
+        var result = await listDatasetsHandler.HandleAsync(
+            new ListDatasetsQuery(userId, page, pageSize),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(new DatasetListResponse(result.Value.Items.Select(d => new DatasetSummaryResponse(
+                d.Id.ToString(),
+                d.OriginalFilename,
+                d.Status,
+                d.CreatedAt.ToString("o"),
+                d.ProcessedAt?.ToString("o"))).ToList(), result.Value.TotalCount))
+            : FromError(result.Error!);
+    }
+
+    [HttpDelete("{datasetId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Delete(
+        string datasetId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (!Guid.TryParse(datasetId, out var datasetGuid))
+        {
+            return FromError(new Error("validation_failed", "Invalid dataset id."));
+        }
+
+        var workspaceId = await workspaceHandler.GetWorkspaceIdForUserAsync(userId, cancellationToken);
+        if (workspaceId is null)
+        {
+            return FromError(new Error("not_found", "Workspace not found for the current user."));
+        }
+
+        var result = await deleteDatasetHandler.HandleAsync(
+            new DeleteDatasetCommand(datasetGuid, userId, workspaceId.Value),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? NoContent()
             : FromError(result.Error!);
     }
 }

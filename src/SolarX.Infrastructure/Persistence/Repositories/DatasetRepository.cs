@@ -15,15 +15,34 @@ public sealed class DatasetRepository(SolarXDbContext dbContext) : IDatasetRepos
         Guid workspaceId,
         CancellationToken cancellationToken = default) =>
         await dbContext.Datasets
-            .Where(dataset => dataset.WorkspaceId == workspaceId)
+            .Where(dataset => dataset.WorkspaceId == workspaceId && dataset.DeletedAt == null)
             .OrderByDescending(dataset => dataset.CreatedAt)
             .ToListAsync(cancellationToken);
+
+    public async Task<(IReadOnlyList<Dataset> Items, int TotalCount)> FindByWorkspacePagedAsync(
+        Guid workspaceId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default)
+    {
+        var query = dbContext.Datasets
+            .Where(dataset => dataset.WorkspaceId == workspaceId && dataset.DeletedAt == null)
+            .OrderByDescending(dataset => dataset.CreatedAt);
+
+        var totalCount = await query.CountAsync(cancellationToken);
+        var items = await query
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return (items, totalCount);
+    }
 
     public async Task<IReadOnlyList<Dataset>> FindByStatusAsync(
         IReadOnlyList<string> statuses,
         CancellationToken cancellationToken = default) =>
         await dbContext.Datasets
-            .Where(dataset => statuses.Contains(dataset.Status))
+            .Where(dataset => statuses.Contains(dataset.Status) && dataset.DeletedAt == null)
             .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<DatasetCheck>> FindChecksByDatasetAsync(

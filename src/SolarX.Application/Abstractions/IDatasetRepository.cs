@@ -14,6 +14,12 @@ public interface IDatasetRepository
         Guid workspaceId,
         CancellationToken cancellationToken = default);
 
+    Task<(IReadOnlyList<Dataset> Items, int TotalCount)> FindByWorkspacePagedAsync(
+        Guid workspaceId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<Dataset>> FindByStatusAsync(
         IReadOnlyList<string> statuses,
         CancellationToken cancellationToken = default);

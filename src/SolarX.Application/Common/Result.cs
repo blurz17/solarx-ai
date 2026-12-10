@@ -27,3 +27,12 @@ public readonly record struct Result<T>
     public static Result<T> Ok(T value) => new() { Value = value };
     public static Result<T> Fail(Error error) => new() { Error = error };
 }
+
+public readonly record struct Result
+{
+    public Error? Error { get; init; }
+    public bool IsSuccess => Error is null;
+
+    public static Result Ok() => new();
+    public static Result Fail(Error error) => new() { Error = error };
+}

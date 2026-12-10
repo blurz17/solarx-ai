@@ -42,3 +42,7 @@ public sealed record DatasetCountsResponse(
     int RowsTotal,
     int RowsAccepted,
     int RowsRejected);
+
+public sealed record DatasetListResponse(
+    IReadOnlyList<DatasetSummaryResponse> Items,
+    int TotalCount);
