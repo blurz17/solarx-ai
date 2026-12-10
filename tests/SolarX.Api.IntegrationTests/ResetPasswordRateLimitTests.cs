@@ -45,6 +45,6 @@ public sealed class ResetPasswordRateLimitTests(PostgresServerFixture server) : 
 
     private Task<HttpResponseMessage> ResetAsync(string email, string newPassword, string confirmPassword) =>
         _client.PostAsJsonAsync(
-            "/api/v2/auth/reset-password",
+            "/api/v2/auth/password-reset",
             new { email, newPassword, confirmPassword });
 }

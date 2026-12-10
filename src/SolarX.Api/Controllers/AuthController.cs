@@ -113,7 +113,7 @@ public sealed class AuthController(
     // SECURITY-DEBT(D9): password reset has no proof of ownership — by explicit
     // product decision anyone who knows an email can set a new password. Revisit
     // before real users; see docs/02-phase-1-identity.md.
-    [HttpPost("reset-password")]
+    [HttpPost("password-reset")]
     [RateLimit("reset")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

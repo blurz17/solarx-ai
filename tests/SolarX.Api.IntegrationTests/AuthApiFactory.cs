@@ -24,7 +24,7 @@ public class AuthApiFactory(string connectionString) : WebApplicationFactory<Pro
 
 /// <summary>
 /// Like <see cref="AuthApiFactory"/>, but with rate limiting enabled, for the
-/// tests that assert 429 responses on /auth/login and /auth/reset-password.
+/// tests that assert 429 responses on /auth/login and /auth/password-reset.
 /// </summary>
 public sealed class RateLimitedAuthApiFactory(string connectionString) : AuthApiFactory(connectionString)
 {

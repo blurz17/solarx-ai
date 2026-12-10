@@ -131,7 +131,7 @@ public sealed class ResetPasswordEndpointTests(PostgresServerFixture server) : I
 
     private Task<HttpResponseMessage> ResetAsync(string email, string newPassword, string confirmPassword) =>
         _client.PostAsJsonAsync(
-            "/api/v2/auth/reset-password",
+            "/api/v2/auth/password-reset",
             new { email, newPassword, confirmPassword });
 
     private Task<HttpResponseMessage> RefreshAsync(string refreshToken) =>
