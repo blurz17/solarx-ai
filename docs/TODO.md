@@ -43,7 +43,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P2-07** Add `created_by_user_id` / `created_at` to every row that records an action; expose nothing extra on the wire.
 - [x] **P2-08** `GET /api/v2/workspaces/current`, `GET /api/v2/plants`, `GET /api/v2/plants/{id}/inverters`.
 - [x] **P2-09** Indexes: `readings(plant_id, source_key, timestamp)`, `audits(workspace_id, created_at)`, `datasets(workspace_id, created_at)`; document the retention policy (readings/predictions 24 months, dataset blobs 30 days after delete).
-- [ ] **P2-10** Tests against PostgreSQL 16 (Testcontainers locally, CI `postgres:16` service container): migration applies, seed is idempotent, repositories round-trip.
+- [x] **P2-10** Tests against PostgreSQL 16 (Testcontainers locally, CI `postgres:16` service container): migration applies, seed is idempotent, repositories round-trip.
 
 ## Phase 3 — Dataset upload and validation pipeline
 
