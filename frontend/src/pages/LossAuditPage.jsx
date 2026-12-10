@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { fetchDemoAudit, uploadCsvAudit, quickLossCheck } from '../services/solarApi';
+import { fetchDemoAudit, uploadAndAuditCsv, quickLossCheck } from '../services/solarApi';
 import { useTheme } from '../context/ThemeContext';
 import { UploadIcon } from '../components/Icons';
 
@@ -68,8 +68,8 @@ export default function LossAuditPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await uploadCsvAudit(file, algorithm);
-      setAuditData(res);
+      const auditData = await uploadAndAuditCsv(file, algorithm);
+      setAuditData(auditData);
       setPlantFilter('custom');
     } catch (err) {
       setError(err.message);

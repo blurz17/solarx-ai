@@ -27,6 +27,7 @@ truth; this table is its human-readable copy.
 | `not_found` | 404 | `Error.NotFound(...)` | Unknown id, not in the caller's workspace, or the bundled demo dataset is missing. |
 | `upstream_unavailable` | 503 | `Error.Upstream(...)` | The Python inference service or the weather provider is down or returned an unusable answer. |
 | `email_taken` | 409 | `Error("email_taken", ...)` in the register handler | An account with that email already exists (compared on the normalized address). |
+| `dataset_not_processed` | 409 | `Error("dataset_not_processed", ...)` in the dataset audit handler | Dataset has not been processed yet, so no audit exists. |
 | `invalid_credentials` | 401 | `Error("invalid_credentials", ...)` in the login handler | Wrong email or password, or the account is locked/inactive. Deliberately identical for every case. |
 | `token_expired` | 401 | `Error("token_expired", ...)` in the refresh handler | The refresh token is unknown, expired or revoked. Send the user to Login. |
 | `invalid_current_password` | 400 | `Error("invalid_current_password", ...)` in the change-password handler | The supplied current password is wrong. |

@@ -33,4 +33,10 @@ public sealed class Reading
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid? CreatedByUserId { get; set; }
+
+    /// <summary>
+    /// The dataset that produced this reading, set during dataset processing.
+    /// Null for readings seeded outside of a dataset (e.g. the bundled demo).
+    /// </summary>
+    public Guid? DatasetId { get; set; }
 }

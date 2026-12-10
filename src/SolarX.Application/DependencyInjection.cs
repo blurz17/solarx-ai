@@ -41,6 +41,7 @@ public static class DependencyInjection
         services.AddScoped<ListDatasetsHandler>();
         services.AddScoped<DeleteDatasetHandler>();
         services.AddScoped<ReprocessDatasetHandler>();
+        services.AddScoped<GetDatasetAuditHandler>();
         services.AddScoped<IDatasetValidationService, DatasetValidationService>();
 
         services.AddScoped<GetKpisHandler>();

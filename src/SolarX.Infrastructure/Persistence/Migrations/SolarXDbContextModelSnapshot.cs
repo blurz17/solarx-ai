@@ -851,6 +851,10 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by_user_id");
 
+                    b.Property<Guid?>("DatasetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("dataset_id");
+
                     b.Property<Guid?>("InverterId")
                         .HasColumnType("uuid")
                         .HasColumnName("inverter_id");
@@ -888,6 +892,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("DatasetId");
 
                     b.HasIndex("InverterId");
 
@@ -1202,6 +1208,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.HasOne("SolarX.Domain.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("SolarX.Domain.Datasets.Dataset", null)
+                        .WithMany()
+                        .HasForeignKey("DatasetId")
                         .OnDelete(DeleteBehavior.SetNull);
 
                     b.HasOne("SolarX.Domain.Plants.Inverter", null)

@@ -20,6 +20,7 @@ public sealed class DatasetsController(
     ListDatasetsHandler listDatasetsHandler,
     DeleteDatasetHandler deleteDatasetHandler,
     ReprocessDatasetHandler reprocessDatasetHandler,
+    GetDatasetAuditHandler getDatasetAuditHandler,
     WorkspaceHandler workspaceHandler) : ApiControllerBase
 {
     private const long MaxUploadBytes = 20L * 1024 * 1024; // 20 MB
@@ -292,6 +293,36 @@ public sealed class DatasetsController(
 
         return result.IsSuccess
             ? Accepted(new DatasetProcessResponse(result.Value.DatasetId, result.Value.Status))
+            : FromError(result.Error!);
+    }
+
+    [HttpGet("{datasetId}/audit")]
+    [ProducesResponseType(typeof(AuditResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetAudit(
+        string datasetId,
+        [FromQuery] string? algorithm,
+        [FromQuery] string? plantId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (!Guid.TryParse(datasetId, out var datasetGuid))
+        {
+            return FromError(new Error("validation_failed", "Invalid dataset id."));
+        }
+
+        var result = await getDatasetAuditHandler.HandleAsync(
+            new GetDatasetAuditQuery(userId, datasetGuid, algorithm, plantId),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(result.Value.ToResponse())
             : FromError(result.Error!);
     }
 }

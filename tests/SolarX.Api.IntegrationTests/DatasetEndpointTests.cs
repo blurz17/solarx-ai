@@ -132,6 +132,42 @@ public sealed class DatasetEndpointTests(PostgresServerFixture server) : IAsyncL
     }
 
     [Fact]
+    public async Task GetDatasetAudit_UnknownId_Returns404()
+    {
+        var response = await _client.GetAsync($"/api/v2/datasets/{Guid.NewGuid()}/audit");
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task GetDatasetAudit_NotProcessed_Returns409()
+    {
+        // Upload a valid CSV; validation (background worker) does not need Python.
+        var csv = BuildValidCsv(150);
+        var content = new MultipartFormDataContent();
+        content.Add(new StreamContent(new MemoryStream(Encoding.UTF8.GetBytes(csv)))
+        {
+            Headers = { ContentType = new MediaTypeHeaderValue("text/csv") }
+        }, "file", "audit-pending.csv");
+
+        var uploadResponse = await _client.PostAsync("/api/v2/datasets", content);
+        uploadResponse.StatusCode.Should().Be(HttpStatusCode.Accepted);
+        var uploadBody = await uploadResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var datasetId = uploadBody.GetProperty("datasetId").GetGuid();
+
+        // Wait for the background worker to validate the dataset.
+        await using var dbContext = CreateDbContext();
+        var dataset = await WaitForStatusAsync(dbContext, datasetId, "validated", TimeSpan.FromSeconds(15));
+        dataset.Should().NotBeNull();
+        dataset.Status.Should().Be("validated");
+
+        // The audit is not available until the dataset is processed.
+        var auditResponse = await _client.GetAsync($"/api/v2/datasets/{datasetId}/audit");
+        auditResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var body = await auditResponse.Content.ReadAsStringAsync();
+        body.Should().Contain("dataset_not_processed");
+    }
+
+    [Fact]
     public async Task Upload_EmptyFile_Returns400()
     {
         var content = new MultipartFormDataContent();

@@ -65,16 +65,85 @@ export async function fetchDemoAudit(algorithm = 'gradient-boosting', plantId = 
   return res.json();
 }
 
-export async function uploadCsvAudit(file, algorithm = 'gradient-boosting') {
+export async function uploadDataset(file, algorithm = 'gradient-boosting') {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('algorithm', algorithm);
-  const res = await fetch(`${API_BASE}/audits`, {
+  const res = await fetch(`${API_BASE}/datasets`, {
     method: 'POST',
     body: formData,
+    headers: authHeaders(),
   });
-  if (!res.ok) await throwApiError(res, 'CSV upload audit failed');
+  if (!res.ok) await throwApiError(res, 'CSV upload failed');
   return res.json();
+}
+
+export async function getDataset(datasetId) {
+  const res = await fetch(`${API_BASE}/datasets/${datasetId}`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) await throwApiError(res, 'Failed to load dataset status');
+  return res.json();
+}
+
+export async function processDataset(datasetId) {
+  const res = await fetch(`${API_BASE}/datasets/${datasetId}/process`, {
+    method: 'POST',
+    headers: authHeaders(),
+  });
+  if (!res.ok) await throwApiError(res, 'Dataset processing failed');
+  return res.json();
+}
+
+export async function fetchDatasetAudit(datasetId, algorithm = 'gradient-boosting', plantId = null) {
+  const params = new URLSearchParams({ algorithm });
+  if (plantId) params.set('plantId', String(plantId));
+  const res = await fetch(`${API_BASE}/datasets/${datasetId}/audit?${params.toString()}`, {
+    headers: authHeaders(),
+  });
+  if (!res.ok) await throwApiError(res, 'Dataset audit failed');
+  return res.json();
+}
+
+function authHeaders() {
+  const token = localStorage.getItem('solarx_access_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+export async function pollDatasetStatus(datasetId, { intervalMs = 2000, timeoutMs = 60000 } = {}) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    const body = await getDataset(datasetId);
+    const status = body.status;
+    if (status === 'validated' || status === 'processed' || status === 'failed' || status === 'invalid') {
+      return body;
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+  throw new Error(`Dataset ${datasetId} did not reach a terminal status in time`);
+}
+
+export async function uploadAndAuditCsv(file, algorithm = 'gradient-boosting') {
+  // 1. Upload (multipart) -> queued.
+  const { datasetId } = await uploadDataset(file, algorithm);
+
+  // 2. Poll until the background worker validates the file.
+  const validated = await pollDatasetStatus(datasetId);
+  if (validated.status !== 'validated') {
+    throw new Error(`Dataset validation ended with status ${validated.status}: ${validated.errorMessage ?? ''}`);
+  }
+
+  // 3. Process -> persists readings and runs the fleet audit.
+  await processDataset(datasetId);
+
+  // 4. Poll until processing is terminal.
+  const processed = await pollDatasetStatus(datasetId);
+  if (processed.status !== 'processed') {
+    throw new Error(`Dataset processing ended with status ${processed.status}: ${processed.errorMessage ?? ''}`);
+  }
+
+  // 5. Fetch the dataset's audit (same shape as the demo audit).
+  return fetchDatasetAudit(datasetId, algorithm);
 }
 
 export async function fetchLiveForecast({

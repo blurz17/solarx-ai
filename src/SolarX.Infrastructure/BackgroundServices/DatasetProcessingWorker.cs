@@ -282,6 +282,7 @@ public sealed class DatasetProcessingWorker(
                 WindSpeed = reading.WindSpeed,
                 CreatedAt = now,
                 CreatedByUserId = dataset.CreatedByUserId,
+                DatasetId = dataset.Id,
             });
         }
 

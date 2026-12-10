@@ -59,6 +59,7 @@ public abstract class ApiControllerBase : ControllerBase
             "unsupported_media_type" => StatusCodes.Status415UnsupportedMediaType,
             "payload_too_large" => StatusCodes.Status413RequestEntityTooLarge,
             "not_validated" => StatusCodes.Status409Conflict,
+            "dataset_not_processed" => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status500InternalServerError,
         };
 

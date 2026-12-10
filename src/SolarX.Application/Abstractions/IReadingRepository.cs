@@ -44,6 +44,14 @@ public interface IReadingRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// All readings persisted for a dataset during processing, scoped by
+    /// <see cref="Reading.DatasetId"/>. Used to compute a per-dataset audit.
+    /// </summary>
+    Task<IReadOnlyList<Reading>> FindByDatasetAsync(
+        Guid datasetId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Box-plot quartiles (min, q1, median, q3, max) plus outlier values for one
     /// or more features. Quartiles are computed in PostgreSQL with
     /// <c>percentile_cont</c>. Used by the quartiles endpoint (P4-06).

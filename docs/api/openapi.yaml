@@ -691,6 +691,45 @@ paths:
       responses:
         '204': { description: Deleted }
 
+  /api/v2/datasets/{datasetId}/audit:
+    get:
+      operationId: getDatasetAudit
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Fleet audit for a processed dataset
+      description: |
+        Returns the same fleet audit shape as GET /api/v2/audits/demo, computed
+        for this dataset's persisted readings. Requires the dataset to be in
+        `processed` status.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: algorithm
+          in: query
+          schema:
+            $ref: '#/components/schemas/AlgorithmId'
+        - name: plantId
+          in: query
+          schema:
+            $ref: '#/components/parameters/PlantIdFilter'
+      responses:
+        '200':
+          description: Dataset audit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Dataset is not processed yet
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
   /api/v2/datasets/{datasetId}/preview:
     get:
       operationId: previewDataset

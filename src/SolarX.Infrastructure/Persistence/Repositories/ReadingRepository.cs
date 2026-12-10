@@ -98,6 +98,14 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Reading>> FindByDatasetAsync(
+        Guid datasetId,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Readings
+            .Where(reading => reading.DatasetId == datasetId)
+            .OrderBy(reading => reading.Timestamp)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<QuartileDto>> FindQuartilesAsync(
         Guid workspaceId,
         DateOnly from,

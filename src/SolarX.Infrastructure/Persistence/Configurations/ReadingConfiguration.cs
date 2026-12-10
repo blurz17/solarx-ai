@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SolarX.Domain.Datasets;
 using SolarX.Domain.Identity;
 using SolarX.Domain.Plants;
 using SolarX.Domain.Readings;
@@ -65,12 +66,20 @@ internal sealed class ReadingConfiguration : IEntityTypeConfiguration<Reading>
         builder.Property(reading => reading.CreatedByUserId)
             .HasColumnName("created_by_user_id");
 
+        builder.Property(reading => reading.DatasetId)
+            .HasColumnName("dataset_id");
+
         builder.HasIndex(reading => new { reading.PlantId, reading.SourceKey, reading.Timestamp });
 
         builder.HasOne<Plant>()
             .WithMany()
             .HasForeignKey(reading => reading.PlantId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<Dataset>()
+            .WithMany()
+            .HasForeignKey(reading => reading.DatasetId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasOne<Inverter>()
             .WithMany()
