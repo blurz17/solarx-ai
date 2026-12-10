@@ -33,6 +33,7 @@ public static class DependencyInjection
         services.AddScoped<UploadDatasetHandler>();
         services.AddScoped<GetDatasetHandler>();
         services.AddScoped<GetDatasetPreviewHandler>();
+        services.AddScoped<ProcessDatasetHandler>();
         services.AddScoped<IDatasetValidationService, DatasetValidationService>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();

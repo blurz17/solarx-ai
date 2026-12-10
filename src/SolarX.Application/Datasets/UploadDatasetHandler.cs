@@ -38,6 +38,7 @@ public sealed class UploadDatasetHandler(
             Id = datasetId,
             WorkspaceId = command.WorkspaceId,
             Name = command.FileName,
+            Algorithm = command.Algorithm,
             Status = "queued",
             Checksum = checksum,
             BlobPath = blobPath,

@@ -13,6 +13,8 @@ public sealed class Dataset
 
     public string Name { get; set; } = string.Empty;
 
+    public string? Algorithm { get; set; }
+
     public string Status { get; set; } = "queued";
 
     public string Checksum { get; set; } = string.Empty;

@@ -34,6 +34,10 @@ public sealed record DatasetPreviewResponse(
     IReadOnlyList<string> Columns,
     IReadOnlyList<IReadOnlyList<object?>> Rows);
 
+public sealed record DatasetProcessResponse(
+    string DatasetId,
+    string Status);
+
 public sealed record DatasetCountsResponse(
     int RowsTotal,
     int RowsAccepted,

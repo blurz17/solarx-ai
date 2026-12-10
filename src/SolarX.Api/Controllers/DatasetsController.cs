@@ -16,6 +16,7 @@ public sealed class DatasetsController(
     UploadDatasetHandler uploadHandler,
     GetDatasetHandler getDatasetHandler,
     GetDatasetPreviewHandler previewHandler,
+    ProcessDatasetHandler processDatasetHandler,
     WorkspaceHandler workspaceHandler) : ApiControllerBase
 {
     private const long MaxUploadBytes = 20L * 1024 * 1024; // 20 MB
@@ -149,6 +150,40 @@ public sealed class DatasetsController(
 
         return result.IsSuccess
             ? Ok(new DatasetPreviewResponse(result.Value.Columns, result.Value.Rows))
+            : FromError(result.Error!);
+    }
+
+    [HttpPost("{datasetId}/process")]
+    [ProducesResponseType(typeof(DatasetProcessResponse), StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Process(
+        string datasetId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (!Guid.TryParse(datasetId, out var datasetGuid))
+        {
+            return FromError(new Error("validation_failed", "Invalid dataset id."));
+        }
+
+        var workspaceId = await workspaceHandler.GetWorkspaceIdForUserAsync(userId, cancellationToken);
+        if (workspaceId is null)
+        {
+            return FromError(new Error("not_found", "Workspace not found for the current user."));
+        }
+
+        var result = await processDatasetHandler.HandleAsync(
+            new ProcessDatasetCommand(datasetGuid, userId, workspaceId.Value),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Accepted(new DatasetProcessResponse(result.Value.DatasetId, result.Value.Status))
             : FromError(result.Error!);
     }
 }

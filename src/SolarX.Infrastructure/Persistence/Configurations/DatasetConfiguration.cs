@@ -23,6 +23,10 @@ internal sealed class DatasetConfiguration : IEntityTypeConfiguration<Dataset>
             .HasMaxLength(255)
             .IsRequired();
 
+        builder.Property(dataset => dataset.Algorithm)
+            .HasColumnName("algorithm")
+            .HasMaxLength(64);
+
         builder.Property(dataset => dataset.Status)
             .HasColumnName("status")
             .HasMaxLength(32)
