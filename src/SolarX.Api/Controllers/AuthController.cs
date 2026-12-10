@@ -5,7 +5,9 @@ using SolarX.Application.Auth;
 namespace SolarX.Api.Controllers;
 
 [Route("api/v2/auth")]
-public sealed class AuthController(RegisterHandler registerHandler) : ApiControllerBase
+public sealed class AuthController(
+    RegisterHandler registerHandler,
+    LoginHandler loginHandler) : ApiControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthUserResponse), StatusCodes.Status201Created)]
@@ -29,5 +31,34 @@ public sealed class AuthController(RegisterHandler registerHandler) : ApiControl
         }
 
         return StatusCode(StatusCodes.Status201Created, result.Value.ToResponse());
+    }
+
+    [HttpPost("login")]
+    [ProducesResponseType(typeof(AuthSessionResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Login(
+        [FromBody] LoginRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new LoginCommand(
+            request.Email,
+            request.Password,
+            request.RememberMe,
+            Request.Headers.UserAgent.ToString(),
+            HttpContext.Connection.RemoteIpAddress?.ToString());
+
+        if (await ValidateAsync(command, cancellationToken) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var result = await loginHandler.HandleAsync(command, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        return Ok(result.Value.ToResponse());
     }
 }

@@ -375,9 +375,15 @@ paths:
     post:
       operationId: login
       tags: [Auth]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 1
       summary: Sign in
+      description: |
+        Signs in with email and password and issues a 15-minute access token plus
+        a rotating refresh token. `rememberMe: true` gives a 30-day refresh token;
+        `false` or an omitted field gives a 1-day refresh token. Five failed
+        attempts lock the account for 15 minutes, and a locked or inactive account
+        still answers `401 invalid_credentials` so account state is not disclosed.
       requestBody:
         required: true
         content:

@@ -23,7 +23,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P1-01** Add `User` entity + store (email unique, normalized, password hash via `PasswordHasher<T>`, `createdAt`, `lastLoginAt`, `isActive`). No `emailVerified` column: there is no verification step.
 - [x] **P1-02** Add refresh-session table (`refresh_tokens`: hashed token, userId, expiry, revokedAt, deviceLabel, ip).
 - [x] **P1-03** `POST /api/v2/auth/register` — email + password, password policy, 409 on duplicate, 201 with user summary (no auto-login unless decided).
-- [ ] **P1-04** `POST /api/v2/auth/login` — access token (JWT, 15 min) + refresh token (30 days, rotating), `invalid_credentials` 401 code distinct from validation 400, lockout after N failures.
+- [x] **P1-04** `POST /api/v2/auth/login` - access token (JWT, 15 min) + refresh token (30 days with `rememberMe`, otherwise 1 day; rotating), `invalid_credentials` 401 code distinct from validation 400, lockout after 5 failures for 15 minutes.
 - [ ] **P1-05** `POST /api/v2/auth/refresh` and `POST /api/v2/auth/logout` (revoke one session / all sessions).
 - [ ] **P1-06** `GET /api/v2/auth/me` — id, email, display name, workspace id, roles.
 - [ ] **P1-08** `POST /api/v2/auth/password-reset` — anonymous by the user's explicit decision: email + new password + confirm, `204` on success with all sessions revoked, `404 not_found` for an unknown email, `400` on mismatch or policy failure. Rate limit 5/hour/email + 20/hour/IP and log every attempt. Put `// SECURITY-DEBT(D9):` on the action pointing at `02-phase-1-identity.md`.

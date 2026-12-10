@@ -9,8 +9,11 @@ namespace SolarX.Api.IntegrationTests;
 /// </summary>
 public sealed class AuthApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
+    public const string SigningKey = "integration-test-signing-key-0123456789abcdef";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:SolarX", connectionString);
+        builder.UseSetting("Jwt:SigningKey", SigningKey);
     }
 }

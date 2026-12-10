@@ -4,6 +4,19 @@ using SolarX.Domain.Identity;
 
 namespace SolarX.Application.Validators;
 
+public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
+{
+    public LoginCommandValidator()
+    {
+        RuleFor(command => command.Email)
+            .NotEmpty().WithMessage("Email is required.")
+            .MaximumLength(320)
+            .EmailAddress().WithMessage("Enter a valid email address.");
+
+        RuleFor(command => command.Password).NotEmpty().WithMessage("Password is required.");
+    }
+}
+
 public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {
     public RegisterCommandValidator()

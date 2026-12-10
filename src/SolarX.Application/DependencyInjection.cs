@@ -22,6 +22,7 @@ public static class DependencyInjection
         services.AddScoped<GetForecastHandler>();
         services.AddScoped<GetModelsHandler>();
         services.AddScoped<RegisterHandler>();
+        services.AddScoped<LoginHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;

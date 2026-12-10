@@ -7,4 +7,8 @@ public interface IWorkspaceRepository
     Task AddAsync(Workspace workspace, CancellationToken cancellationToken = default);
 
     Task AddMemberAsync(WorkspaceMember member, CancellationToken cancellationToken = default);
+
+    Task<WorkspaceMember?> FindFirstMembershipAsync(
+        Guid userId,
+        CancellationToken cancellationToken = default);
 }

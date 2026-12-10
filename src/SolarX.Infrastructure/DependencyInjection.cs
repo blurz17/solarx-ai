@@ -22,6 +22,9 @@ public static class DependencyInjection
     private const string LocalDatabaseFallback =
         "Host=127.0.0.1;Port=5432;Database=solarx;Username=postgres;Password=postgres";
 
+    private const string DevelopmentSigningKey =
+        "solarx-development-signing-key-not-for-production-0123456789";
+
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration,
@@ -48,6 +51,29 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
+
+        services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
+        services.AddSingleton<IAccessTokenIssuer>(serviceProvider =>
+        {
+            var options = serviceProvider.GetRequiredService<IOptions<JwtOptions>>().Value;
+            var signingKey = options.SigningKey;
+
+            if (string.IsNullOrWhiteSpace(signingKey))
+            {
+                if (environment.IsProduction())
+                {
+                    throw new InvalidOperationException(
+                        "Jwt:SigningKey is required outside the Development environment.");
+                }
+
+                signingKey = DevelopmentSigningKey;
+            }
+
+            return new JwtAccessTokenIssuer(
+                options,
+                signingKey,
+                serviceProvider.GetRequiredService<IClock>());
+        });
 
         services.AddSingleton<IClock, SystemClock>();
 
