@@ -89,7 +89,7 @@ Data was split strictly by date (Train: May 15 – Jun 7, Validation: Jun 8 – 
 ## Requirements
 
 - .NET SDK **10.0.403** (pinned by `global.json`)
-- Python **3.11+** with `pip install -r ai-service/requirements.txt`
+- Python **3.12+** with `pip install -r ai-service/requirements.txt`
 - Node.js **20+** with `npm install` in `frontend/`
 
 ---
@@ -154,6 +154,8 @@ npm run dev
 | `GET` | `/api/v2/models` | Algorithms, benchmarks, feature importance |
 | `GET` | `/health` | Live health (checks Python models) |
 | `GET` | `/health/ready` | Readiness (checks Python models) |
+
+The full API v2 contract exposes 31 controller routes (auth, workspaces, datasets, analytics, recommendations, settings, models, health and audits); see `docs/api/openapi.yaml` for the complete operation list.
 
 Algorithm IDs are stable kebab-case values: `gradient-boosting`, `xgboost`, `random-forest`, `linear-regression`.
 
