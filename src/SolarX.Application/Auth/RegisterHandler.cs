@@ -20,6 +20,7 @@ public sealed record AuthUserSummary(
 public sealed class RegisterHandler(
     IUserRepository users,
     IWorkspaceRepository workspaces,
+    IDemoSeeder demoSeeder,
     IPasswordHasher passwordHasher,
     IClock clock,
     IUnitOfWork unitOfWork)
@@ -82,6 +83,18 @@ public sealed class RegisterHandler(
         catch (DuplicateEmailException)
         {
             return Result<AuthUserSummary>.Fail(EmailTaken());
+        }
+
+        // Seed the demo workspace with data from the bundled CSV (idempotent,
+        // best effort: registration succeeds even if the demo data cannot be
+        // loaded, e.g. missing CSV file).
+        try
+        {
+            await demoSeeder.SeedAsync(workspace.Id, user.Id, cancellationToken);
+        }
+        catch
+        {
+            // Swallowed: demo seeding is optional, not part of the auth contract.
         }
 
         var summary = new AuthUserSummary(

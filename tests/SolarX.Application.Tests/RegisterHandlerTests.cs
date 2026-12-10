@@ -13,6 +13,7 @@ public sealed class RegisterHandlerTests
 
     private readonly IUserRepository _users = Substitute.For<IUserRepository>();
     private readonly IWorkspaceRepository _workspaces = Substitute.For<IWorkspaceRepository>();
+    private readonly IDemoSeeder _demoSeeder = Substitute.For<IDemoSeeder>();
     private readonly IPasswordHasher _passwordHasher = Substitute.For<IPasswordHasher>();
     private readonly IClock _clock = Substitute.For<IClock>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
@@ -116,5 +117,5 @@ public sealed class RegisterHandlerTests
     }
 
     private RegisterHandler Handler() =>
-        new(_users, _workspaces, _passwordHasher, _clock, _unitOfWork);
+        new(_users, _workspaces, _demoSeeder, _passwordHasher, _clock, _unitOfWork);
 }

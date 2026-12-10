@@ -107,6 +107,7 @@ public static class DependencyInjection
         services.AddScoped<IForecastWeatherClient>(sp => sp.GetRequiredService<OpenMeteoClient>());
         services.AddScoped<ICsvAuditReader, CsvAuditReader>();
         services.AddScoped<IDemoDatasetReader, LocalDemoDatasetReader>();
+        services.AddScoped<IDemoSeeder, DemoSeeder>();
 
         return services;
     }
