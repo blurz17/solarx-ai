@@ -30,6 +30,10 @@ public sealed record DatasetDetailResponse(
     IReadOnlyList<DatasetCheckResponse> Checks,
     string? ErrorMessage);
 
+public sealed record DatasetPreviewResponse(
+    IReadOnlyList<string> Columns,
+    IReadOnlyList<IReadOnlyList<object?>> Rows);
+
 public sealed record DatasetCountsResponse(
     int RowsTotal,
     int RowsAccepted,

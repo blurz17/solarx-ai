@@ -15,6 +15,7 @@ namespace SolarX.Api.Controllers;
 public sealed class DatasetsController(
     UploadDatasetHandler uploadHandler,
     GetDatasetHandler getDatasetHandler,
+    GetDatasetPreviewHandler previewHandler,
     WorkspaceHandler workspaceHandler) : ApiControllerBase
 {
     private const long MaxUploadBytes = 20L * 1024 * 1024; // 20 MB
@@ -122,4 +123,32 @@ public sealed class DatasetsController(
                 c.SampleRows))
                 .ToList(),
             d.ErrorMessage);
+
+    [HttpGet("{datasetId}/preview")]
+    [ProducesResponseType(typeof(DatasetPreviewResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Preview(
+        string datasetId,
+        [FromQuery] int rows = 20,
+        CancellationToken cancellationToken = default)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (!Guid.TryParse(datasetId, out var datasetGuid))
+        {
+            return FromError(new Error("validation_failed", "Invalid dataset id."));
+        }
+
+        var result = await previewHandler.HandleAsync(
+            new GetDatasetPreviewQuery(datasetGuid, userId, rows),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(new DatasetPreviewResponse(result.Value.Columns, result.Value.Rows))
+            : FromError(result.Error!);
+    }
 }

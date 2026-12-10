@@ -345,6 +345,64 @@ public sealed class DatasetValidationService : IDatasetValidationService
         return new DatasetValidationResult(hasErrors, rowCount, rowsAccepted, rowsRejected, checks);
     }
 
+    public async Task<DatasetPreview> PreviewAsync(
+        Stream csvStream,
+        int maxRows,
+        CancellationToken cancellationToken = default)
+    {
+        if (maxRows < 1)
+        {
+            maxRows = 20;
+        }
+        if (maxRows > 100)
+        {
+            maxRows = 100;
+        }
+
+        csvStream.Position = 0;
+        using var reader = new StreamReader(csvStream, leaveOpen: true);
+        var config = new CsvConfiguration(CultureInfo.InvariantCulture)
+        {
+            HasHeaderRecord = true,
+            MissingFieldFound = null,
+            HeaderValidated = null,
+            BadDataFound = null,
+            TrimOptions = TrimOptions.Trim,
+        };
+        using var csv = new CsvReader(reader, config);
+
+        if (!await csv.ReadAsync())
+        {
+            return new DatasetPreview([], []);
+        }
+
+        csv.ReadHeader();
+        var headers = csv.HeaderRecord ?? [];
+        var columns = headers.Where(h => h.Length > 0).ToList();
+
+        var rows = new List<IReadOnlyList<object?>>();
+        var rowIndex = 0;
+        while (await csv.ReadAsync())
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (rowIndex >= maxRows)
+            {
+                break;
+            }
+
+            var row = new List<object?>();
+            for (var i = 0; i < columns.Count; i++)
+            {
+                row.Add(csv.GetField(i));
+            }
+
+            rows.Add(row);
+            rowIndex++;
+        }
+
+        return new DatasetPreview(columns, rows);
+    }
+
     private static DatasetCheckResult Check(
         string code, string severity, string message, string? fixHint,
         int affectedRows, IReadOnlyList<object?> sampleRows) =>
