@@ -19,6 +19,7 @@ public sealed class DatasetsController(
     ProcessDatasetHandler processDatasetHandler,
     ListDatasetsHandler listDatasetsHandler,
     DeleteDatasetHandler deleteDatasetHandler,
+    ReprocessDatasetHandler reprocessDatasetHandler,
     WorkspaceHandler workspaceHandler) : ApiControllerBase
 {
     private const long MaxUploadBytes = 20L * 1024 * 1024; // 20 MB
@@ -252,6 +253,40 @@ public sealed class DatasetsController(
 
         return result.IsSuccess
             ? NoContent()
+            : FromError(result.Error!);
+    }
+
+    [HttpPost("{datasetId}/reprocess")]
+    [ProducesResponseType(typeof(DatasetProcessResponse), StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Reprocess(
+        string datasetId,
+        [FromBody] ReprocessDatasetRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (!Guid.TryParse(datasetId, out var datasetGuid))
+        {
+            return FromError(new Error("validation_failed", "Invalid dataset id."));
+        }
+
+        var workspaceId = await workspaceHandler.GetWorkspaceIdForUserAsync(userId, cancellationToken);
+        if (workspaceId is null)
+        {
+            return FromError(new Error("not_found", "Workspace not found for the current user."));
+        }
+
+        var result = await reprocessDatasetHandler.HandleAsync(
+            new ReprocessDatasetCommand(datasetGuid, userId, workspaceId.Value, request.Algorithm),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Accepted(new DatasetProcessResponse(result.Value.DatasetId, result.Value.Status))
             : FromError(result.Error!);
     }
 }

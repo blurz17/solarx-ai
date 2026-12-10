@@ -46,3 +46,6 @@ public sealed record DatasetCountsResponse(
 public sealed record DatasetListResponse(
     IReadOnlyList<DatasetSummaryResponse> Items,
     int TotalCount);
+
+public sealed record ReprocessDatasetRequest(
+    string? Algorithm);
