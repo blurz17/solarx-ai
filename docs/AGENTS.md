@@ -71,6 +71,8 @@ Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the refere
 - New endpoint → `tests/SolarX.Api.IntegrationTests` with `WebApplicationFactory`, asserting status + shape.
 - Parity: if you touch the Python contract, run `tests/parity/parity.py`.
 - `dotnet test` must be green before you report done. Do not disable or skip a failing test to go green.
+- Golden execution: with the Python service and API running, `python tests/golden/verify.py` must pass. CI runs it on every push and PR.
+- If you change a golden fixture (`tests/golden/responses`, `requests`, `fixtures` or `manifest.json`), the commit body needs a line starting with `contract-change:` and explaining why the baseline moved. `scripts/check-golden-changes.ps1` enforces this in CI.
 
 ## 8. Style
 

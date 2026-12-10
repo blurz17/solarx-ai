@@ -115,10 +115,34 @@ Byte-identical JSON is not the goal and is not possible by design. Parity means
 The parity harness (added in a later commit) defines these mappings in one
 place and fails on any un-normalised difference.
 
+## Executable check (CI)
+
+`verify.py` runs these fixtures against a live `/api/v2` and fails on any drift.
+It reuses the canonicalisers from `tests/parity/parity.py`, so v1/v2 parity and
+the golden baseline cannot disagree about what "equal" means.
+
+```powershell
+# with the Python service on 8001 and the API on 8000
+python tests/golden/verify.py --base http://127.0.0.1:8000
+```
+
+Deterministic fixtures are compared numerically. `forecast.json` is compared
+structurally because it may come from the live provider. The out-of-range
+request asserts HTTP 400, `application/problem+json` and a non-empty `errors`
+map naming the irradiation field. `health.json` is compared after mapping Python
+algorithm names to ids.
+
+CI runs this in the `golden` job. A second, independent job
+(`scripts/check-golden-changes.ps1`) refuses a fixture edit — anything under
+`responses/`, `requests/`, `fixtures/` or `manifest.json` — unless the commit
+body carries a line starting with `contract-change:`. That keeps a real output
+change from looking like a test-only refresh.
+
 ## Refreshing a golden
 
 Only refresh **before** changing the Python service, and keep the change in its
-own commit so the diff is reviewable:
+own commit so the diff is reviewable. Put a `contract-change:` line in that
+commit body — the CI guard requires it:
 
 ```powershell
 python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8001
