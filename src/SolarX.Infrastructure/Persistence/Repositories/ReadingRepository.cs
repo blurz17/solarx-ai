@@ -68,6 +68,36 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
         };
     }
 
+    public async Task<IReadOnlyList<Reading>> FindByWorkspaceAndTimeRangeAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        string? plantId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var toUtc = to.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+
+        var query = dbContext.Readings
+            .Join(dbContext.Plants,
+                reading => reading.PlantId,
+                plant => plant.Id,
+                (reading, plant) => new { reading, plant })
+            .Where(x => x.plant.WorkspaceId == workspaceId
+                && x.reading.Timestamp >= fromUtc
+                && x.reading.Timestamp <= toUtc);
+
+        if (!string.IsNullOrWhiteSpace(plantId))
+        {
+            query = query.Where(x => x.plant.Slug == plantId);
+        }
+
+        return await query
+            .Select(x => x.reading)
+            .OrderBy(reading => reading.Timestamp)
+            .ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<QuartileDto>> FindQuartilesAsync(
         Guid workspaceId,
         DateOnly from,

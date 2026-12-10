@@ -52,3 +52,10 @@ public sealed record AnalyticsQuartileSeriesResponse(
     double Q3,
     double Max,
     IReadOnlyList<double> Outliers);
+
+/// <summary>
+/// GET /api/v2/analytics/correlation response (Phase 4, P4-07).
+/// </summary>
+public sealed record AnalyticsCorrelationResponse(
+    IReadOnlyList<string> Features,
+    IReadOnlyList<IReadOnlyList<double>> Matrix);

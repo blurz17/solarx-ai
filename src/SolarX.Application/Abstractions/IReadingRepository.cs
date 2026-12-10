@@ -33,6 +33,17 @@ public interface IReadingRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Readings for a workspace and date range, optionally scoped to a plant.
+    /// Used by the correlation endpoint (P4-07) which needs paired values.
+    /// </summary>
+    Task<IReadOnlyList<Reading>> FindByWorkspaceAndTimeRangeAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        string? plantId = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Box-plot quartiles (min, q1, median, q3, max) plus outlier values for one
     /// or more features. Quartiles are computed in PostgreSQL with
     /// <c>percentile_cont</c>. Used by the quartiles endpoint (P4-06).
