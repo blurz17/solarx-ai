@@ -21,7 +21,7 @@ Each operation in the spec carries `x-solarx-status`:
 | Email | **none.** The system sends no email (decision 10 Dec 2026): no verification codes, no reset links, no alerts. Password change is a database check. |
 | Auth contract | `Authorization: Bearer <accessToken>`; on `401` call `/auth/refresh`, then retry once. The refresh token rotates on every use. |
 | Timezone | the API returns ISO-8601 with offset; calendar days are `yyyy-MM-dd` |
-| CORS | dev origins come from `Cors:AllowedOrigins`. The Angular dev origin `http://localhost:4200` must be allowed; `http://localhost:5173` is only for the reference React app |
+| CORS | Open to any origin by decision for the demo; tighten before real users. |
 
 Error body:
 

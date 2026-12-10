@@ -64,25 +64,14 @@ builder.Services
 builder.Services.AddProblemDetails();
 builder.Services.AddOpenApi();
 
-var allowedOrigins = builder.Configuration
-    .GetSection("Cors:AllowedOrigins")
-    .Get<string[]>()
-    ?? ["http://localhost:5173", "http://127.0.0.1:5173"];
-
 builder.Services.AddCors(options =>
 {
+    // Open by decision for the demo. The API authenticates with a bearer
+    // header, not cookies, so AllowAnyOrigin is safe here. Tighten before
+    // real users (see docs/api/frontend-endpoints.md).
     options.AddPolicy("frontend", policy =>
     {
-        if (allowedOrigins.Contains("*", StringComparer.Ordinal))
-        {
-            policy.AllowAnyOrigin();
-        }
-        else
-        {
-            policy.WithOrigins(allowedOrigins);
-        }
-
-        policy.AllowAnyHeader().AllowAnyMethod();
+        policy.AllowAnyOrigin().AllowAnyHeader().AllowAnyMethod();
     });
 });
 
