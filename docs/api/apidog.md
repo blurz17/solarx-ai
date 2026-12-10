@@ -21,7 +21,7 @@ If auth is on (phase 1+), add an environment variable `accessToken` and set the 
 
 ## 3. What to expect from the import
 
-- **10 operations are live** (`x-solarx-status: implemented`): predictions, loss assessments, audits demo, audits upload, forecasts, models, health ×4. These return real data from the running API.
+- **12 operations are live** (`x-solarx-status: implemented`): predictions, loss assessments, audits demo, audits upload, forecasts, models, health ×6. These return real data from the running API.
 - **31 operations are planned** (`x-solarx-status: planned`, with `x-solarx-phase`): auth, workspaces, datasets, analytics, recommendations, settings, model configuration. Apidog's mock will answer them from the schemas; the real ones start working as each phase ships.
 - Apidog keeps the `x-solarx-*` extensions on the operation, so you can filter or sort by status in the UI.
 

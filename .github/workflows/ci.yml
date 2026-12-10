@@ -26,6 +26,16 @@ jobs:
       - name: Lint docs/api/openapi.yaml
         run: npx --yes @redocly/cli@2.89.0 lint docs/api/openapi.yaml --config docs/api/redocly.yaml
 
+  openapi-coverage:
+    name: Route coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every controller route is documented as implemented
+        shell: pwsh
+        run: ./scripts/check-openapi-coverage.ps1
+
   build-test:
     name: Build and test
     runs-on: ubuntu-latest

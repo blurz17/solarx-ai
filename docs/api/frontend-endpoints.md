@@ -171,6 +171,7 @@ This is the whole Model evaluation screen's static content. Phase 6 adds `active
 
 `GET /health` and `GET /api/v2/health` → `{ status, version, modelsLoaded, defaultAlgorithm, algorithmsAvailable[] }`, `503` when the Python service is down.
 `GET /health/live` → `{ status, version }`. `GET /health/ready` → same as `/health`.
+`GET /api/v2/health/live` and `GET /api/v2/health/ready` mirror those two under the versioned prefix.
 
 ---
 

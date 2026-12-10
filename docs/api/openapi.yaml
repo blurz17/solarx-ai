@@ -290,12 +290,45 @@ paths:
                   status: { type: string, example: ok }
                   version: { type: string, example: 2.0.0 }
 
+  /api/v2/health/live:
+    get:
+      operationId: getLivenessVersioned
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Same as /health/live, versioned
+      responses:
+        '200':
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string, example: 2.0.0 }
+
   /health/ready:
     get:
       operationId: getReadiness
       tags: [Health]
       x-solarx-status: implemented
       summary: Readiness probe (AI service must be reachable)
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/health/ready:
+    get:
+      operationId: getReadinessVersioned
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Same as /health/ready, versioned
       responses:
         '200':
           description: Ready
