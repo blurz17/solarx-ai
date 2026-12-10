@@ -15,12 +15,10 @@ internal sealed class StoredLossAssessmentConfiguration : IEntityTypeConfigurati
         builder.Property(assessment => assessment.Id).HasColumnName("id");
 
         builder.Property(assessment => assessment.UserId)
-            .HasColumnName("user_id")
-            .IsRequired();
+            .HasColumnName("user_id");
 
         builder.Property(assessment => assessment.WorkspaceId)
-            .HasColumnName("workspace_id")
-            .IsRequired();
+            .HasColumnName("workspace_id");
 
         builder.Property(assessment => assessment.Algorithm)
             .HasColumnName("algorithm")

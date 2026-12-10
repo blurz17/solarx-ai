@@ -15,12 +15,10 @@ internal sealed class PredictionConfiguration : IEntityTypeConfiguration<Predict
         builder.Property(prediction => prediction.Id).HasColumnName("id");
 
         builder.Property(prediction => prediction.UserId)
-            .HasColumnName("user_id")
-            .IsRequired();
+            .HasColumnName("user_id");
 
         builder.Property(prediction => prediction.WorkspaceId)
-            .HasColumnName("workspace_id")
-            .IsRequired();
+            .HasColumnName("workspace_id");
 
         builder.Property(prediction => prediction.Algorithm)
             .HasColumnName("algorithm")

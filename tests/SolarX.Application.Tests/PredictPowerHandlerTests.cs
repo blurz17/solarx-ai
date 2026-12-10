@@ -34,7 +34,9 @@ public sealed class PredictPowerHandlerTests
                     ["Linear Regression"] = [816.58],
                 }));
 
-        var handler = new PredictPowerHandler(client);
+        var repository = Substitute.For<IPredictionRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new PredictPowerHandler(client, repository, unitOfWork);
 
         var result = await handler.HandleAsync(
             new PredictPowerQuery(Weather(), "gradient-boosting", 3));
@@ -57,7 +59,9 @@ public sealed class PredictPowerHandlerTests
                 [-5.0],
                 new Dictionary<string, IReadOnlyList<double>> { ["Gradient Boosting"] = [-5.0] }));
 
-        var handler = new PredictPowerHandler(client);
+        var repository = Substitute.For<IPredictionRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new PredictPowerHandler(client, repository, unitOfWork);
         var weather = Weather() with { Irradiation = 0.0 };
 
         var result = await handler.HandleAsync(new PredictPowerQuery(weather, null, 1));
@@ -76,7 +80,9 @@ public sealed class PredictPowerHandlerTests
                 [844.789],
                 new Dictionary<string, IReadOnlyList<double>> { ["Gradient Boosting"] = [844.789] }));
 
-        var handler = new PredictPowerHandler(client);
+        var repository = Substitute.For<IPredictionRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new PredictPowerHandler(client, repository, unitOfWork);
 
         var result = await handler.HandleAsync(new PredictPowerQuery(Weather(), null, 4));
 
@@ -99,7 +105,9 @@ public sealed class PredictPowerHandlerTests
                     ["Linear Regression"] = [15.0],
                 }));
 
-        var handler = new PredictPowerHandler(client);
+        var repository = Substitute.For<IPredictionRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new PredictPowerHandler(client, repository, unitOfWork);
         var weather = Weather() with { Irradiation = 0.0, Hour = 0 };
 
         var result = await handler.HandleAsync(new PredictPowerQuery(weather, "xgboost", 5));
@@ -112,7 +120,10 @@ public sealed class PredictPowerHandlerTests
     [Fact]
     public async Task HandleAsync_RejectsUnknownAlgorithm()
     {
-        var handler = new PredictPowerHandler(Substitute.For<IAiInferenceClient>());
+        var repository = Substitute.For<IPredictionRepository>();
+        var unitOfWork = Substitute.For<IUnitOfWork>();
+        var handler = new PredictPowerHandler(
+            Substitute.For<IAiInferenceClient>(), repository, unitOfWork);
 
         var result = await handler.HandleAsync(new PredictPowerQuery(Weather(), "unknown", 1));
 

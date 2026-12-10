@@ -10,15 +10,37 @@ using SolarX.Application.Abstractions;
 
 namespace SolarX.Api.IntegrationTests;
 
-public sealed class ApiFactory : WebApplicationFactory<Program>
+[Collection(PostgresCollection.Name)]
+public sealed class PredictionsEndpointTests(PostgresServerFixture server) : IAsyncLifetime
 {
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    private const string SigningKey = "integration-test-signing-key-0123456789abcdef";
+
+    private PostgresTestDatabase _database = null!;
+    private HttpClient _client = null!;
+
+    public async Task InitializeAsync()
     {
-        builder.ConfigureServices(services =>
+        _database = await PostgresTestDatabase.CreateAsync(server);
+
+        var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
-            services.RemoveAll<IAiInferenceClient>();
-            services.AddSingleton<IAiInferenceClient>(new FakeInferenceClient());
+            builder.UseSetting("ConnectionStrings:SolarX", _database.ConnectionString);
+            builder.UseSetting("Jwt:SigningKey", SigningKey);
+
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<IAiInferenceClient>();
+                services.AddSingleton<IAiInferenceClient>(new FakeInferenceClient());
+            });
         });
+
+        _client = factory.CreateClient();
+    }
+
+    public async Task DisposeAsync()
+    {
+        _client.Dispose();
+        await _database.DisposeAsync();
     }
 
     private sealed class FakeInferenceClient : IAiInferenceClient
@@ -41,16 +63,11 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             Task.FromResult<IReadOnlyList<string>>(
                 ["Gradient Boosting", "XGBoost", "Random Forest", "Linear Regression"]);
     }
-}
 
-public sealed class PredictionsEndpointTests(ApiFactory factory) : IClassFixture<ApiFactory>
-{
     [Fact]
     public async Task PostPrediction_ReturnsCamelCaseContract()
     {
-        var client = factory.CreateClient();
-
-        var response = await client.PostAsJsonAsync("/api/v2/predictions", new
+        var response = await _client.PostAsJsonAsync("/api/v2/predictions", new
         {
             weather = new
             {
@@ -80,9 +97,7 @@ public sealed class PredictionsEndpointTests(ApiFactory factory) : IClassFixture
     [Fact]
     public async Task PostPrediction_ReturnsProblemDetails_ForInvalidInput()
     {
-        var client = factory.CreateClient();
-
-        var response = await client.PostAsJsonAsync("/api/v2/predictions", new
+        var response = await _client.PostAsJsonAsync("/api/v2/predictions", new
         {
             weather = new
             {
@@ -107,9 +122,7 @@ public sealed class PredictionsEndpointTests(ApiFactory factory) : IClassFixture
     [Fact]
     public async Task Health_ReportsLoadedModels()
     {
-        var client = factory.CreateClient();
-
-        var response = await client.GetAsync("/api/v2/health");
+        var response = await _client.GetAsync("/api/v2/health");
 
         response.StatusCode.Should().Be(HttpStatusCode.OK);
 

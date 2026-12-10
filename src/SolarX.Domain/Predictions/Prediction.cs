@@ -8,9 +8,9 @@ public sealed class Prediction
 {
     public Guid Id { get; set; }
 
-    public Guid UserId { get; set; }
+    public Guid? UserId { get; set; }
 
-    public Guid WorkspaceId { get; set; }
+    public Guid? WorkspaceId { get; set; }
 
     public string Algorithm { get; set; } = string.Empty;
 
