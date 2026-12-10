@@ -17,9 +17,9 @@ Each operation in the spec carries `x-solarx-status`:
 | Content type | `application/json` unless noted; uploads are `multipart/form-data` |
 | Casing | **camelCase**, both ways |
 | Errors | RFC 7807 `ProblemDetails`; validation failures add `errors: { field: [messages] }` |
-| Auth today | none — the implemented endpoints are anonymous until P7-07 |
+| Auth today | `GET /api/v2/auth/me` requires a bearer access token. The pre-existing v2 ML/audit endpoints stay anonymous for the demo. |
 | Email | **none.** The system sends no email (decision 10 Dec 2026): no verification codes, no reset links, no alerts. Password change is a database check. |
-| Auth from phase 1/7 | `Authorization: Bearer <accessToken>`; `401` → refresh → retry once |
+| Auth contract | `Authorization: Bearer <accessToken>`; on `401` call `/auth/refresh`, then retry once. The refresh token rotates on every use. |
 | Timezone | the API returns ISO-8601 with offset; calendar days are `yyyy-MM-dd` |
 | CORS | dev origins come from `Cors:AllowedOrigins`. The Angular dev origin `http://localhost:4200` must be allowed; `http://localhost:5173` is only for the reference React app |
 

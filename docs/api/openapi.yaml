@@ -480,7 +480,7 @@ paths:
     get:
       operationId: getCurrentUser
       tags: [Auth]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 1
       summary: Current user and workspace
       security: [{ bearerAuth: [] }]

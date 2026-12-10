@@ -1,6 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SolarX.Api.Contracts;
 using SolarX.Application.Auth;
+using SolarX.Application.Common;
 
 namespace SolarX.Api.Controllers;
 
@@ -9,7 +11,8 @@ public sealed class AuthController(
     RegisterHandler registerHandler,
     LoginHandler loginHandler,
     RefreshSessionHandler refreshSessionHandler,
-    LogoutHandler logoutHandler) : ApiControllerBase
+    LogoutHandler logoutHandler,
+    GetCurrentUserHandler getCurrentUserHandler) : ApiControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthUserResponse), StatusCodes.Status201Created)]
@@ -100,5 +103,25 @@ public sealed class AuthController(
             cancellationToken);
 
         return NoContent();
+    }
+
+    [Authorize]
+    [HttpGet("me")]
+    [ProducesResponseType(typeof(AuthUserResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Me(CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        var result = await getCurrentUserHandler.HandleAsync(userId, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        return Ok(result.Value.ToResponse());
     }
 }

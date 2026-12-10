@@ -41,6 +41,7 @@ What the build must still do, because none of it blocks the decision and all of 
 - **Lockout.** Five failed logins lock the account for 15 minutes. A locked or inactive account still answers `401 invalid_credentials`, so the endpoint does not disclose account state.
 - **Refresh rotation.** Refresh revokes the presented token, links it to its replacement through `replaced_by_id`, and keeps the original lifetime, so a 1-day session cannot grow into a 30-day one. Any unknown, expired or revoked token answers `401 token_expired`.
 - **Logout.** Logout is idempotent and revokes by refresh token; `?all=true` revokes every active session of that token's owner. An unknown token still returns `204`.
+- **Bearer authentication.** JwtBearer validates the HS256 token with the same key and issuer/audience that sign it. Only `/auth/me` carries `[Authorize]`; the pre-existing v2 endpoints stay anonymous for the demo. A 401 is returned as `problem+json` with `title: unauthorized` so the Angular interceptor can refresh and retry once.
 - **Rate limiting is in-memory.** The fixed-window counters reset when the process restarts and are not shared between instances. That is accepted for the demo; a distributed store is the upgrade path.
 - **No auth golden fixtures.** `tests/golden` stays the v1 regression net for deterministic ML and audit responses. Auth responses carry generated tokens and ids, so they are covered by PostgreSQL-backed integration tests plus the OpenAPI contract instead.
 
