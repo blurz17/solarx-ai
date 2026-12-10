@@ -625,7 +625,7 @@ paths:
     post:
       operationId: uploadDataset
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: Upload a dataset (async validation)
       security: [{ bearerAuth: [] }]
@@ -667,7 +667,7 @@ paths:
     get:
       operationId: listDatasets
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: List datasets
       security: [{ bearerAuth: [] }]
@@ -695,7 +695,7 @@ paths:
     get:
       operationId: getDataset
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: Dataset status and validation checks
       description: Poll this while `status` is non-terminal (2 s is fine).
@@ -716,7 +716,7 @@ paths:
     delete:
       operationId: deleteDataset
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: Soft-delete a dataset and its blob
       security: [{ bearerAuth: [] }]
@@ -732,7 +732,7 @@ paths:
     get:
       operationId: previewDataset
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: Parsed preview rows for the "Review data checks" step
       security: [{ bearerAuth: [] }]
@@ -763,7 +763,7 @@ paths:
     post:
       operationId: processDataset
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: Persist readings and run the audit (requires status `validated`)
       security: [{ bearerAuth: [] }]
@@ -784,7 +784,7 @@ paths:
     post:
       operationId: reprocessDataset
       tags: [Datasets]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 3
       summary: Re-run processing with a different algorithm
       security: [{ bearerAuth: [] }]

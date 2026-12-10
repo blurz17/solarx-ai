@@ -31,7 +31,7 @@ public sealed class ProcessDatasetHandler(
         if (dataset.Status != "validated")
         {
             return Result<DatasetProcessResult>.Fail(
-                new Error("validation_failed", "Dataset must be in 'validated' status before processing."));
+                new Error("not_validated", "Dataset must be in 'validated' status before processing."));
         }
 
         dataset.Status = "processing";

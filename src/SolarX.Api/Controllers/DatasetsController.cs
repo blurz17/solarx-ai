@@ -43,6 +43,11 @@ public sealed class DatasetsController(
             return FromError(new Error("unauthorized", "A valid access token is required."));
         }
 
+        if (Request.ContentLength.HasValue && Request.ContentLength.Value > MaxUploadBytes)
+        {
+            return FromError(new Error("payload_too_large", "The CSV file must be 20 MB or smaller."));
+        }
+
         if (file is null || file.Length == 0)
         {
             ModelState.AddModelError("file", "A non-empty CSV file is required.");

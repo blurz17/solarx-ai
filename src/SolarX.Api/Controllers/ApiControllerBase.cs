@@ -57,6 +57,7 @@ public abstract class ApiControllerBase : ControllerBase
             "upstream_unavailable" => StatusCodes.Status503ServiceUnavailable,
             "unsupported_media_type" => StatusCodes.Status415UnsupportedMediaType,
             "payload_too_large" => StatusCodes.Status413RequestEntityTooLarge,
+            "not_validated" => StatusCodes.Status409Conflict,
             _ => StatusCodes.Status500InternalServerError,
         };
 

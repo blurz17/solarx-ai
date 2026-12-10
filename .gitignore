@@ -27,3 +27,7 @@ models/best_solar_model.joblib
 .env.*
 .DS_Store
 Thumbs.db
+
+# Uploaded dataset blobs (runtime storage)
+data/uploads/
+src/SolarX.Api/data/uploads/
