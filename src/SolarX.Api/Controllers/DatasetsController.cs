@@ -67,7 +67,7 @@ public sealed class DatasetsController(
 
         await using var stream = file.OpenReadStream();
         var result = await uploadHandler.HandleAsync(
-            new UploadDatasetCommand(stream, file.FileName, parsedPlantId, algorithm,
+            new UploadDatasetCommand(stream, file.FileName, file.Length, parsedPlantId, algorithm,
                 workspaceId.Value, userId),
             cancellationToken);
 

@@ -21,6 +21,12 @@ public sealed class Dataset
 
     public int RowCount { get; set; }
 
+    public long ByteSize { get; set; }
+
+    public double Progress { get; set; }
+
+    public string? ErrorMessage { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid CreatedByUserId { get; set; }

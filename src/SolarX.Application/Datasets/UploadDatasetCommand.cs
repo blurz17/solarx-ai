@@ -8,6 +8,7 @@ namespace SolarX.Application.Datasets;
 public sealed record UploadDatasetCommand(
     Stream Content,
     string FileName,
+    long ByteSize,
     Guid? PlantId,
     string? Algorithm,
     Guid WorkspaceId,

@@ -7,10 +7,12 @@ using Microsoft.Extensions.Options;
 using Polly;
 using SolarX.Application.Abstractions;
 using SolarX.Application.Common;
+using SolarX.Application.Datasets;
 using SolarX.Application.Workspaces;
 using SolarX.Infrastructure.Ai;
 using SolarX.Infrastructure.Auth;
 using SolarX.Infrastructure.Csv;
+using SolarX.Infrastructure.BackgroundServices;
 using SolarX.Infrastructure.Data;
 using SolarX.Infrastructure.Persistence;
 using SolarX.Infrastructure.Persistence.Repositories;
@@ -120,6 +122,9 @@ public static class DependencyInjection
         services.AddScoped<IDemoDatasetReader, LocalDemoDatasetReader>();
         services.AddScoped<IDemoSeeder, DemoSeeder>();
         services.AddScoped<IFileStore, LocalFileStore>();
+
+        services.AddSingleton<DatasetProcessingQueue>();
+        services.AddHostedService<DatasetProcessingWorker>();
 
         return services;
     }

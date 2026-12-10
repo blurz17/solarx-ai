@@ -42,6 +42,17 @@ internal sealed class DatasetConfiguration : IEntityTypeConfiguration<Dataset>
             .HasColumnName("row_count")
             .IsRequired();
 
+        builder.Property(dataset => dataset.ByteSize)
+            .HasColumnName("byte_size")
+            .IsRequired();
+
+        builder.Property(dataset => dataset.Progress)
+            .HasColumnName("progress")
+            .IsRequired();
+
+        builder.Property(dataset => dataset.ErrorMessage)
+            .HasColumnName("error_message");
+
         builder.Property(dataset => dataset.CreatedAt)
             .HasColumnName("created_at")
             .IsRequired();

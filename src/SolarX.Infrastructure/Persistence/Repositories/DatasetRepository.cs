@@ -21,4 +21,11 @@ public sealed class DatasetRepository(SolarXDbContext dbContext) : IDatasetRepos
 
     public Task AddAsync(Dataset dataset, CancellationToken cancellationToken = default) =>
         dbContext.Datasets.AddAsync(dataset, cancellationToken).AsTask();
+
+    public async Task<IReadOnlyList<Dataset>> FindByStatusAsync(
+        IReadOnlyList<string> statuses,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.Datasets
+            .Where(dataset => statuses.Contains(dataset.Status))
+            .ToListAsync(cancellationToken);
 }

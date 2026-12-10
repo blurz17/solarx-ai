@@ -7,6 +7,7 @@ namespace SolarX.Application.Datasets;
 public sealed class UploadDatasetHandler(
     IDatasetRepository datasetRepository,
     IFileStore fileStore,
+    DatasetProcessingQueue queue,
     IUnitOfWork unitOfWork)
 {
     public async Task<Result<DatasetUploadResult>> HandleAsync(
@@ -41,12 +42,18 @@ public sealed class UploadDatasetHandler(
             Checksum = checksum,
             BlobPath = blobPath,
             RowCount = 0,
+            ByteSize = command.ByteSize,
+            Progress = 0.0,
+            ErrorMessage = null,
             CreatedAt = now,
             CreatedByUserId = command.UserId,
         };
 
         await datasetRepository.AddAsync(dataset, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        // Enqueue for background validation + processing.
+        await queue.EnqueueAsync(datasetId, cancellationToken);
 
         return Result<DatasetUploadResult>.Ok(
             new DatasetUploadResult(dataset.Id.ToString(), dataset.Status));
