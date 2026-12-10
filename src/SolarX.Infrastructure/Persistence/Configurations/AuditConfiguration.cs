@@ -31,6 +31,8 @@ internal sealed class AuditConfiguration : IEntityTypeConfiguration<Audit>
 
         builder.Property(audit => audit.CreatedByUserId).HasColumnName("created_by_user_id");
 
+        builder.HasIndex(audit => new { audit.WorkspaceId, audit.CreatedAt });
+
         builder.HasOne<Workspace>()
             .WithMany()
             .HasForeignKey(audit => audit.WorkspaceId)

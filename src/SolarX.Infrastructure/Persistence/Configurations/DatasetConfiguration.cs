@@ -59,5 +59,7 @@ internal sealed class DatasetConfiguration : IEntityTypeConfiguration<Dataset>
             .WithMany()
             .HasForeignKey(dataset => dataset.CreatedByUserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasIndex(dataset => new { dataset.WorkspaceId, dataset.CreatedAt });
     }
 }

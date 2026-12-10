@@ -270,7 +270,19 @@ Rate limiting is `429` with `Retry-After`; key on the status, not a `title`.
 
 ---
 
-## 7. Things that will bite you
+## 7. Retention policy
+
+| Data | Retention | Notes |
+|---|---|---|
+| Readings | 24 months | Per `plant_id`, `source_key`, `timestamp`. Oldest rows pruned first. |
+| Predictions | 24 months | Append-only history, scoped by user and workspace. |
+| Dataset blobs | 30 days after delete | Soft-deleted dataset rows have their blob removed from local storage / S3 after 30 days. |
+| Audit rows | Indefinite | Kept forever as the immutable audit trail. |
+| Refresh tokens | 1 day (or 30 days with `rememberMe`) | Rotated on every use; revoked on logout and password change/reset. |
+
+---
+
+## 8. Things that will bite you
 
 1. `inverterCount` has no default. Send it.
 2. Omitted weather numbers are `0`, not "unknown". Send every field.

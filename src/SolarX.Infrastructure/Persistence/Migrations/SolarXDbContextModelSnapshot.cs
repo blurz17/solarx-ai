@@ -57,7 +57,7 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("DatasetId");
 
-                    b.HasIndex("WorkspaceId");
+                    b.HasIndex("WorkspaceId", "CreatedAt");
 
                     b.ToTable("audits", (string)null);
                 });
@@ -236,7 +236,7 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CreatedByUserId");
 
-                    b.HasIndex("WorkspaceId");
+                    b.HasIndex("WorkspaceId", "CreatedAt");
 
                     b.ToTable("datasets", (string)null);
                 });
