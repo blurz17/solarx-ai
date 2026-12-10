@@ -64,59 +64,73 @@ $controllerRoutes = [ordered]@{}
 foreach ($file in Get-ChildItem -LiteralPath $controllersPath -Filter '*.cs' | Sort-Object Name) {
     $lines = @(Get-Content -LiteralPath $file.FullName -Encoding utf8)
 
-    $classIndex = -1
+    # Find all class declarations in the file with their line numbers, so that
+    # files containing multiple controllers (e.g. WorkspacesController.cs also
+    # defines PlantsController) associate each action with its own class's
+    # route base instead of the first class's base.
+    $classDeclarations = @()
     for ($index = 0; $index -lt $lines.Count; $index++) {
-        if ($lines[$index] -match '^\s*public\s+(?:sealed\s+)?class\s+\w+') {
-            $classIndex = $index
-            break
-        }
-    }
-
-    if ($classIndex -lt 0) {
-        # Base classes (ApiControllerBase) and helper types have no routes.
-        continue
-    }
-
-    $bases = @()
-    $attributeStart = [Math]::Max(0, $classIndex - 15)
-    for ($index = $attributeStart; $index -lt $classIndex; $index++) {
-        foreach ($match in [regex]::Matches($lines[$index], '\[Route\("([^"]+)"\)\]')) {
-            $bases += $match.Groups[1].Value
-        }
-    }
-
-    if ($bases.Count -eq 0) {
-        continue
-    }
-
-    foreach ($base in $bases) {
-        if ($base -match '\[(controller|action)\]') {
-            Write-Error "openapi coverage: token routes are not supported ($($file.Name): $base)"
-            exit 1
-        }
-    }
-
-    $actions = @()
-    foreach ($line in $lines) {
-        $match = [regex]::Match(
-            $line,
-            '\[Http(Get|Post|Put|Delete|Patch|Head|Options)(?:\("([^"]*)"\))?\]')
-        if ($match.Success) {
-            $actions += [pscustomobject]@{
-                Method   = $match.Groups[1].Value.ToUpperInvariant()
-                Template = $match.Groups[2].Value
+        if ($lines[$index] -match '^\s*public\s+(?:sealed\s+)?class\s+(\w+)') {
+            $classDeclarations += [pscustomobject]@{
+                Name = $matches[1]
+                Line = $index
             }
         }
     }
 
-    foreach ($base in $bases) {
-        foreach ($action in $actions) {
-            $path = Join-Route $base $action.Template
-            $key = "$($action.Method) $(Normalize-Path $path)"
-            $controllerRoutes[$key] = [pscustomobject]@{
-                Method = $action.Method
-                Path   = $path
-                File   = $file.Name
+    if ($classDeclarations.Count -eq 0) {
+        # Base classes (ApiControllerBase) and helper types have no routes.
+        continue
+    }
+
+    # Process each class: associate its route base with only its own Http actions.
+    for ($ci = 0; $ci -lt $classDeclarations.Count; $ci++) {
+        $class = $classDeclarations[$ci]
+        $startLine = if ($ci -gt 0) { $classDeclarations[$ci - 1].Line } else { 0 }
+        $endLine   = if ($ci -lt $classDeclarations.Count - 1) { $classDeclarations[$ci + 1].Line } else { $lines.Count }
+
+        # Route base for this class: Route attributes between previous class and this class.
+        $bases = @()
+        for ($index = $startLine; $index -lt $class.Line; $index++) {
+            foreach ($match in [regex]::Matches($lines[$index], '\[Route\("([^"]+)"\)\]')) {
+                $bases += $match.Groups[1].Value
+            }
+        }
+
+        if ($bases.Count -eq 0) {
+            continue
+        }
+
+        foreach ($base in $bases) {
+            if ($base -match '\[(controller|action)\]') {
+                Write-Error "openapi coverage: token routes are not supported ($($file.Name): $base)"
+                exit 1
+            }
+        }
+
+        # Http actions for this class: between this class and the next class.
+        $actions = @()
+        for ($index = $class.Line; $index -lt $endLine; $index++) {
+            $match = [regex]::Match(
+                $lines[$index],
+                '\[Http(Get|Post|Put|Delete|Patch|Head|Options)(?:\("([^"]*)"\))?\]')
+            if ($match.Success) {
+                $actions += [pscustomobject]@{
+                    Method   = $match.Groups[1].Value.ToUpperInvariant()
+                    Template = $match.Groups[2].Value
+                }
+            }
+        }
+
+        foreach ($base in $bases) {
+            foreach ($action in $actions) {
+                $path = Join-Route $base $action.Template
+                $key = "$($action.Method) $(Normalize-Path $path)"
+                $controllerRoutes[$key] = [pscustomobject]@{
+                    Method = $action.Method
+                    Path   = $path
+                    File   = $file.Name
+                }
             }
         }
     }

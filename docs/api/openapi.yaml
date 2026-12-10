@@ -533,7 +533,7 @@ paths:
     get:
       operationId: getCurrentWorkspace
       tags: [Workspaces]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 2
       summary: Current workspace summary
       security: [{ bearerAuth: [] }]
@@ -549,7 +549,7 @@ paths:
     get:
       operationId: listPlants
       tags: [Workspaces]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 2
       summary: Plants in the current workspace
       security: [{ bearerAuth: [] }]
@@ -566,7 +566,7 @@ paths:
     get:
       operationId: listPlantInverters
       tags: [Workspaces]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 2
       summary: Inverters and panels for a plant
       security: [{ bearerAuth: [] }]
