@@ -37,3 +37,18 @@ public sealed record AnalyticsStatsResponse(
     double Mean,
     double Median,
     int Count);
+
+/// <summary>
+/// GET /api/v2/analytics/quartiles response (Phase 4, P4-06).
+/// </summary>
+public sealed record AnalyticsQuartilesResponse(
+    IReadOnlyList<AnalyticsQuartileSeriesResponse> Series);
+
+public sealed record AnalyticsQuartileSeriesResponse(
+    string Feature,
+    double Min,
+    double Q1,
+    double Median,
+    double Q3,
+    double Max,
+    IReadOnlyList<double> Outliers);

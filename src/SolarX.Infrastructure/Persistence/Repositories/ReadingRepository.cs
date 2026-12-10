@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using SolarX.Application.Abstractions;
+using SolarX.Application.Analytics;
 using SolarX.Domain.Readings;
 
 namespace SolarX.Infrastructure.Persistence.Repositories;
@@ -65,4 +67,121 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
             _ => throw new ArgumentOutOfRangeException(nameof(feature), feature, "Unknown feature"),
         };
     }
+
+    public async Task<IReadOnlyList<QuartileDto>> FindQuartilesAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        IReadOnlyList<string> features,
+        string? plantId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var fromUtc = from.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+        var toUtc = to.ToDateTime(TimeOnly.MaxValue, DateTimeKind.Utc);
+
+        var plantWhere = string.Empty;
+        var parameters = new List<NpgsqlParameter>
+        {
+            new("@p0", workspaceId),
+            new("@p1", fromUtc),
+            new("@p2", toUtc),
+        };
+        var paramIndex = 3;
+        if (!string.IsNullOrWhiteSpace(plantId))
+        {
+            plantWhere = $"AND p.\"slug\" = @p{paramIndex++}";
+            parameters.Add(new NpgsqlParameter($"@p{paramIndex - 1}", plantId));
+        }
+
+        var results = new List<QuartileDto>(features.Count);
+
+        foreach (var feature in features)
+        {
+            var expr = QuartileFeatureExpression(feature);
+
+            var aggregateSql = $$"""
+                SELECT MIN(x) AS "min", MAX(x) AS "max",
+                       percentile_cont(0.25) WITHIN GROUP (ORDER BY x) AS "q1",
+                       percentile_cont(0.5) WITHIN GROUP (ORDER BY x) AS "median",
+                       percentile_cont(0.75) WITHIN GROUP (ORDER BY x) AS "q3"
+                FROM (
+                    SELECT {{expr}} AS x
+                    FROM readings r
+                    JOIN plants p ON r."plant_id" = p."id"
+                    WHERE p."workspace_id" = @p0
+                      AND r."timestamp" >= @p1
+                      AND r."timestamp" <= @p2
+                      {{plantWhere}}
+                      AND {{expr}} IS NOT NULL
+                ) sub
+                """;
+
+            var aggregate = await dbContext.Database
+                .SqlQueryRaw<QuartileAggregateRow>(aggregateSql, parameters.ToArray())
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (aggregate is null)
+            {
+                results.Add(new QuartileDto(feature, 0, 0, 0, 0, 0, []));
+                continue;
+            }
+
+            var iqr = aggregate.Q3 - aggregate.Q1;
+            var lower = aggregate.Q1 - 1.5 * iqr;
+            var upper = aggregate.Q3 + 1.5 * iqr;
+
+            var outlierParameters = parameters.Concat(
+                new[] { new NpgsqlParameter("@lower", lower), new NpgsqlParameter("@upper", upper) })
+                .ToArray();
+
+            var outlierSql = $$"""
+                SELECT x
+                FROM (
+                    SELECT {{expr}} AS x
+                    FROM readings r
+                    JOIN plants p ON r."plant_id" = p."id"
+                    WHERE p."workspace_id" = @p0
+                      AND r."timestamp" >= @p1
+                      AND r."timestamp" <= @p2
+                      {{plantWhere}}
+                      AND {{expr}} IS NOT NULL
+                ) sub
+                WHERE x < @lower OR x > @upper
+                ORDER BY x
+                """;
+
+            var outliers = await dbContext.Database
+                .SqlQueryRaw<double>(outlierSql, outlierParameters)
+                .ToListAsync(cancellationToken);
+
+            results.Add(new QuartileDto(
+                feature,
+                aggregate.Min,
+                aggregate.Q1,
+                aggregate.Median,
+                aggregate.Q3,
+                aggregate.Max,
+                outliers));
+        }
+
+        return results;
+    }
+
+    private static string QuartileFeatureExpression(string feature) => feature switch
+    {
+        "irradiation" => "r.\"irradiation\"",
+        "moduleTemperature" => "r.\"module_temperature\"",
+        "ambientTemperature" => "r.\"ambient_temperature\"",
+        "tempDiff" => "r.\"module_temperature\" - r.\"ambient_temperature\"",
+        "cloudCover" => "r.\"cloud_cover\"",
+        "windSpeed" => "r.\"wind_speed\"",
+        _ => throw new ArgumentOutOfRangeException(nameof(feature), feature, "Unknown feature"),
+    };
+
+    private sealed record QuartileAggregateRow(
+        double Min,
+        double Q1,
+        double Median,
+        double Q3,
+        double Max);
 }

@@ -1,3 +1,4 @@
+using SolarX.Application.Analytics;
 using SolarX.Domain.Readings;
 
 namespace SolarX.Application.Abstractions;
@@ -28,6 +29,19 @@ public interface IReadingRepository
         DateOnly from,
         DateOnly to,
         string feature,
+        string? plantId = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Box-plot quartiles (min, q1, median, q3, max) plus outlier values for one
+    /// or more features. Quartiles are computed in PostgreSQL with
+    /// <c>percentile_cont</c>. Used by the quartiles endpoint (P4-06).
+    /// </summary>
+    Task<IReadOnlyList<QuartileDto>> FindQuartilesAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        IReadOnlyList<string> features,
         string? plantId = null,
         CancellationToken cancellationToken = default);
 }

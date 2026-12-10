@@ -16,7 +16,8 @@ namespace SolarX.Api.Controllers;
 public sealed class AnalyticsController(
     GetKpisHandler getKpisHandler,
     GetSoilingTrendHandler getSoilingTrendHandler,
-    GetDistributionHandler getDistributionHandler) : ApiControllerBase
+    GetDistributionHandler getDistributionHandler,
+    GetQuartilesHandler getQuartilesHandler) : ApiControllerBase
 {
     private const int MaxRangeDays = 366;
 
@@ -206,5 +207,74 @@ public sealed class AnalyticsController(
                 distribution.Stats.Mean,
                 distribution.Stats.Median,
                 distribution.Stats.Count)));
+    }
+
+    [HttpGet("quartiles")]
+    [ProducesResponseType(typeof(AnalyticsQuartilesResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetQuartiles(
+        string? from,
+        string? to,
+        string features,
+        string? plantId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (string.IsNullOrWhiteSpace(features))
+        {
+            return FromError(Error.BadRequest("features is required."));
+        }
+
+        var requestedFeatures = features
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(f => f.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        DateOnly fromDate;
+        DateOnly toDate;
+        try
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            fromDate = string.IsNullOrWhiteSpace(from) ? today.AddDays(-29) : DateOnly.Parse(from);
+            toDate = string.IsNullOrWhiteSpace(to) ? today : DateOnly.Parse(to);
+        }
+        catch
+        {
+            return FromError(Error.BadRequest("from and to must be valid dates (yyyy-MM-dd)."));
+        }
+
+        if (fromDate > toDate)
+        {
+            return FromError(Error.BadRequest("from must not be after to."));
+        }
+
+        if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
+        {
+            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+        }
+
+        var result = await getQuartilesHandler.HandleAsync(
+            new GetQuartilesQuery(userId, fromDate, toDate, requestedFeatures, plantId),
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        return Ok(new AnalyticsQuartilesResponse(
+            result.Value.Select(q => new AnalyticsQuartileSeriesResponse(
+                q.Feature,
+                q.Min,
+                q.Q1,
+                q.Median,
+                q.Q3,
+                q.Max,
+                q.Outliers)).ToList()));
     }
 }
