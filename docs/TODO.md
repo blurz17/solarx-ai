@@ -38,7 +38,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P2-02** Schema v1: `workspaces`, `workspace_members`, `plants`, `inverters`, `panels`, `readings`, `datasets`, `dataset_checks`, `audits`, `audit_inverters`, `audit_daily_trends`, `predictions`, `loss_assessments`, `user_settings`, `workspace_settings`. No notifications table (cancelled).
 - [x] **P2-03** Seed a demo workspace on first login/sign-up from `data/processed/test.csv` (idempotent, flagged `isDemo = true`).
 - [x] **P2-04** Repository ports in `SolarX.Application/Abstractions` (one interface per aggregate, no `IQueryable` leaking out).
-- [ ] **P2-05** Persist audit results from `GET /audits/demo` and `POST /audits` (workspace-scoped), keep the response shape byte-identical.
+- [x] **P2-05** Persist audit results from `GET /audits/demo` and `POST /audits` (workspace-scoped), keep the response shape byte-identical.
 - [ ] **P2-06** Persist predictions and loss assessments (append-only history) with the algorithm used.
 - [ ] **P2-07** Add `created_by_user_id` / `created_at` to every row that records an action; expose nothing extra on the wire.
 - [ ] **P2-08** `GET /api/v2/workspaces/current`, `GET /api/v2/plants`, `GET /api/v2/plants/{id}/inverters`.

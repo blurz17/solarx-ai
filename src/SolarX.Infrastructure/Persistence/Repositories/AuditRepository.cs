@@ -19,6 +19,22 @@ public sealed class AuditRepository(SolarXDbContext dbContext) : IAuditRepositor
             .OrderByDescending(audit => audit.CreatedAt)
             .ToListAsync(cancellationToken);
 
-    public Task AddAsync(Audit audit, CancellationToken cancellationToken = default) =>
-        dbContext.Audits.AddAsync(audit, cancellationToken).AsTask();
+    public async Task AddAsync(
+        Audit audit,
+        IReadOnlyList<AuditInverter> inverters,
+        IReadOnlyList<AuditDailyTrend> trends,
+        CancellationToken cancellationToken = default)
+    {
+        await dbContext.Audits.AddAsync(audit, cancellationToken);
+
+        foreach (var inverter in inverters)
+        {
+            await dbContext.AuditInverters.AddAsync(inverter, cancellationToken);
+        }
+
+        foreach (var trend in trends)
+        {
+            await dbContext.AuditDailyTrends.AddAsync(trend, cancellationToken);
+        }
+    }
 }

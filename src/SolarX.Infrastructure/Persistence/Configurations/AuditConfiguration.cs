@@ -16,8 +16,7 @@ internal sealed class AuditConfiguration : IEntityTypeConfiguration<Audit>
         builder.Property(audit => audit.Id).HasColumnName("id");
 
         builder.Property(audit => audit.WorkspaceId)
-            .HasColumnName("workspace_id")
-            .IsRequired();
+            .HasColumnName("workspace_id");
 
         builder.Property(audit => audit.DatasetId).HasColumnName("dataset_id");
 
@@ -30,9 +29,7 @@ internal sealed class AuditConfiguration : IEntityTypeConfiguration<Audit>
             .HasColumnName("created_at")
             .IsRequired();
 
-        builder.Property(audit => audit.CreatedByUserId)
-            .HasColumnName("created_by_user_id")
-            .IsRequired();
+        builder.Property(audit => audit.CreatedByUserId).HasColumnName("created_by_user_id");
 
         builder.HasOne<Workspace>()
             .WithMany()

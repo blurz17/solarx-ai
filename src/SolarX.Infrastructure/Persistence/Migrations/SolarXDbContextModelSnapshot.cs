@@ -39,7 +39,7 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("CreatedByUserId")
+                    b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid")
                         .HasColumnName("created_by_user_id");
 
@@ -47,7 +47,7 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("dataset_id");
 
-                    b.Property<Guid>("WorkspaceId")
+                    b.Property<Guid?>("WorkspaceId")
                         .HasColumnType("uuid")
                         .HasColumnName("workspace_id");
 
@@ -798,8 +798,7 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.HasOne("SolarX.Domain.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("CreatedByUserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("SolarX.Domain.Datasets.Dataset", null)
                         .WithMany()
@@ -809,8 +808,7 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.HasOne("SolarX.Domain.Identity.Workspace", null)
                         .WithMany()
                         .HasForeignKey("WorkspaceId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("SolarX.Domain.Audit.AuditDailyTrend", b =>
