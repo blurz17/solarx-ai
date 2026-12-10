@@ -130,10 +130,10 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
             var expr = QuartileFeatureExpression(feature);
 
             var aggregateSql = $$"""
-                SELECT MIN(x) AS "min", MAX(x) AS "max",
-                       percentile_cont(0.25) WITHIN GROUP (ORDER BY x) AS "q1",
-                       percentile_cont(0.5) WITHIN GROUP (ORDER BY x) AS "median",
-                       percentile_cont(0.75) WITHIN GROUP (ORDER BY x) AS "q3"
+                SELECT MIN(x) AS "Min", MAX(x) AS "Max",
+                       percentile_cont(0.25) WITHIN GROUP (ORDER BY x) AS "Q1",
+                       percentile_cont(0.5) WITHIN GROUP (ORDER BY x) AS "Median",
+                       percentile_cont(0.75) WITHIN GROUP (ORDER BY x) AS "Q3"
                 FROM (
                     SELECT {{expr}} AS x
                     FROM readings r
@@ -146,9 +146,11 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
                 ) sub
                 """;
 
-            var aggregate = await dbContext.Database
+            var aggregates = await dbContext.Database
                 .SqlQueryRaw<QuartileAggregateRow>(aggregateSql, parameters.ToArray())
-                .FirstOrDefaultAsync(cancellationToken);
+                .ToListAsync(cancellationToken);
+
+            var aggregate = aggregates.FirstOrDefault();
 
             if (aggregate is null)
             {

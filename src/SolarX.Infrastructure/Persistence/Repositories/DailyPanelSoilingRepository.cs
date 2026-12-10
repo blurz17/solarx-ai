@@ -83,21 +83,21 @@ public sealed class DailyPanelSoilingRepository(SolarXDbContext dbContext) : IDa
         }
 
         var sql = $$"""
-            SELECT {{bucketExpr}} AS "bucket_date",
-                   AVG(dps.soiling_ratio) FILTER (WHERE dps.confidence >= 0.5) AS "average_soiling_ratio",
+            SELECT {{bucketExpr}} AS "BucketDate",
+                   AVG(dps.soiling_ratio) FILTER (WHERE dps.confidence >= 0.5) AS "AverageSoilingRatio",
                    percentile_cont(0.90) WITHIN GROUP (ORDER BY dps.soiling_ratio)
-                       FILTER (WHERE dps.confidence >= 0.5) AS "p90_soiling_ratio",
+                       FILTER (WHERE dps.confidence >= 0.5) AS "P90SoilingRatio",
                    COUNT(DISTINCT dps.panel_id) FILTER (
-                       WHERE dps.confidence >= 0.5 AND dps.soiling_ratio > 0.10) AS "panels_requiring_cleaning",
-                   AVG(dps.confidence) AS "confidence"
+                       WHERE dps.confidence >= 0.5 AND dps.soiling_ratio > 0.10) AS "PanelsRequiringCleaning",
+                   AVG(dps.confidence) AS "Confidence"
             FROM daily_panel_soiling dps
             {{plantJoin}}
             WHERE dps.workspace_id = @p0
               AND dps."date" >= @p1
               AND dps."date" <= @p2
               {{plantCondition}}
-            GROUP BY "bucket_date"
-            ORDER BY "bucket_date"
+            GROUP BY "BucketDate"
+            ORDER BY "BucketDate"
             """;
 
         var rows = await dbContext.Database

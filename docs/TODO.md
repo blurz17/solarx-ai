@@ -73,7 +73,7 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [x] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap.
 - [x] **P4-08** `GET /api/v2/analytics/scatter?x=&y=&maxPoints=1000` — down-sampled points (deterministic sampling, documented).
 - [x] **P4-09** CUT — analytics caching deferred (TODO: revisit caching + composite indexes if query latency exceeds the p95 < 400 ms target). The indexes it mentioned can be added later if queries turn out slow.
-- [ ] **P4-10** Tests: empty workspace, single panel, known fixture producing a hand-computed soiling ratio, correlation matrix symmetry.
+- [x] **P4-10** Tests: empty workspace, single panel, known fixture producing a hand-computed soiling ratio, correlation matrix symmetry.
 
 ## Phase 5 — Cleaning recommendations — OUT OF SCOPE
 

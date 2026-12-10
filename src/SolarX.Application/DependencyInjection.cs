@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using SolarX.Application.Abstractions;
+using SolarX.Application.Analytics;
 using SolarX.Application.Audits;
 using SolarX.Application.Auth;
 using SolarX.Application.Datasets;
@@ -38,6 +39,13 @@ public static class DependencyInjection
         services.AddScoped<DeleteDatasetHandler>();
         services.AddScoped<ReprocessDatasetHandler>();
         services.AddScoped<IDatasetValidationService, DatasetValidationService>();
+
+        services.AddScoped<GetKpisHandler>();
+        services.AddScoped<GetSoilingTrendHandler>();
+        services.AddScoped<GetDistributionHandler>();
+        services.AddScoped<GetQuartilesHandler>();
+        services.AddScoped<GetCorrelationHandler>();
+        services.AddScoped<GetScatterHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;

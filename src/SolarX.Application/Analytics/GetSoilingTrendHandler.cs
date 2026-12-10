@@ -11,7 +11,7 @@ public sealed record GetSoilingTrendQuery(
     Guid UserId,
     DateOnly From,
     DateOnly To,
-    string Granularity,
+    string? Granularity,
     string? PanelId,
     string? PlantId);
 
