@@ -807,7 +807,7 @@ paths:
     get:
       operationId: getAnalyticsKpis
       tags: [Analytics]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 4
       summary: Dashboard KPI cards
       security: [{ bearerAuth: [] }]

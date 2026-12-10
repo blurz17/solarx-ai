@@ -60,6 +60,7 @@ public static class DependencyInjection
         services.AddScoped<IUserSettingRepository, UserSettingRepository>();
         services.AddScoped<IWorkspaceSettingRepository, WorkspaceSettingRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<IDailyPanelSoilingRepository, DailyPanelSoilingRepository>();
         services.AddScoped<WorkspaceHandler>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
 
