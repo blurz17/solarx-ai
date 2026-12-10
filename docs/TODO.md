@@ -67,7 +67,7 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [x] **P4-01** Define and document the **soiling ratio** formula (per D1-a): `soilingRatio = clamp01(1 - PR)` over weather-corrected expected output, per panel per day, with a minimum-readings guard; write the formula, its assumptions and its failure modes into the code and into `docs/api/frontend-endpoints.md`.
 - [x] **P4-02** Materialise `daily_panel_soiling(workspace_id, panel_id, date, pr, soiling_ratio, readings, confidence)` in the processing worker; backfill job for existing datasets.
 - [x] **P4-03** `GET /api/v2/analytics/kpis` — `totalPanels`, `averageSoilingRatio`, `panelsRequiringCleaning`, `fleetPerformanceRatio`, `energyLostKwh`, `lastUpdated`, each with a `delta` vs. the previous period.
-- [ ] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart.
+- [x] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart.
 - [ ] **P4-05** `GET /api/v2/analytics/distribution?feature=&bins=` — histogram for irradiation / module temperature / hour of day.
 - [ ] **P4-06** `GET /api/v2/analytics/quartiles?features=` — box-plot stats (min, q1, median, q3, max, outliers[]).
 - [ ] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap.

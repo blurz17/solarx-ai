@@ -1,5 +1,5 @@
+using SolarX.Application.Analytics;
 using SolarX.Domain.Soiling;
-
 namespace SolarX.Application.Abstractions;
 
 /// <summary>
@@ -12,6 +12,14 @@ public interface IDailyPanelSoilingRepository
         Guid workspaceId,
         DateOnly from,
         DateOnly to,
+        string? plantId = null,
+        CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<TrendPoint>> FindTrendAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        string granularity,
         string? plantId = null,
         CancellationToken cancellationToken = default);
 }
