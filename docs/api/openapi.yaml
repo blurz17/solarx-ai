@@ -497,22 +497,27 @@ paths:
     post:
       operationId: changePassword
       tags: [Auth]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 1
       summary: Change the signed-in user's password
       security: [{ bearerAuth: [] }]
+      description: |
+        Verifies the current password against the database, then replaces it and
+        revokes every other session. An empty body (`{}`) is a no-op and returns
+        `204`, matching the design "leave these fields empty to keep your current
+        password". A wrong current password returns `400 invalid_current_password`.
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema:
               type: object
-              required: [currentPassword, newPassword]
               properties:
                 currentPassword: { type: string }
                 newPassword: { type: string, minLength: 10 }
+                confirmPassword: { type: string, minLength: 10 }
       responses:
-        '204': { description: Changed }
+        '204': { description: Changed or no-op (empty body) }
         '400': { $ref: '#/components/responses/ValidationError' }
         '401': { $ref: '#/components/responses/Unauthorized' }
 

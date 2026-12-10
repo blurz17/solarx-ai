@@ -29,6 +29,7 @@ truth; this table is its human-readable copy.
 | `email_taken` | 409 | `Error("email_taken", ...)` in the register handler | An account with that email already exists (compared on the normalized address). |
 | `invalid_credentials` | 401 | `Error("invalid_credentials", ...)` in the login handler | Wrong email or password, or the account is locked/inactive. Deliberately identical for every case. |
 | `token_expired` | 401 | `Error("token_expired", ...)` in the refresh handler | The refresh token is unknown, expired or revoked. Send the user to Login. |
+| `invalid_current_password` | 400 | `Error("invalid_current_password", ...)` in the change-password handler | The supplied current password is wrong. |
 | *(any other code)* | 500 | `FromError` fallback | **A bug**: a code was added without a status mapping. Fix the switch. |
 
 Responses written by the framework instead of `FromError`:
@@ -50,7 +51,6 @@ can code the states now; the OpenAPI operation carries the matching response.
 
 | `title` | HTTP | Phase / task | Meaning |
 |---|---|---|---|
-| `invalid_current_password` | 400 | P1-09 | The supplied current password is wrong on change-password. |
 | `unknown_model` | 400 | P6 | Model id not in the catalogue; `detail` lists the valid ids. |
 | `dataset_invalid` | 409 | P3 | `POST /datasets/{id}/process` before the dataset reached `validated`. |
 | `payload_too_large` | 413 | P3 | Upload over the dataset limit (20 MB for the product API). |

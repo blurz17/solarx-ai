@@ -27,6 +27,7 @@ public static class DependencyInjection
         services.AddScoped<LogoutHandler>();
         services.AddScoped<GetCurrentUserHandler>();
         services.AddScoped<ResetPasswordHandler>();
+        services.AddScoped<ChangePasswordHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;

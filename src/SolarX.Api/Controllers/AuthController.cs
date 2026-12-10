@@ -13,7 +13,8 @@ public sealed class AuthController(
     RefreshSessionHandler refreshSessionHandler,
     LogoutHandler logoutHandler,
     GetCurrentUserHandler getCurrentUserHandler,
-    ResetPasswordHandler resetPasswordHandler) : ApiControllerBase
+    ResetPasswordHandler resetPasswordHandler,
+    ChangePasswordHandler changePasswordHandler) : ApiControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthUserResponse), StatusCodes.Status201Created)]
@@ -126,6 +127,49 @@ public sealed class AuthController(
         }
 
         var result = await resetPasswordHandler.HandleAsync(command, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        return NoContent();
+    }
+
+    [Authorize]
+    [HttpPost("change-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> ChangePassword(
+        [FromBody] ChangePasswordRequest? request,
+        CancellationToken cancellationToken)
+    {
+        // Empty body is a no-op: leave the current password unchanged.
+        if (request is null ||
+            (string.IsNullOrWhiteSpace(request.CurrentPassword) &&
+             string.IsNullOrWhiteSpace(request.NewPassword) &&
+             string.IsNullOrWhiteSpace(request.ConfirmPassword)))
+        {
+            return NoContent();
+        }
+
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        var command = new ChangePasswordCommand(
+            userId,
+            request.CurrentPassword,
+            request.NewPassword,
+            request.ConfirmPassword);
+
+        if (await ValidateAsync(command, cancellationToken) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var result = await changePasswordHandler.HandleAsync(command, cancellationToken);
         if (!result.IsSuccess)
         {
             return FromError(result.Error!);

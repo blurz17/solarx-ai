@@ -74,13 +74,6 @@ POST /api/v2/auth/change-password          (signed in)
 { }                                                       → 204, no-op (design: empty fields keep the current password)
 { "currentPassword": "wrong", "newPassword": "..." }      → 400 title=invalid_current_password
 { "currentPassword": "...", "newPassword": "short" }      → 400 validation_failed
-
-POST /api/v2/auth/password-reset           (anonymous, by decision)
-{ "email": "...", "newPassword": "...", "confirmPassword": "..." }
-204   password replaced for that account, all its sessions revoked
-404   title=not_found  (no account with that email — a clear error for a typo beats pretending it worked)
-400   validation_failed  (confirmPassword mismatch, or the policy fails)
-429   too many attempts
 ```
 
 Cancelled by decision: email verification, OTP, 2FA. There is no `/auth/password-reset-request`, no approval row, no token: the direct endpoint above is the whole flow.

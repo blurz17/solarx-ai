@@ -21,6 +21,11 @@ public sealed record ResetPasswordRequest(
     string? NewPassword,
     string? ConfirmPassword);
 
+public sealed record ChangePasswordRequest(
+    string? CurrentPassword,
+    string? NewPassword,
+    string? ConfirmPassword);
+
 public sealed record AuthUserResponse(
     Guid UserId,
     string Email,
