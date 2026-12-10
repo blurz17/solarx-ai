@@ -18,7 +18,8 @@ public sealed class AnalyticsController(
     GetSoilingTrendHandler getSoilingTrendHandler,
     GetDistributionHandler getDistributionHandler,
     GetQuartilesHandler getQuartilesHandler,
-    GetCorrelationHandler getCorrelationHandler) : ApiControllerBase
+    GetCorrelationHandler getCorrelationHandler,
+    GetScatterHandler getScatterHandler) : ApiControllerBase
 {
     private const int MaxRangeDays = 366;
 
@@ -338,5 +339,68 @@ public sealed class AnalyticsController(
         }
 
         return Ok(new AnalyticsCorrelationResponse(result.Value.Features, result.Value.Matrix));
+    }
+
+    [HttpGet("scatter")]
+    [ProducesResponseType(typeof(AnalyticsScatterResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetScatter(
+        string? from,
+        string? to,
+        string x,
+        string y,
+        int? maxPoints,
+        string? plantId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (string.IsNullOrWhiteSpace(x) || string.IsNullOrWhiteSpace(y))
+        {
+            return FromError(Error.BadRequest("x and y are required."));
+        }
+
+        DateOnly fromDate;
+        DateOnly toDate;
+        try
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            fromDate = string.IsNullOrWhiteSpace(from) ? today.AddDays(-29) : DateOnly.Parse(from);
+            toDate = string.IsNullOrWhiteSpace(to) ? today : DateOnly.Parse(to);
+        }
+        catch
+        {
+            return FromError(Error.BadRequest("from and to must be valid dates (yyyy-MM-dd)."));
+        }
+
+        if (fromDate > toDate)
+        {
+            return FromError(Error.BadRequest("from must not be after to."));
+        }
+
+        if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
+        {
+            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+        }
+
+        var result = await getScatterHandler.HandleAsync(
+            new GetScatterQuery(userId, fromDate, toDate, x, y, maxPoints ?? 1000, plantId),
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        var scatter = result.Value;
+        return Ok(new AnalyticsScatterResponse(
+            scatter.X,
+            scatter.Y,
+            scatter.TotalPoints,
+            scatter.Sampled,
+            scatter.Points.Select(p => new AnalyticsScatterPointResponse(p.X, p.Y, p.PanelId, p.Timestamp)).ToList()));
     }
 }

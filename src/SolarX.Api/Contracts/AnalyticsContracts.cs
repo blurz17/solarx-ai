@@ -59,3 +59,19 @@ public sealed record AnalyticsQuartileSeriesResponse(
 public sealed record AnalyticsCorrelationResponse(
     IReadOnlyList<string> Features,
     IReadOnlyList<IReadOnlyList<double>> Matrix);
+
+/// <summary>
+/// GET /api/v2/analytics/scatter response (Phase 4, P4-08).
+/// </summary>
+public sealed record AnalyticsScatterResponse(
+    string X,
+    string Y,
+    int TotalPoints,
+    bool Sampled,
+    IReadOnlyList<AnalyticsScatterPointResponse> Points);
+
+public sealed record AnalyticsScatterPointResponse(
+    double X,
+    double Y,
+    string PanelId,
+    string Timestamp);
