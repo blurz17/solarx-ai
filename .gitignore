@@ -4,6 +4,17 @@ frontend/node_modules/
 frontend/dist/
 .vite/
 
+# .NET
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+
+# Secrets (connection strings, JWT signing keys) — see AGENTS.md §9
+src/SolarX.Api/appsettings.Development.json
+
 # Python
 __pycache__/
 *.py[cod]
