@@ -15,9 +15,22 @@ public sealed class WorkspaceSettingRepository(SolarXDbContext dbContext) : IWor
                 setting => setting.WorkspaceId == workspaceId && setting.SettingKey == settingKey,
                 cancellationToken);
 
-    public Task AddOrUpdateAsync(WorkspaceSetting setting, CancellationToken cancellationToken = default)
+    public async Task AddOrUpdateAsync(
+        WorkspaceSetting setting,
+        CancellationToken cancellationToken = default)
     {
-        dbContext.WorkspaceSettings.Add(setting);
-        return Task.CompletedTask;
+        var existing = await dbContext.WorkspaceSettings
+            .SingleOrDefaultAsync(
+                s => s.WorkspaceId == setting.WorkspaceId && s.SettingKey == setting.SettingKey,
+                cancellationToken);
+        if (existing is not null)
+        {
+            existing.SettingValue = setting.SettingValue;
+            existing.UpdatedAt = setting.UpdatedAt;
+        }
+        else
+        {
+            await dbContext.WorkspaceSettings.AddAsync(setting, cancellationToken);
+        }
     }
 }

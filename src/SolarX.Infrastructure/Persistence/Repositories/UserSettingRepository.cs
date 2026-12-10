@@ -13,9 +13,22 @@ public sealed class UserSettingRepository(SolarXDbContext dbContext) : IUserSett
         dbContext.UserSettings
             .SingleOrDefaultAsync(setting => setting.UserId == userId && setting.SettingKey == settingKey, cancellationToken);
 
-    public Task AddOrUpdateAsync(UserSetting setting, CancellationToken cancellationToken = default)
+    public async Task AddOrUpdateAsync(
+        UserSetting setting,
+        CancellationToken cancellationToken = default)
     {
-        dbContext.UserSettings.Add(setting);
-        return Task.CompletedTask;
+        var existing = await dbContext.UserSettings
+            .SingleOrDefaultAsync(
+                s => s.UserId == setting.UserId && s.SettingKey == setting.SettingKey,
+                cancellationToken);
+        if (existing is not null)
+        {
+            existing.SettingValue = setting.SettingValue;
+            existing.UpdatedAt = setting.UpdatedAt;
+        }
+        else
+        {
+            await dbContext.UserSettings.AddAsync(setting, cancellationToken);
+        }
     }
 }

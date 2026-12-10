@@ -9,6 +9,7 @@ using SolarX.Application.Forecasting;
 using SolarX.Application.Loss;
 using SolarX.Application.Models;
 using SolarX.Application.Predictions;
+using SolarX.Application.Settings;
 using SolarX.Application.Validators;
 
 namespace SolarX.Application;
@@ -30,6 +31,8 @@ public static class DependencyInjection
         services.AddScoped<GetCurrentUserHandler>();
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<ChangePasswordHandler>();
+        services.AddScoped<GetProfileHandler>();
+        services.AddScoped<UpdateProfileHandler>();
         services.AddScoped<UploadDatasetHandler>();
         services.AddScoped<GetDatasetHandler>();
         services.AddScoped<GetDatasetPreviewHandler>();

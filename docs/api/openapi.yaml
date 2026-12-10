@@ -1184,7 +1184,7 @@ paths:
     get:
       operationId: getProfile
       tags: [Settings]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 6
       summary: Profile settings
       security: [{ bearerAuth: [] }]
@@ -1203,7 +1203,7 @@ paths:
     put:
       operationId: updateProfile
       tags: [Settings]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 6
       summary: Update profile (email uniqueness check, no verification step)
       security: [{ bearerAuth: [] }]

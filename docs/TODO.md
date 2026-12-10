@@ -92,7 +92,7 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [ ] **P6-01** `workspace_settings.activeModelId` + `GET /api/v2/workspaces/current/model`, `PUT /api/v2/workspaces/current/model` (validated against `ModelCatalog`).
 - [ ] **P6-02** `GET /api/v2/models` gains `activeForWorkspace` (additive, v2-safe) so the Model evaluation screen can show "configured" vs. "awaiting".
 - [ ] **P6-03** `GET /api/v2/workspaces/current/evaluation` — metrics for the workspace's own processed dataset (MAE/RMSE/R² computed over stored predictions vs. actual), plus the static benchmark table for reference.
-- [ ] **P6-04** `GET /api/v2/settings/profile` + `PUT /api/v2/settings/profile` (display name, email with uniqueness check and **no** verification step, timezone, locale).
+- [x] **P6-04** `GET /api/v2/settings/profile` + `PUT /api/v2/settings/profile` (display name, email with uniqueness check and **no** verification step, timezone, locale).
 - [ ] **P6-06** `GET /api/v2/workspaces/current` returns `{ id, name, isDemo, plan, panelCount, createdAt }` for the Settings workspace card.
 - [ ] **P6-07** Tests: setting a bad model id, duplicate email → 409, settings persist per user vs. per workspace.
 
