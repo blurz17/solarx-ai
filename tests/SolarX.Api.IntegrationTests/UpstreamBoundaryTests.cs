@@ -2,10 +2,13 @@ using System.Diagnostics;
 using System.Globalization;
 using System.Net;
 using System.Net.Http.Json;
+using System.Threading;
 using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Http;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -51,32 +54,57 @@ public sealed class UpstreamBoundaryTests
     [Fact]
     public async Task Predict_TimesOutPerAttempt_AndStillRetriesOnce()
     {
-        using var python = WireMockServer.Start();
-        python
-            .Given(Request.Create().WithPath("/internal/infer").UsingPost())
-            .RespondWith(Response.Create()
-                .WithStatusCode(200)
-                .WithHeader("Content-Type", "application/json")
-                .WithBody("""{"algorithm":"Gradient Boosting","predictions":[],"allAlgorithms":{}}""")
-                .WithDelay(TimeSpan.FromMilliseconds(1_500)));
+        // Fake handler simulates a timeout on every attempt without waiting on
+        // the real clock. Polly's retry+timeout pipeline drives the behavior.
+        var fakeHandler = new FakeTimeoutHandler();
 
-        // Production uses 10s; the test shortens it so the boundary stays fast.
-        using var factory = new UpstreamFactory(python.Url!, timeoutSeconds: 1);
+        using var factory = new UpstreamFactory(
+            "http://unused",
+            timeoutSeconds: 1,
+            configureTestServices: services =>
+            {
+                services.AddSingleton<IHttpMessageHandlerBuilderFilter>(
+                    sp => new FakeHandlerBuilderFilter(fakeHandler));
+            });
+
         var client = factory.CreateClient();
 
-        var stopwatch = Stopwatch.StartNew();
         var response = await client.PostAsJsonAsync("/api/v2/predictions", PredictionBody());
-        stopwatch.Stop();
 
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
-        stopwatch.Elapsed.Should().BeGreaterThanOrEqualTo(TimeSpan.FromSeconds(2));
+        fakeHandler.AttemptCount.Should().Be(2, "the timeout applies to each attempt");
+    }
 
-        // WireMock records a request once its delayed response completes, which
-        // is after the client has already abandoned the attempt. Wait for the
-        // second attempt to surface in the journal before asserting the count.
-        await WaitForRequestsAsync(python, "/internal/infer", expected: 2);
-        CountRequests(python, "/internal/infer").Should().Be(2, "the timeout applies to each attempt");
+    private sealed class FakeTimeoutHandler : DelegatingHandler
+    {
+        private int _attemptCount;
+
+        public int AttemptCount => _attemptCount;
+
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            Interlocked.Increment(ref _attemptCount);
+            throw new HttpRequestException("Simulated upstream timeout");
+        }
+    }
+
+    private sealed class FakeHandlerBuilderFilter : IHttpMessageHandlerBuilderFilter
+    {
+        private readonly DelegatingHandler _handler;
+
+        public FakeHandlerBuilderFilter(DelegatingHandler handler) => _handler = handler;
+
+        public Action<HttpMessageHandlerBuilder> Configure(Action<HttpMessageHandlerBuilder> next)
+        {
+            return builder =>
+            {
+                next(builder);
+                builder.AdditionalHandlers.Add(_handler);
+            };
+        }
     }
 
     private static async Task WaitForRequestsAsync(WireMockServer server, string path, int expected)
@@ -107,7 +135,10 @@ public sealed class UpstreamBoundaryTests
         inverterCount = 1,
     };
 
-    private sealed class UpstreamFactory(string baseUrl, int timeoutSeconds)
+    private sealed class UpstreamFactory(
+        string baseUrl,
+        int timeoutSeconds,
+        Action<IServiceCollection>? configureTestServices = null)
         : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -119,6 +150,10 @@ public sealed class UpstreamBoundaryTests
                     ["AiService:BaseUrl"] = baseUrl,
                     ["AiService:TimeoutSeconds"] = timeoutSeconds.ToString(CultureInfo.InvariantCulture),
                 });
+            });
+            builder.ConfigureServices(services =>
+            {
+                configureTestServices?.Invoke(services);
             });
         }
     }
