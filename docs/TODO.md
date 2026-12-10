@@ -47,18 +47,18 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 
 ## Phase 3 — Dataset upload and validation pipeline
 
-- [ ] **P3-01** `datasets` row + blob storage (local `data/uploads/{workspace}/{datasetId}.csv` behind `IFileStore`; S3-compatible later) with checksum.
-- [ ] **P3-02** `POST /api/v2/datasets` — multipart, **20 MB** limit, `.csv` only (415 otherwise), 413 for oversize, returns `202 {datasetId, status: "queued"}`.
-- [ ] **P3-03** Background worker (`BackgroundService` + in-process channel queue; DB row is the source of truth) that moves a dataset through `queued → validating → validated|invalid → processing → processed|failed`.
-- [ ] **P3-04** Validation check engine: required columns, dtypes, numeric ranges (mirror `WeatherFeaturesValidator`), missing-value ratio, duplicate timestamps, timezone assumption, unit sanity, min row count, time gaps, unparseable dates. Each check emits `{code, severity, message, fixHint, affectedRows, sampleRows}`.
-- [ ] **P3-05** Surface CSV defaults as a check (`defaulted` severity) so a file that silently defaults humidity/cloud/wind cannot pass unnoticed.
-- [ ] **P3-06** `GET /api/v2/datasets/{id}` — status, progress, checks[], counts, error summary.
-- [ ] **P3-07** `GET /api/v2/datasets/{id}/preview?rows=20` — parsed preview for the "Review data checks" step.
-- [ ] **P3-08** `POST /api/v2/datasets/{id}/process` — persist readings, run the fleet audit, store predictions; refuse unless `validated`.
-- [ ] **P3-09** `GET /api/v2/datasets` (paged) and `DELETE /api/v2/datasets/{id}` (soft delete + blob removal).
-- [ ] **P3-10** `POST /api/v2/datasets/{id}/reprocess` for changed algorithm.
-- [ ] **P3-11** Keep `POST /api/v2/audits` working unchanged (legacy sync path) and mark it deprecated in the spec with a pointer to `/datasets`.
-- [ ] **P3-12** Tests: valid file, missing required column, bad date, oversize, wrong extension, duplicate timestamps, worker state machine, idempotent reprocess.
+- [x] **P3-01** `datasets` row + blob storage (local `data/uploads/{workspace}/{datasetId}.csv` behind `IFileStore`; S3-compatible later) with checksum.
+- [x] **P3-02** `POST /api/v2/datasets` — multipart, **20 MB** limit, `.csv` only (415 otherwise), 413 for oversize, returns `202 {datasetId, status: "queued"}`.
+- [x] **P3-03** Background worker (`BackgroundService` + in-process channel queue; DB row is the source of truth) that moves a dataset through `queued → validating → validated|invalid → processing → processed|failed`.
+- [x] **P3-04** Validation check engine: required columns, dtypes, numeric ranges (mirror `WeatherFeaturesValidator`), missing-value ratio, duplicate timestamps, timezone assumption, unit sanity, min row count, time gaps, unparseable dates. Each check emits `{code, severity, message, fixHint, affectedRows, sampleRows}`.
+- [x] **P3-05** Surface CSV defaults as a check (`defaulted` severity) so a file that silently defaults humidity/cloud/wind cannot pass unnoticed.
+- [x] **P3-06** `GET /api/v2/datasets/{id}` — status, progress, checks[], counts, error summary.
+- [x] **P3-07** `GET /api/v2/datasets/{id}/preview?rows=20` — parsed preview for the "Review data checks" step.
+- [x] **P3-08** `POST /api/v2/datasets/{id}/process` — persist readings, run the fleet audit, store predictions; refuse unless `validated`.
+- [x] **P3-09** `GET /api/v2/datasets` (paged) and `DELETE /api/v2/datasets/{id}` (soft delete + blob removal).
+- [x] **P3-10** `POST /api/v2/datasets/{id}/reprocess` for changed algorithm.
+- [x] **P3-11** Keep `POST /api/v2/audits` working unchanged (legacy sync path) and mark it deprecated in the spec with a pointer to `/datasets`.
+- [x] **P3-12** Tests: valid file, missing required column, bad date, oversize, wrong extension, duplicate timestamps, worker state machine, idempotent reprocess.
 
 ## Phase 4 — Dashboard analytics
 
@@ -132,3 +132,5 @@ Also cancelled, not a task ID: OTP/2FA and email verification (`D2b`), the mail 
 - Export (CSV/PDF) of audits and cleaning plans.
 - Live weather ingestion into the dashboard (Open-Meteo forecast is available today; on-site sensor ingestion is not).
 - Mobile app / push notifications.
+
+
