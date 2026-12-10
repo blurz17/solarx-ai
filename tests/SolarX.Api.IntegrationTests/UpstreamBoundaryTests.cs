@@ -9,6 +9,9 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Http;
+using Microsoft.Extensions.Options;
+using SolarX.Application.Abstractions;
+using SolarX.Infrastructure.Ai;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
 using WireMock.Server;
@@ -55,8 +58,9 @@ public sealed class UpstreamBoundaryTests
     public async Task Predict_TimesOutPerAttempt_AndStillRetriesOnce()
     {
         // Fake handler simulates a timeout on every attempt without waiting on
-        // the real clock. Polly's retry+timeout pipeline drives the behavior:
-        // one attempt times out, one retry times out, then 503.
+        // the real clock. Polly's retry+timeout pipeline wraps this handler,
+        // so each attempt is cancelled by the per-attempt timeout and then
+        // retried once. After the second timeout, Polly surfaces 503.
         var fakeHandler = new FakeTimeoutHandler();
 
         using var factory = new UpstreamFactory(
@@ -64,8 +68,13 @@ public sealed class UpstreamBoundaryTests
             timeoutSeconds: 1,
             configureTestServices: services =>
             {
-                services.AddSingleton<IHttpMessageHandlerBuilderFilter>(
-                    sp => new FakeHandlerBuilderFilter(fakeHandler));
+                services.AddHttpClient<IAiInferenceClient, PythonAiInferenceClient>((sp, http) =>
+                {
+                    var options = sp.GetRequiredService<IOptions<AiServiceOptions>>().Value;
+                    http.BaseAddress = new Uri(options.BaseUrl);
+                    http.Timeout = Timeout.InfiniteTimeSpan;
+                })
+                .ConfigurePrimaryHttpMessageHandler(() => fakeHandler);
             });
 
         var client = factory.CreateClient();
@@ -77,7 +86,7 @@ public sealed class UpstreamBoundaryTests
         fakeHandler.AttemptCount.Should().Be(2, "the timeout applies to each attempt");
     }
 
-    private sealed class FakeTimeoutHandler : DelegatingHandler
+    private sealed class FakeTimeoutHandler : HttpMessageHandler
     {
         private int _attemptCount;
 
@@ -89,22 +98,6 @@ public sealed class UpstreamBoundaryTests
         {
             Interlocked.Increment(ref _attemptCount);
             throw new HttpRequestException("Simulated upstream timeout");
-        }
-    }
-
-    private sealed class FakeHandlerBuilderFilter : IHttpMessageHandlerBuilderFilter
-    {
-        private readonly DelegatingHandler _handler;
-
-        public FakeHandlerBuilderFilter(DelegatingHandler handler) => _handler = handler;
-
-        public Action<HttpMessageHandlerBuilder> Configure(Action<HttpMessageHandlerBuilder> next)
-        {
-            return builder =>
-            {
-                next(builder);
-                builder.AdditionalHandlers.Add(_handler);
-            };
         }
     }
 
