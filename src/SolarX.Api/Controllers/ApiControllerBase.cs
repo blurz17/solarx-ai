@@ -23,7 +23,7 @@ public abstract class ApiControllerBase : ControllerBase
 
         foreach (var failure in result.Errors)
         {
-            ModelState.AddModelError(failure.PropertyName, failure.ErrorMessage);
+            ModelState.AddModelError(ToCamelCasePath(failure.PropertyName), failure.ErrorMessage);
         }
 
         return ValidationProblem(ModelState);
@@ -49,10 +49,24 @@ public abstract class ApiControllerBase : ControllerBase
             "not_found" => StatusCodes.Status404NotFound,
             "bad_request" => StatusCodes.Status400BadRequest,
             "validation_failed" => StatusCodes.Status400BadRequest,
+            "email_taken" => StatusCodes.Status409Conflict,
             "upstream_unavailable" => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError,
         };
 
         return Problem(statusCode: statusCode, title: error.Code, detail: error.Message);
     }
+
+    /// <summary>
+    /// Field errors travel camelCase ("password", "weather.irradiation"), matching
+    /// the JSON contract, even though the Application query/command properties are
+    /// PascalCase.
+    /// </summary>
+    private static string ToCamelCasePath(string path) =>
+        string.Join(
+            '.',
+            path.Split('.').Select(segment =>
+                string.IsNullOrEmpty(segment)
+                    ? segment
+                    : char.ToLowerInvariant(segment[0]) + segment[1..]));
 }

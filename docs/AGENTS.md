@@ -39,7 +39,7 @@ Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the refere
 2. Add the query/command + handler in the matching `SolarX.Application/<Area>/` folder. Keep it one public `HandleAsync`.
 3. Add FluentValidation rules in `SolarX.Application/Validators/`. Mirror the numeric ranges already used for weather (see `WeatherFeaturesValidator`).
 4. Add the controller action under `api/v2/...`. Always `[ProducesResponseType]` for the success shape.
-5. Add a golden fixture: request in `tests/golden/requests/`, response in `tests/golden/responses/` (and `responses/errors/` for a 400 case).
+5. Add regression coverage: a golden fixture in `tests/golden/requests/` + `responses/` for deterministic ML/audit responses, or PostgreSQL-backed integration tests plus the OpenAPI contract for endpoints that mint tokens or ids (auth). Never put a generated token or id in a golden fixture.
 6. Add the path to `docs/api/openapi.yaml` with `x-solarx-status: implemented`.
 7. Tick the task in `docs/TODO.md`.
 
@@ -54,7 +54,7 @@ Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the refere
 ## 5. Changing an existing endpoint
 
 - `/api/v2/predictions`, `/loss-assessments`, `/audits`, `/audits/demo`, `/forecasts`, `/models`, `/health*` are consumed by the reference React app and will be consumed by the Angular client. Adding an optional request field or a new response field is fine. Renaming, removing, retyping, or changing units is a breaking change → put it in `/api/v3` and keep v2 alive until both clients migrate.
-- The golden fixtures in `tests/golden/` are the regression net. If a fixture changes, say why in the commit message.
+- The golden fixtures in `tests/golden/` are the regression net for deterministic ML and audit responses. Auth and other endpoints that return generated tokens or ids are covered by integration tests and the OpenAPI contract instead. If a fixture changes, say why in the commit message.
 
 ## 6. Data and ML rules
 

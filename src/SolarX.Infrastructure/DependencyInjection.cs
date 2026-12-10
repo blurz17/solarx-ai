@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Polly;
 using SolarX.Application.Abstractions;
 using SolarX.Infrastructure.Ai;
+using SolarX.Infrastructure.Auth;
 using SolarX.Infrastructure.Csv;
 using SolarX.Infrastructure.Data;
 using SolarX.Infrastructure.Persistence;
@@ -44,7 +45,9 @@ public static class DependencyInjection
         services.AddDbContext<SolarXDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+        services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
 
         services.AddSingleton<IClock, SystemClock>();
 

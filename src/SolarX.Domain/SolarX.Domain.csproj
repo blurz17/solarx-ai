@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Identity\common-passwords.txt" />
+  </ItemGroup>
+
 </Project>

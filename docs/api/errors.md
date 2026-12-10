@@ -26,6 +26,7 @@ truth; this table is its human-readable copy.
 | `bad_request` | 400 | `Error.BadRequest(...)` | Input is well-formed but unusable (bad CSV, no daylight rows). `detail` says why. |
 | `not_found` | 404 | `Error.NotFound(...)` | Unknown id, not in the caller's workspace, or the bundled demo dataset is missing. |
 | `upstream_unavailable` | 503 | `Error.Upstream(...)` | The Python inference service or the weather provider is down or returned an unusable answer. |
+| `email_taken` | 409 | `Error("email_taken", ...)` in the register handler | An account with that email already exists (compared on the normalized address). |
 | *(any other code)* | 500 | `FromError` fallback | **A bug**: a code was added without a status mapping. Fix the switch. |
 
 Responses written by the framework instead of `FromError`:
@@ -49,7 +50,6 @@ can code the states now; the OpenAPI operation carries the matching response.
 | `invalid_credentials` | 401 | P1-04 | Wrong email or password. Deliberately identical for both. |
 | `token_expired` | 401 | P1-05 | The refresh token is expired/revoked. Send the user to Login. |
 | `invalid_current_password` | 400 | P1-09 | The supplied current password is wrong on change-password. |
-| `email_taken` | 409 | P1-03, P6-07 | Register or profile update with an email that already exists. |
 | `unknown_model` | 400 | P6 | Model id not in the catalogue; `detail` lists the valid ids. |
 | `dataset_invalid` | 409 | P3 | `POST /datasets/{id}/process` before the dataset reached `validated`. |
 | `payload_too_large` | 413 | P3 | Upload over the dataset limit (20 MB for the product API). |

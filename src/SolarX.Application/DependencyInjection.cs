@@ -1,6 +1,7 @@
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using SolarX.Application.Audits;
+using SolarX.Application.Auth;
 using SolarX.Application.Forecasting;
 using SolarX.Application.Loss;
 using SolarX.Application.Models;
@@ -20,6 +21,7 @@ public static class DependencyInjection
         services.AddScoped<CsvAuditHandler>();
         services.AddScoped<GetForecastHandler>();
         services.AddScoped<GetModelsHandler>();
+        services.AddScoped<RegisterHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;

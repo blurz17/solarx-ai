@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using SolarX.Application.Auth;
 using SolarX.Domain.Identity;
 using SolarX.Infrastructure.Persistence;
 using SolarX.Infrastructure.Persistence.Repositories;
@@ -85,7 +86,7 @@ public sealed class UserStoreTests(PostgresServerFixture server) : IAsyncLifetim
 
         var act = () => _unitOfWork.SaveChangesAsync();
 
-        await act.Should().ThrowAsync<DbUpdateException>();
+        await act.Should().ThrowAsync<DuplicateEmailException>();
     }
 
     private static User NewUser(string normalizedEmail) => new()

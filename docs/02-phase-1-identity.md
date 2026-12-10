@@ -33,6 +33,15 @@ What the build must still do, because none of it blocks the decision and all of 
 - **Password policy:** minimum 10 characters, no composition rules (NIST-style), reject the top-1000 common passwords (bundled list). Same policy on sign up, change and reset. Expose it to the UI as static text, not an endpoint.
 - **Rate limits:** login 10 / 5 min / IP and 5 / 15 min / email; reset 5 / hour / email and 20 / hour / IP.
 
+## Implementation decisions recorded during the build
+
+- **Workspace at sign-up.** Register creates one workspace and an `owner` membership in the same transaction. Its name is `"{displayName}'s farm"`, or `Personal workspace` when no display name was given. `is_demo = true` describes the seeded demo data (phase 2), not the account.
+- **Password policy.** Minimum 10 characters with no composition rules, and the bundled SecLists top-1000 list is rejected case-insensitively (`src/SolarX.Domain/Identity/common-passwords.txt`). The same policy applies to sign-up, change and reset.
+- **Remember me.** `rememberMe: true` gives the documented 30-day rotating refresh token; `false` or an omitted field gives a 1-day token. The access token is 15 minutes either way, and refresh tokens still rotate and revoke on use.
+- **Lockout.** Five failed logins lock the account for 15 minutes. A locked or inactive account still answers `401 invalid_credentials`, so the endpoint does not disclose account state.
+- **Rate limiting is in-memory.** The fixed-window counters reset when the process restarts and are not shared between instances. That is accepted for the demo; a distributed store is the upgrade path.
+- **No auth golden fixtures.** `tests/golden` stays the v1 regression net for deterministic ML and audit responses. Auth responses carry generated tokens and ids, so they are covered by PostgreSQL-backed integration tests plus the OpenAPI contract instead.
+
 ## Endpoints
 
 ```http
