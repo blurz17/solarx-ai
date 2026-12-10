@@ -13,7 +13,10 @@ namespace SolarX.Api.Controllers;
 /// </summary>
 [Authorize]
 [Route("api/v2/analytics")]
-public sealed class AnalyticsController(GetKpisHandler getKpisHandler) : ApiControllerBase
+public sealed class AnalyticsController(
+    GetKpisHandler getKpisHandler,
+    GetSoilingTrendHandler getSoilingTrendHandler,
+    GetDistributionHandler getDistributionHandler) : ApiControllerBase
 {
     private const int MaxRangeDays = 366;
 
@@ -74,5 +77,134 @@ public sealed class AnalyticsController(GetKpisHandler getKpisHandler) : ApiCont
                 kpis.Deltas.AverageSoilingRatio,
                 kpis.Deltas.PanelsRequiringCleaning,
                 kpis.Deltas.PeriodDays)));
+    }
+
+    [HttpGet("soiling-trend")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetSoilingTrend(
+        string? from,
+        string? to,
+        string? granularity,
+        string? panelId,
+        string? plantId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        DateOnly fromDate;
+        DateOnly toDate;
+        try
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            fromDate = string.IsNullOrWhiteSpace(from) ? today.AddDays(-29) : DateOnly.Parse(from);
+            toDate = string.IsNullOrWhiteSpace(to) ? today : DateOnly.Parse(to);
+        }
+        catch
+        {
+            return FromError(Error.BadRequest("from and to must be valid dates (yyyy-MM-dd)."));
+        }
+
+        if (fromDate > toDate)
+        {
+            return FromError(Error.BadRequest("from must not be after to."));
+        }
+
+        if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
+        {
+            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+        }
+
+        var result = await getSoilingTrendHandler.HandleAsync(
+            new GetSoilingTrendQuery(userId, fromDate, toDate, granularity ?? "day", panelId, plantId),
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        var trend = result.Value;
+        return Ok(new
+        {
+            granularity = trend.Granularity,
+            points = trend.Points.Select(p => new
+            {
+                date = p.Date.ToString("yyyy-MM-dd"),
+                averageSoilingRatio = p.AverageSoilingRatio,
+                p90SoilingRatio = p.P90SoilingRatio,
+                panelsRequiringCleaning = p.PanelsRequiringCleaning,
+                confidence = p.Confidence,
+            }),
+        });
+    }
+
+    [HttpGet("distribution")]
+    [ProducesResponseType(typeof(AnalyticsDistributionResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetDistribution(
+        string? from,
+        string? to,
+        string feature,
+        int? bins,
+        string? plantId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (string.IsNullOrWhiteSpace(feature))
+        {
+            return FromError(Error.BadRequest("feature is required."));
+        }
+
+        DateOnly fromDate;
+        DateOnly toDate;
+        try
+        {
+            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            fromDate = string.IsNullOrWhiteSpace(from) ? today.AddDays(-29) : DateOnly.Parse(from);
+            toDate = string.IsNullOrWhiteSpace(to) ? today : DateOnly.Parse(to);
+        }
+        catch
+        {
+            return FromError(Error.BadRequest("from and to must be valid dates (yyyy-MM-dd)."));
+        }
+
+        if (fromDate > toDate)
+        {
+            return FromError(Error.BadRequest("from must not be after to."));
+        }
+
+        if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
+        {
+            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+        }
+
+        var result = await getDistributionHandler.HandleAsync(
+            new GetDistributionQuery(userId, fromDate, toDate, feature, bins ?? 20, plantId),
+            cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        var distribution = result.Value;
+        return Ok(new AnalyticsDistributionResponse(
+            distribution.Feature,
+            distribution.Unit,
+            distribution.Bins.Select(b => new AnalyticsBinResponse(b.From, b.To, b.Count)).ToList(),
+            new AnalyticsStatsResponse(
+                distribution.Stats.Min,
+                distribution.Stats.Max,
+                distribution.Stats.Mean,
+                distribution.Stats.Median,
+                distribution.Stats.Count)));
     }
 }

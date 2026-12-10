@@ -17,4 +17,17 @@ public interface IReadingRepository
         DateTimeOffset from,
         DateTimeOffset to,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Returns the raw values of one weather feature for all readings in a
+    /// workspace and date range, optionally scoped to a plant. Used by the
+    /// distribution histogram (P4-05).
+    /// </summary>
+    Task<IReadOnlyList<double>> FindFeatureValuesAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        string feature,
+        string? plantId = null,
+        CancellationToken cancellationToken = default);
 }

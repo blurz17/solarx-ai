@@ -68,7 +68,7 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [x] **P4-02** Materialise `daily_panel_soiling(workspace_id, panel_id, date, pr, soiling_ratio, readings, confidence)` in the processing worker; backfill job for existing datasets.
 - [x] **P4-03** `GET /api/v2/analytics/kpis` — `totalPanels`, `averageSoilingRatio`, `panelsRequiringCleaning`, `fleetPerformanceRatio`, `energyLostKwh`, `lastUpdated`, each with a `delta` vs. the previous period.
 - [x] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart.
-- [ ] **P4-05** `GET /api/v2/analytics/distribution?feature=&bins=` — histogram for irradiation / module temperature / hour of day.
+- [x] **P4-05** `GET /api/v2/analytics/distribution?feature=&bins=` — histogram for irradiation / module temperature / hour of day.
 - [ ] **P4-06** `GET /api/v2/analytics/quartiles?features=` — box-plot stats (min, q1, median, q3, max, outliers[]).
 - [ ] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap.
 - [ ] **P4-08** `GET /api/v2/analytics/scatter?x=&y=&maxPoints=1000` — down-sampled points (deterministic sampling, documented).
