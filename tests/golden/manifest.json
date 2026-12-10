@@ -49,16 +49,6 @@
     "file": "responses/health.json"
   },
   {
-    "name": "loss-audit-csv",
-    "method": "POST",
-    "url": "http://127.0.0.1:8001/api/loss-audit-csv",
-    "status": 200,
-    "contentType": "application/json",
-    "capturedAt": "2026-12-07T23:55:01+00:00",
-    "file": "responses/loss-audit-csv.json",
-    "notes": "3 inverters x 3 readings covering HEALTHY, WARNING and CRITICAL."
-  },
-  {
     "name": "loss-check",
     "method": "POST",
     "url": "http://127.0.0.1:8001/api/loss-check",

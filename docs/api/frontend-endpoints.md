@@ -132,14 +132,6 @@ Watch out:
 
 Inverter `status` is uppercase here too: `HEALTHY`, `WARNING`, `CRITICAL` (`InverterStatus.ToCode()`).
 
-### 2.4 `POST /api/v2/audits` — fleet audit from a CSV (legacy, synchronous)
-
-`multipart/form-data`: `file` (required, `.csv`, ≤ 10 MB) and optional `algorithm`.
-Required columns: `DATE_TIME`, `AC_POWER`, `IRRADIATION` (case-insensitive aliases accepted). Other columns are optional and silently defaulted (humidity 50, cloud 35, wind 10, module = ambient + 25·irradiation).
-Returns the same `AuditResponse` shape as 2.3.
-
-This path keeps nothing and gives you only three hard errors. The Upload dataset screen must use `/api/v2/datasets` (phase 3) instead.
-
 ### 2.5 `GET /api/v2/forecasts?latitude=&longitude=&days=&inverterCount=&algorithm=`
 
 Defaults: `latitude 12.97`, `longitude 77.59`, `days 3` (1-7), `inverterCount 1` (1-500).

@@ -21,7 +21,6 @@ public static class DependencyInjection
         services.AddScoped<AssessLossHandler>();
         services.AddScoped<FleetAuditRunner>();
         services.AddScoped<DemoAuditHandler>();
-        services.AddScoped<CsvAuditHandler>();
         services.AddScoped<GetForecastHandler>();
         services.AddScoped<GetModelsHandler>();
         services.AddScoped<RegisterHandler>();

@@ -33,7 +33,6 @@ REPO_ROOT = HERE.parents[1]
 REQUESTS_DIR = HERE / "requests"
 RESPONSES_DIR = HERE / "responses"
 ERRORS_DIR = RESPONSES_DIR / "errors"
-FIXTURE = HERE / "fixtures" / "sample-audit.csv"
 
 ALGORITHM = "Gradient Boosting"
 
@@ -147,26 +146,6 @@ def capture_http(base_url: str, manifest: list[dict]) -> None:
         requests.get(f"{base}/api/demo-audit", params=demo_plant_query, timeout=300),
         notes="Same dataset filtered to plant 4136001; available_plants narrows too.",
     )
-
-    csv_query = {"algorithm": ALGORITHM}
-    write_json(
-        REQUESTS_DIR / "loss-audit-csv.json",
-        {"form": csv_query, "file": "fixtures/sample-audit.csv"},
-    )
-    with FIXTURE.open("rb") as handle:
-        record(
-            manifest,
-            "loss-audit-csv",
-            "POST",
-            f"{base}/api/loss-audit-csv",
-            requests.post(
-                f"{base}/api/loss-audit-csv",
-                data=csv_query,
-                files={"file": (FIXTURE.name, handle, "text/csv")},
-                timeout=120,
-            ),
-            notes="3 inverters x 3 readings covering HEALTHY, WARNING and CRITICAL.",
-        )
 
     forecast_query = {
         "latitude": 12.97,

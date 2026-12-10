@@ -150,7 +150,6 @@ npm run dev
 | `POST` | `/api/v2/predictions` | Predict AC power |
 | `POST` | `/api/v2/loss-assessments` | Single loss/health assessment |
 | `GET` | `/api/v2/audits/demo` | Audit the bundled demo dataset |
-| `POST` | `/api/v2/audits` | Audit an uploaded CSV |
 | `GET` | `/api/v2/forecasts` | Weather-driven forecast |
 | `GET` | `/api/v2/models` | Algorithms, benchmarks, feature importance |
 | `GET` | `/health` | Live health (checks Python models) |

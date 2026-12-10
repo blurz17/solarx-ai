@@ -8,7 +8,6 @@ live in `tests/parity/` and the unit tests.
 postman/
 ├── SolarX.postman_collection.json   # 5 requests
 ├── SolarX.postman_environment.json  # baseUrl, algorithm
-├── fixtures/sample-audit.csv        # manual CSV-upload fixture
 ├── run-newman.ps1                   # Newman runner
 └── README.md
 ```
@@ -44,11 +43,5 @@ and the first run needs network access.
 
 ## CSV fixture
 
-`fixtures/sample-audit.csv` is the same 3-inverter fixture used by the golden
-tests. It is kept for manual upload checks against
-`POST /api/v2/audits`; it is not part of the trimmed automated collection.
-
-```powershell
-curl.exe -X POST "http://127.0.0.1:8000/api/v2/audits?algorithm=gradient-boosting" `
-    -F "file=@postman/fixtures/sample-audit.csv;type=text/csv"
-```
+The `sample-audit.csv` fixture was removed along with the deprecated
+`POST /api/v2/audits` endpoint. Use `POST /api/v2/datasets` instead.

@@ -58,7 +58,7 @@ workspace_settings(workspace_id PK, active_model_id, tariff_per_kwh, currency, u
 
 - Domain and Application never see `DbContext`. Ports live in `SolarX.Application/Abstractions` (`IWorkspaceRepository`, `IReadingRepository`, `IAuditRepository`, `IDatasetRepository`, `ISettingsRepository`, `IUnitOfWork`).
 - Every table that records an action carries `created_by_user_id` and `created_at`. Do not expose them on the wire unless a screen needs them.
-- `GET /api/v2/audits/demo` and `POST /api/v2/audits` keep their **exact current response shapes**; they just also write a row now.
+- `GET /api/v2/audits/demo` keeps its **exact current response shape**; it just also writes a row now.
 - Seed on first login: create the demo workspace, a plant from `data/processed/test.csv` (two plants exist in that file: `4135001`, `4136001`), inverters, panels, and the readings for the demo dataset. Idempotent by `(workspace_id, checksum)`.
 - Retention: readings and predictions kept 24 months, datasets' blobs 30 days after `DELETE`.
 - `workspace_settings.tariff_per_kwh` and `currency` exist so phase 5 can turn recoverable kWh into money. No notification columns.
@@ -78,7 +78,7 @@ P2-01 … P2-10 in `TODO.md`.
 ## Acceptance
 
 - Restart the API: the demo workspace, its audits and its predictions are still there.
-- `POST /api/v2/audits` with the Postman fixture still returns the same JSON as `tests/golden/responses/loss-audit-csv.json` (modulo the algorithm label), and a new `audits` row exists.
+- `POST /api/v2/datasets/{id}/process` with the Postman fixture persists readings, predictions and an `audits` row.
 - Seeding twice does not duplicate readings.
 - Migration applies cleanly to an empty database and to one seeded by an older migration.
 

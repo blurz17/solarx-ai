@@ -155,43 +155,6 @@ paths:
         '503':
           $ref: '#/components/responses/UpstreamUnavailable'
 
-  /api/v2/audits:
-    post:
-      operationId: createAudit
-      tags: [Audits]
-      x-solarx-status: implemented
-      deprecated: true
-      description: |
-        Legacy synchronous path: parse a CSV, run the fleet audit, return the result, keep nothing.
-        Superseded by `POST /api/v2/datasets` + `GET /api/v2/datasets/{id}` (phase 3). Kept working for the
-        current React app.
-      summary: Fleet audit from an uploaded CSV
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                  description: CSV, max 10 MB. Required columns DATE_TIME, AC_POWER, IRRADIATION (case-insensitive aliases accepted).
-                algorithm:
-                  $ref: '#/components/schemas/AlgorithmId'
-      responses:
-        '200':
-          description: Fleet audit for the uploaded file
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AuditResponse'
-        '400':
-          $ref: '#/components/responses/ValidationError'
-        '503':
-          $ref: '#/components/responses/UpstreamUnavailable'
-
   /api/v2/forecasts:
     get:
       operationId: getForecast

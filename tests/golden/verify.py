@@ -14,7 +14,7 @@ Usage (Python service on 8001 and API on 8000 already running):
 What is compared:
 
 * ``predict``, ``loss-check``, ``demo-audit``, ``demo-audit-plant``,
-  ``loss-audit-csv`` and ``models`` are deterministic and compared numerically
+  and ``models`` are deterministic and compared numerically
   (tolerance 1e-6, same as parity).
 * ``forecast`` may hit the live weather provider, so it is compared
   structurally: source, location, algorithm, day/hour counts, ordering and the

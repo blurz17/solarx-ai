@@ -38,7 +38,7 @@ Responses written by the framework instead of `FromError`:
 |---|---|---|
 | 400 | `ValidationProblemDetails`, `errors` map | `[ApiController]` model binding rejects the body (wrong type, missing required member); or a controller adds `ModelState` errors (missing weather, missing/empty/oversized/non-CSV upload file). `title` is ASP.NET's sentence, not a code. |
 | 401 | `ProblemDetails`, `title: unauthorized` | A `[Authorize]` endpoint is called without a usable bearer token: missing, malformed, expired, or signed with the wrong key. Refresh and retry once. |
-| 413 | may be an empty body | `[RequestSizeLimit]` on `POST /api/v2/audits` (10 MB) rejects the request at the server. Do not assume JSON. |
+| 413 | may be an empty body | `[RequestSizeLimit]` on `POST /api/v2/datasets` (20 MB) rejects the request at the server. Do not assume JSON. |
 | 415 | may be an empty body | Wrong `Content-Type` for a JSON endpoint. |
 | 500 | `ProblemDetails`, `title: An unexpected error occurred` | Unhandled exception (`ExceptionHandlingMiddleware`). |
 | 503 | `ProblemDetails`, `title: Upstream service unavailable` | Unhandled upstream exception: `HttpRequestException`, timeout or `TimeoutRejectedException`. |

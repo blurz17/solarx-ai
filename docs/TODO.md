@@ -57,7 +57,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P3-08** `POST /api/v2/datasets/{id}/process` — persist readings, run the fleet audit, store predictions; refuse unless `validated`.
 - [x] **P3-09** `GET /api/v2/datasets` (paged) and `DELETE /api/v2/datasets/{id}` (soft delete + blob removal).
 - [x] **P3-10** `POST /api/v2/datasets/{id}/reprocess` for changed algorithm.
-- [x] **P3-11** Keep `POST /api/v2/audits` working unchanged (legacy sync path) and mark it deprecated in the spec with a pointer to `/datasets`.
+- [x] **P3-11** `POST /api/v2/audits` removed (superseded by `POST /api/v2/datasets` + `POST /api/v2/datasets/{id}/process`); `GET /api/v2/audits/demo` kept.
 - [x] **P3-12** Tests: valid file, missing required column, bad date, oversize, wrong extension, duplicate timestamps, worker state machine, idempotent reprocess.
 
 ## Phase 4 — Dashboard analytics (P4-01 … P4-08, P4-10)

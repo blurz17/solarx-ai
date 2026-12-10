@@ -33,7 +33,6 @@ import requests
 
 HERE = Path(__file__).resolve().parent
 GOLDEN = HERE.parent / "golden"
-FIXTURE = GOLDEN / "fixtures" / "sample-audit.csv"
 
 PYTHON_TO_ID = {
     "Gradient Boosting": "gradient-boosting",
@@ -111,27 +110,14 @@ def fetch_v1(base: str, session: requests.Session) -> dict[str, Any]:
     predict = load_json(GOLDEN / "requests" / "predict.json")
     loss = load_json(GOLDEN / "requests" / "loss-check.json")
     demo = load_json(GOLDEN / "requests" / "demo-audit.json")
-    csv_form = load_json(GOLDEN / "requests" / "loss-audit-csv.json")
-    forecast = load_json(GOLDEN / "requests" / "forecast.json")
-
-    with FIXTURE.open("rb") as handle:
-        csv_payload = session.post(
-            f"{base}/api/loss-audit-csv",
-            data=csv_form["form"],
-            files={"file": (FIXTURE.name, handle, "text/csv")},
-            timeout=180,
-        )
-    if csv_payload.status_code >= 400:
-        raise RuntimeError(f"v1 CSV audit -> {csv_payload.status_code}: {csv_payload.text[:400]}")
-
     demo_plant = load_json(GOLDEN / "requests" / "demo-audit-plant.json")
+    forecast = load_json(GOLDEN / "requests" / "forecast.json")
 
     return {
         "predict": post_json(session, f"{base}/api/predict", predict),
         "loss-check": post_json(session, f"{base}/api/loss-check", loss),
         "demo-audit": get_json(session, f"{base}/api/demo-audit", params=demo, timeout=300),
         "demo-audit-plant": get_json(session, f"{base}/api/demo-audit", params=demo_plant, timeout=300),
-        "loss-audit-csv": csv_payload.json(),
         "models": get_json(session, f"{base}/api/models"),
         "forecast": get_json(session, f"{base}/api/forecast", params=forecast, timeout=180),
     }
@@ -143,7 +129,6 @@ def fetch_v2(base: str, session: requests.Session) -> dict[str, Any]:
     loss = load_json(GOLDEN / "requests" / "loss-check.json")
     demo = load_json(GOLDEN / "requests" / "demo-audit.json")
     demo_plant = load_json(GOLDEN / "requests" / "demo-audit-plant.json")
-    csv_form = load_json(GOLDEN / "requests" / "loss-audit-csv.json")
     forecast = load_json(GOLDEN / "requests" / "forecast.json")
 
     predict_v2 = {
@@ -156,15 +141,6 @@ def fetch_v2(base: str, session: requests.Session) -> dict[str, Any]:
         "weather": weather_to_v2(loss["features"]),
         "algorithm": loss["algorithm"],
     }
-    with FIXTURE.open("rb") as handle:
-        csv_payload = session.post(
-            f"{base}/api/v2/audits",
-            data=csv_form["form"],
-            files={"file": (FIXTURE.name, handle, "text/csv")},
-            timeout=180,
-        )
-    if csv_payload.status_code >= 400:
-        raise RuntimeError(f"v2 CSV audit -> {csv_payload.status_code}: {csv_payload.text[:400]}")
 
     forecast_v2 = dict(forecast)
     forecast_v2["inverterCount"] = forecast_v2.pop("inverter_count")
@@ -180,7 +156,6 @@ def fetch_v2(base: str, session: requests.Session) -> dict[str, Any]:
         "demo-audit": get_json(session, f"{base}/api/v2/audits/demo", params=demo, timeout=300),
         "demo-audit-plant": get_json(
             session, f"{base}/api/v2/audits/demo", params=demo_plant_v2, timeout=300),
-        "loss-audit-csv": csv_payload.json(),
         "models": get_json(session, f"{base}/api/v2/models"),
         "forecast": get_json(session, f"{base}/api/v2/forecasts", params=forecast_v2, timeout=180),
     }
@@ -403,12 +378,11 @@ CANONICALIZERS = {
     "loss-check": canon_loss,
     "demo-audit": canon_audit,
     "demo-audit-plant": canon_audit,
-    "loss-audit-csv": canon_audit,
     "models": canon_models,
     "forecast": canon_forecast,
 }
 
-DETERMINISTIC = ("predict", "loss-check", "demo-audit", "demo-audit-plant", "loss-audit-csv", "models")
+DETERMINISTIC = ("predict", "loss-check", "demo-audit", "demo-audit-plant", "models")
 
 
 # ---------------------------------------------------------------------------

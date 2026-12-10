@@ -5,9 +5,7 @@
 
 ## What changes vs. today
 
-Today `POST /api/v2/audits` is synchronous: multipart in, one audit JSON out, three hard errors, 10 MB, file discarded. The design needs an **asynchronous job with a check report** that a human reads before processing. That is a new resource (`datasets`), not a tweak to `/audits`.
-
-Keep `/api/v2/audits` working (legacy), mark it deprecated in the spec.
+The design needs an **asynchronous job with a check report** that a human reads before processing. That is a new resource (`datasets`), not a tweak to `/audits`.
 
 ## Endpoints
 

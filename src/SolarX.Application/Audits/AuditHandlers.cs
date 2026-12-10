@@ -47,49 +47,6 @@ public sealed class DemoAuditHandler(
     }
 }
 
-public sealed record CsvAuditCommand(
-    Stream Content,
-    string? Algorithm,
-    Guid? WorkspaceId = null,
-    Guid? UserId = null);
-
-public sealed class CsvAuditHandler(
-    ICsvAuditReader csvAuditReader,
-    FleetAuditRunner auditRunner,
-    IAuditRepository auditRepository,
-    IUnitOfWork unitOfWork)
-{
-    public async Task<Result<FleetAudit>> HandleAsync(
-        CsvAuditCommand command,
-        CancellationToken cancellationToken = default)
-    {
-        IReadOnlyList<AuditReading> readings;
-        try
-        {
-            readings = await csvAuditReader.ReadAsync(command.Content, cancellationToken);
-        }
-        catch (CsvAuditFormatException exception)
-        {
-            return Result<FleetAudit>.Fail(Error.BadRequest($"CSV audit error: {exception.Message}"));
-        }
-
-        var result = await auditRunner.RunAsync(readings, command.Algorithm, plantId: null, cancellationToken);
-        if (!result.IsSuccess)
-        {
-            return result;
-        }
-
-        await AuditPersistence.PersistAsync(
-            command.WorkspaceId,
-            command.UserId,
-            result.Value,
-            auditRepository,
-            unitOfWork,
-            cancellationToken);
-        return result;
-    }
-}
-
 internal static class AuditPersistence
 {
     internal static async Task PersistAsync(

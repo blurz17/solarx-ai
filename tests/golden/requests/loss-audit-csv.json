@@ -1,6 +1,0 @@
-{
-  "form": {
-    "algorithm": "Gradient Boosting"
-  },
-  "file": "fixtures/sample-audit.csv"
-}

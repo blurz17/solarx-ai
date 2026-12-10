@@ -20,8 +20,7 @@ Both APIs must be running and able to reach the Python models:
 | v1 | `http://127.0.0.1:8001` | `python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001` |
 | v2 | `http://127.0.0.1:8000` | `dotnet run --project src/SolarX.Api` |
 
-The demo-audit comparison reads `data/processed/test.csv` and uploads
-`tests/golden/fixtures/sample-audit.csv`, so run from the repository root.
+The demo-audit comparison reads `data/processed/test.csv`, so run from the repository root.
 
 ## Run
 
@@ -44,7 +43,6 @@ Exit code `0` means every compared value matched. Exit code `1` prints one
 | `loss-check` | `POST /api/loss-check` | `POST /api/v2/loss-assessments` | actual/expected/loss, percentage, ratio, status code, diagnosis, recommendation |
 | `demo-audit` | `GET /api/demo-audit` | `GET /api/v2/audits/demo` | available plants, summary, 44 inverters, 5 daily rows |
 | `demo-audit-plant` | `GET /api/demo-audit?plant_id=4136001` | `GET /api/v2/audits/demo?plantId=4136001` | same projection after the plant filter; proves `availablePlants` narrows to the filtered rows (22 inverters, 4,994 readings) |
-| `loss-audit-csv` | `POST /api/loss-audit-csv` | `POST /api/v2/audits` | same audit projection for the 3-inverter fixture |
 | `models` | `GET /api/models` | `GET /api/v2/models` | default, target, model count, algorithm ids, feature order, 4 benchmarks, 9 importances |
 | `forecast` | `GET /api/forecast` | `GET /api/v2/forecasts` | source, timezone, location, inverter count, algorithm, daily and hourly structure; numeric values only in fallback mode |
 

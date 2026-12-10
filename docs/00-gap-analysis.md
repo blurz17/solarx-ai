@@ -50,7 +50,6 @@ Password reset stayed, in its simplest form: one anonymous endpoint, `POST /auth
 | POST | `/api/v2/predictions` | `{ weather{...}, algorithm?, inverterCount }` | per-inverter kW, station total, all-model comparison, derived features |
 | POST | `/api/v2/loss-assessments` | `{ actualAcPowerKw, weather{...}, algorithm? }` | actual vs expected, loss kW/%, performance ratio, status code+label, diagnosis, recommendation |
 | GET | `/api/v2/audits/demo` | `?algorithm=&plantId=` | fleet audit over bundled `test.csv` |
-| POST | `/api/v2/audits` | `multipart/form-data`: `file` (.csv, ≤10 MB), `algorithm?` | same audit shape for an uploaded CSV |
 | GET | `/api/v2/forecasts` | `?latitude&longitude&days 1..7&inverterCount 1..500&algorithm` | hourly + daily forecast from Open-Meteo |
 | GET | `/api/v2/models` | – | default algorithm, catalogue, benchmarks, feature importances |
 | GET | `/health`, `/api/v2/health` | – | status, version, models loaded, algorithms available |

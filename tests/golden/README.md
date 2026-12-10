@@ -40,7 +40,6 @@ Environment at capture time:
 tests/golden/
 ├── capture.py                  # reproduces everything below
 ├── manifest.json               # status, URL, content type, capture time per file
-├── fixtures/sample-audit.csv   # 3 inverters x 3 readings upload fixture
 ├── requests/                   # exact request bodies / query values
 └── responses/
     ├── health.json
@@ -48,7 +47,6 @@ tests/golden/
     ├── predict.json
     ├── loss-check.json
     ├── demo-audit.json
-    ├── loss-audit-csv.json
     ├── forecast.json
     ├── forecast-fallback.json
     └── errors/predict-irradiation-out-of-range.json
@@ -64,31 +62,15 @@ tests/golden/
 | `loss-check.json` | `POST /api/loss-check` | Actual power chosen to land in the WARNING band (0.78 ≤ PR < 0.90). |
 | `demo-audit.json` | `GET /api/demo-audit` | Full bundled dataset: 9,922 active readings, 44 inverters, 5 days, 2 plants. |
 | `demo-audit-plant.json` | `GET /api/demo-audit?plant_id=4136001` | Same dataset filtered to plant 4136001: 4,994 readings, 22 inverters, and `available_plants` contains only the selected plant. |
-| `loss-audit-csv.json` | `POST /api/loss-audit-csv` | `fixtures/sample-audit.csv`: 3 inverters that land in HEALTHY, WARNING and CRITICAL, plus 2 daytime outage readings. |
 | `forecast.json` | `GET /api/forecast` | Live Open-Meteo response, 3 days × 24 hours. |
 | `forecast-fallback.json` | in-process | Same forecast code with the weather HTTP call patched to fail, forcing the clear-sky fallback. |
 | `errors/…-out-of-range.json` | `POST /api/predict` | Legacy validation shape (HTTP 422, `detail[]`). |
-
-### Fixture intent
-
-`fixtures/sample-audit.csv` has three inverters with identical weather and
-different actual power, so each health band is represented:
-
-| Inverter | Mean actual (W) | Mean PR | Expected status |
-|---|---|---|---|
-| `INV-01` | 800.0 | ≈ 0.977 | `HEALTHY` |
-| `INV-02` | 705.0 | ≈ 0.861 | `WARNING` |
-| `INV-03` | 15.0 (2 zero readings) | ≈ 0.018 | `CRITICAL` |
-
-Because the weather columns are identical, the fixture also pins the
-**fleet ratio = mean of per-reading ratios** rule: the v1 summary reports
-`fleet_performance_ratio = 0.619`, which is not `sum(actual) / sum(expected)`.
 
 ## Determinism
 
 | Golden | Deterministic? | Notes |
 |---|---|---|
-| `predict`, `loss-check`, `demo-audit`, `demo-audit-plant`, `loss-audit-csv`, `models`, `health` | Yes | Same model files + same inputs ⇒ same output. |
+| `predict`, `loss-check`, `demo-audit`, `demo-audit-plant`, `models`, `health` | Yes | Same model files + same inputs ⇒ same output. |
 | `forecast.json` | **No** | Calls the live Open-Meteo API. Values and dates change between captures. |
 | `forecast-fallback.json` | Values yes, dates no | Clear-sky weather is a function of hour only; the date moves with the clock. |
 
