@@ -119,6 +119,7 @@ public static class DependencyInjection
         services.AddScoped<ICsvAuditReader, CsvAuditReader>();
         services.AddScoped<IDemoDatasetReader, LocalDemoDatasetReader>();
         services.AddScoped<IDemoSeeder, DemoSeeder>();
+        services.AddScoped<IFileStore, LocalFileStore>();
 
         return services;
     }
