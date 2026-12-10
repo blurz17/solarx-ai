@@ -1,6 +1,6 @@
 # Frontend endpoint guide
 
-For the frontend team. Everything here is derived from the code in this repo, not from a design mock.
+For the Angular developer (D6). Everything here is derived from the code in this repo, not from a design mock. The React app in `frontend/` is the reference implementation of screens and flows; it receives no new work.
 Machine-readable version: `openapi.yaml` (import it into Apidog, see `apidog.md`).
 Each operation in the spec carries `x-solarx-status`:
 - `implemented` — live today, call it now.
@@ -12,16 +12,16 @@ Each operation in the spec carries `x-solarx-status`:
 
 | Item | Value |
 |---|---|
-| Base URL (dev) | `http://localhost:8000`, or `/api/v2` relative from the Vite dev server (its proxy forwards `/api` to 8000). `solarApi.js` already builds the base from `VITE_API_URL` |
+| Base URL (dev) | `http://localhost:8000`; call `/api/v2/...` with CORS. The reference React app is the only client that uses a Vite proxy (`/api` → 8000) |
 | Path prefix | `/api/v2` (health also answers at `/health`) |
 | Content type | `application/json` unless noted; uploads are `multipart/form-data` |
 | Casing | **camelCase**, both ways |
 | Errors | RFC 7807 `ProblemDetails`; validation failures add `errors: { field: [messages] }` |
-| Auth today | none — the five live endpoints are anonymous |
+| Auth today | none — the implemented endpoints are anonymous until P7-07 |
 | Email | **none.** The system sends no email (decision 10 Dec 2026): no verification codes, no reset links, no alerts. Password change is a database check. |
 | Auth from phase 1/7 | `Authorization: Bearer <accessToken>`; `401` → refresh → retry once |
 | Timezone | the API returns ISO-8601 with offset; calendar days are `yyyy-MM-dd` |
-| CORS | dev origins come from `Cors:AllowedOrigins` (`http://localhost:5173`, `http://127.0.0.1:5173` by default) |
+| CORS | dev origins come from `Cors:AllowedOrigins`. The Angular dev origin `http://localhost:4200` must be allowed; `http://localhost:5173` is only for the reference React app |
 
 Error body:
 
@@ -180,7 +180,7 @@ This is the whole Model evaluation screen's static content. Phase 6 adds `active
 |---|---|---|
 | 01 Login | — | `POST /auth/login`, `GET /auth/me` |
 | 02 Sign up | — | `POST /auth/register` |
-| 03 Forgot password | — | `POST /auth/password-reset` — one step: email + new password twice, then back to Login |
+| 03 Forgot password | — | `POST /auth/password-reset` — one step: email + new password twice, then back to Login. Unknown email → inline **"Email doesn't exist. Contact admin."** + Back |
 | 04 Dashboard | — | `GET /analytics/kpis`, `/analytics/soiling-trend`, `/analytics/distribution`, `/analytics/quartiles`, `/analytics/correlation`, `/analytics/scatter` |
 | 05 Upload dataset | `POST /audits` (sync, no checks) | `POST /datasets`, `GET /datasets/{id}` (poll), `GET /datasets/{id}/preview`, `POST /datasets/{id}/process` |
 | Predictions | `POST /predictions`, `POST /loss-assessments`, `GET /forecasts` | same + workspace model default |
@@ -222,7 +222,7 @@ Every state drawn in Figma must be reachable from a real response. This is the m
 | change password: empty fields | `204` no-op ("leave these fields empty to keep your current password") |
 | change password: wrong current | `400`, `title: invalid_current_password` |
 | forgot password: passwords do not match | client-side check, and `400 validation_failed` if it reaches the API |
-| forgot password: unknown email | `404`, `title: not_found` — show "no account with that email" |
+| forgot password: unknown email | `404`, `title: not_found` — show **"Email doesn't exist. Contact admin."** with a Back button. This is an explicit account disclosure, accepted for the demo (D9) |
 | forgot password: success | `204` — send the user to Login; every session for that account was revoked |
 | `password visible` | client only |
 | `submitting` | request in flight (disable the button) |
@@ -287,6 +287,6 @@ Do not build these; they are not in `openapi.yaml` any more.
 
 Still live and unaffected: the Cleaning recommendation screen (`/recommendations/cleaning`) — only its notification toggles went away, not the screen.
 
-**Password reset is one anonymous call** (`POST /auth/password-reset`): email plus the new password twice, `204`, back to Login. There is no reset link, no token, no approval step and nothing emailed. The design's copy about a "reset link" must be replaced.
+**Password reset is one anonymous call** (`POST /auth/password-reset`): email plus the new password twice, `204`, back to Login. There is no reset link, no token, no approval step and nothing emailed. The design's copy about a "reset link" must be replaced. On an unknown email the API returns `404 not_found` and the screen shows **"Email doesn't exist. Contact admin."** with a Back button — an explicit account disclosure the user accepted for the demo.
 
 Be aware when you build it: this endpoint needs no authentication, so anyone who knows an email can set that account's password. That is the product decision (demo only), not an oversight — do not add a verification step on the client "to be safe", and do not assume the caller owns the address. On `204` every existing session for that account is revoked, so a user who was signed in elsewhere gets logged out.

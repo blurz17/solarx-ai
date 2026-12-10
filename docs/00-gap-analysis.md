@@ -8,25 +8,22 @@ Sources compared:
 
 ## 0. Decisions
 
-Settled by the user on 10 Dec 2026 (Telegram 87924687-87924689, with screenshots):
+Settled by the user on 10 Dec 2026 (Telegram 87924687-87924689, with screenshots, plus the written handoff):
 
 | # | Decision | Effect |
 |---|---|---|
 | **D1** | **Python / notebooks do not change.** "كود PYTHON NOTEBOOKS لن يتغير" | No retraining, no new model, no `ai-service` change. The soiling number is therefore **derived** from the existing model's output: `soilingRatio = clamp01(1 - performanceRatio)`, weather-corrected, per panel per day (phase 4 pins the formula). Option (b) — retrain for soiling — is off the table. |
-| **D4** | **No mail system and no external integrations.** "بدلا من الربط ب mail system هيكون بس database check بسيط" / "ايوا مش عايزين تكامل خارجي" | No SMTP, no reset links, no verification codes, no alert delivery. Password change verifies the current password against the database. **D4 is closed.** |
+| **D2** | **Real accounts, single-tenant.** Each user owns their datasets; no organisations, shared workspaces or team invitations. | Phase 1 builds users and sessions. Phase 2 scopes every row by `workspaceId`, with one workspace per user. |
 | **D2b** | **OTP cancelled.** "هنلغي فكرة OTP" | No verification codes, no 2FA, no email-verified gate. Sign up yields a usable account immediately, matching the design's "Account created → Continue to dashboard". |
+| **D3** | **PostgreSQL 16 + EF Core 10 everywhere, tests included.** No SQLite anywhere. | Tests run against a real PostgreSQL: Testcontainers locally, a `postgres:16` service container in CI. Phase 2 has one provider and one query path. |
+| **D4** | **No mail system and no external integrations.** "بدلا من الربط ب mail system هيكون بس database check بسيط" / "ايوا مش عايزين تكامل خارجي" | No SMTP, no reset links, no verification codes, no alert delivery. Password change verifies the current password against the database. **D4 is closed.** |
+| **D5** | **Dashboard charts are live and data-driven** from the user's own data. | The notebook PNGs are reference only and are not shipped. Phases 4 and 7 build and verify real series. |
+| **D6** | **The product frontend is Angular**, built by a separate developer against this API. The existing React app stays in the repo as the reference implementation of screens and flows; no React work is planned. | The API must support the Angular client: CORS for `http://localhost:4200` and bearer-token auth over `/api/v2`. Phase 7 becomes **API contract support for the Angular client**; it does not build UI in this repo. |
 | **D7** | **Prototype preview links cancelled.** "الزراير دي" (screenshot: *Preview save error and recovery →*, *Preview input validation example →*) | Those two links are removed from the UI. Real error handling stays (a save can still fail); the demo links that only exist to tour the prototype do not. |
 | **D8** | **Notification preferences cancelled** — now confirmed: "ايوا مش عايزين اشعارات" | Removes the settings section, the notification system and all delivery. The Cleaning recommendation *screen* stays; only its alerts/toggles go. |
-| **D9** | **Anyone can reset any password, no auth.** "خلي اي حد يقدر يغير باسوووره مش محتاجين auth" | The Forgot password screen takes the email plus the new password twice and calls one anonymous endpoint. No approval, no token, no mail. This was put to him with the risk spelled out and he chose it: it is acceptable **for a demo only** and must be revisited before real users. `02-phase-1-identity.md` carries the debt marker. |
+| **D9** | **Anyone can reset any password, no auth.** "خلي اي حد يقدر يغير باسوووره مش محتاجين auth" | The Forgot password screen takes the email plus the new password twice and calls one anonymous endpoint. No approval, no token, no mail. An unknown email returns `404 not_found`, and the Angular screen shows the inline message **"Email doesn't exist. Contact admin."** with a Back button — an explicit account disclosure the user accepted for the demo. The endpoint is acceptable **for a demo only** and must be revisited before real users; `02-phase-1-identity.md` carries the `SECURITY-DEBT(D9)` marker. |
 
-Still open, and needed before the phase that touches them:
-
-| # | Question | Needed by |
-|---|---|---|
-| **D2** | Real accounts and tenancy, or one hardcoded demo account? The design shows Login, Sign up and a per-user workspace, which implies real identity. | phase 1 (first task) |
-| **D3** | Database: PostgreSQL 16 + EF Core 10 assumed (SQLite for tests). Confirm or substitute. | phase 2 |
-| **D5** | The dashboard charts are static notebook PNGs (histograms, box plots, correlation heatmap, scatter). Should they become live data-driven charts (phases 4 + 7 build this) or stay illustrative images? | phase 4 |
-| **D6** | Frontend stack: keep React + inline styles + add `react-router-dom`, `recharts`, an auth context. Confirm, or nominate another stack. | phase 7 (and it shapes the auth token storage in phase 1) |
+**No decision is open.** The answers above are binding for the build; do not re-litigate them in a later phase.
 
 ### 0.1 What the 10 Dec decisions cut, in numbers
 
@@ -73,9 +70,9 @@ Cross-cutting, already done well: camelCase JSON, RFC 7807 `ProblemDetails`, Flu
 - `ModelCatalog` + `ModelFeatureNames` — four algorithms, feature list, benchmark metrics, feature importances.
 - Test suites: Domain, Application, Api.IntegrationTests, golden fixtures, parity harness against the Python service.
 
-### 1.3 Frontend that exists
+### 1.3 Reference frontend that exists
 
-5 tab pages, no routes: `SimulatorPage` (power simulator), `LossAuditPage` (CSV loss audit), `ForecastPage`, `BenchmarksPage`, `DocsPage`. One `Header` with tab buttons and a backend-online pill. `services/solarApi.js` is the single API client. No login, no persistence, no settings, no upload-progress model beyond a spinner.
+The product frontend is Angular (D6) and lives outside this repo. What exists here is a **reference implementation** of screens and flows: 5 tab pages, no routes — `SimulatorPage` (power simulator), `LossAuditPage` (CSV loss audit), `ForecastPage`, `BenchmarksPage`, `DocsPage`. One `Header` with tab buttons and a backend-online pill. `services/solarApi.js` is the single API client. No login, no persistence, no settings, no upload-progress model beyond a spinner. It stays as reference; no React work is planned.
 
 ### 1.4 What is genuinely absent
 
@@ -167,4 +164,4 @@ Rough shape of the work: the ML core is done and is the easy part. Everything th
 2. **Chart fidelity**: the design's charts are notebook output. Reproducing them as live series means defining aggregation semantics (window, resampling, which panels count). Phase 4 pins this down; do not let the frontend invent it.
 3. **Demo vs. real tenancy**: the design mixes "DEMO WORKSPACE" copy with per-user settings. Decide whether every user gets a seeded demo workspace on sign-up (recommended: yes, seeded from `data/processed/test.csv`).
 4. **CSV contract drift**: the design says "Required columns and value rules must match the actual dataset and ML model". The current reader only hard-requires 3 columns and defaults the rest, so a file can pass the API and still produce poor predictions. Phase 3's check report must surface defaults explicitly.
-5. **Protecting v2**: adding auth will break the current React app unless the frontend is wired in the same phase or the endpoints stay anonymous with an opt-in `[Authorize]` policy. Phase 1 states the rule.
+5. **Protecting v2**: adding auth will break anonymous callers, including the reference React app. That is accepted (D6: React is reference only). The endpoints stay anonymous until P7-07 flips `[Authorize]`; the Angular client is the supported consumer from then on.

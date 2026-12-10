@@ -5,9 +5,10 @@
 
 ## Provider decision (D3)
 
-Assumed: **PostgreSQL 16** in dev/prod, **SQLite in-memory** in tests.
-`SolarX.Infrastructure/Persistence/SolarXDbContext` with `Microsoft.EntityFrameworkCore` 10, provider chosen in `AddInfrastructure` by configuration (`Database:Provider` = `postgres` | `sqlite`).
-Migrations live in `src/SolarX.Infrastructure/Persistence/Migrations`. Never call `EnsureCreated()` outside tests.
+**PostgreSQL 16 + EF Core 10 everywhere, tests included. No SQLite anywhere** (user decision, 10 Dec 2026).
+`SolarX.Infrastructure/Persistence/SolarXDbContext` uses `Npgsql.EntityFrameworkCore.PostgreSQL`. There is one provider and one query path.
+Tests run against a real PostgreSQL 16: **Testcontainers** locally and a `postgres:16` **service container** in CI. Do not add a second provider for tests.
+Migrations live in `src/SolarX.Infrastructure/Persistence/Migrations`. Never call `EnsureCreated()` outside a throwaway test database.
 
 ## Schema v1
 

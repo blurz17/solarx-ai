@@ -73,7 +73,7 @@ All analytics endpoints: `[Authorize]`, workspace-scoped (never trust a `workspa
 
 - Scatter: deterministic stride sampling (`every ceil(n/maxPoints)` row, ordered by timestamp) so two calls with the same params return the same points. Document it; the frontend must not assume randomness.
 - Cache each response for 60 s keyed by `(workspaceId, endpoint, params, datasetVersion)`. Invalidate on `processed`.
-- Percentiles computed in SQL (`percentile_cont`) for postgres; a C# fallback for the SQLite test provider.
+- Percentiles computed in SQL (`percentile_cont`). Tests run the same query against PostgreSQL, so there is no second code path.
 
 ## Tasks
 

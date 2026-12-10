@@ -18,9 +18,9 @@ Do not merge them into one big document: each phase file is meant to be loaded a
 | 8 | `05-phase-4-dashboard-analytics.md` | The dashboard KPIs and charts (soiling level, soiling vs environment). | After phase 3. |
 | 9 | `06-phase-5-cleaning-recommendations.md` | Cleaning recommendation engine + ranked endpoint + acknowledge. | After phase 4. |
 | 10 | `07-phase-6-models-and-settings.md` | Model evaluation screen data + profile settings. | After phase 2, parallel with 4-5. |
-| 11 | `08-phase-7-frontend-and-hardening.md` | Wire the React app to the new API, hardening, deploy, docs sync. | Last. |
+| 11 | `08-phase-7-frontend-and-hardening.md` | API contract support for the Angular client, hardening, deploy, docs sync. | Last. |
 
-API handover material (this is what you give the frontend team):
+API handover material (this is what you give the Angular developer):
 
 | File | Use |
 |------|-----|
@@ -40,6 +40,6 @@ API handover material (this is what you give the frontend team):
 
 ## Ground rules (short version)
 
-- The existing `/api/v2` endpoints are **already consumed by the current React app**. Do not change their shapes; add new endpoints instead. A breaking change means `/api/v3`.
+- The existing `/api/v2` endpoints are consumed by the reference React app and will be consumed by the Angular client. Do not change their shapes; add new endpoints instead. A breaking change means `/api/v3`.
 - Domain rules stay in C#. Python stays inference-only.
 - Every new endpoint gets: FluentValidation rules, a ProblemDetails error path, a golden response fixture, and an entry in `openapi.yaml`.

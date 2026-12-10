@@ -9,7 +9,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 
 ## Phase 0 — Contract and decisions
 
-- [ ] **P0-01** Record the answers to the still-open decisions D2, D3, D5, D6, D9 in `00-gap-analysis.md` section 0 (owner: Yousef; an agent must not guess these). D1, D2b, D4, D7, D8 are settled (10 Dec 2026).
+- [x] **P0-01** Recorded D2, D3, D5 and D6 in `00-gap-analysis.md` §0; no decision is open. D1, D2b, D4, D7, D8 and D9 were already settled (10 Dec 2026).
 - [ ] **P0-02** Treat `docs/api/openapi.yaml` as the contract of record; add a CI step that validates it (schema lint) on every PR.
 - [ ] **P0-03** Add a CI job: `dotnet build`, `dotnet test`, golden-fixture diff. Fail the PR on any golden mismatch without a `contract-change:` line in the commit body.
 - [ ] **P0-04** Add `docs/api/errors.md` (or an `x-error-codes` block in the spec) listing every `Error.Code` and its HTTP status, generated from `ApiControllerBase.FromError`.
@@ -41,7 +41,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [ ] **P2-07** Add `created_by_user_id` / `created_at` to every row that records an action; expose nothing extra on the wire.
 - [ ] **P2-08** `GET /api/v2/workspaces/current`, `GET /api/v2/plants`, `GET /api/v2/plants/{id}/inverters`.
 - [ ] **P2-09** Indexes: `readings(plant_id, source_key, timestamp)`, `audits(workspace_id, created_at)`, `datasets(workspace_id, created_at)`; document the retention policy (readings/predictions 24 months, dataset blobs 30 days after delete).
-- [ ] **P2-10** Tests against SQLite in-memory: migration applies, seed is idempotent, repositories round-trip.
+- [ ] **P2-10** Tests against PostgreSQL 16 (Testcontainers locally, CI `postgres:16` service container): migration applies, seed is idempotent, repositories round-trip.
 
 ## Phase 3 — Dataset upload and validation pipeline
 
@@ -88,20 +88,20 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [ ] **P6-06** `GET /api/v2/workspaces/current` returns `{ id, name, isDemo, plan, panelCount, createdAt }` for the Settings workspace card.
 - [ ] **P6-07** Tests: setting a bad model id, duplicate email → 409, settings persist per user vs. per workspace.
 
-## Phase 7 — Frontend wiring, hardening, delivery
+## Phase 7 — Angular API contract support, hardening, delivery
 
-- [ ] **P7-01** Add `react-router-dom`, an `AuthContext` (token in memory + refresh in httpOnly cookie or localStorage, decided), and protected routes.
-- [ ] **P7-02** Build Login / Sign up screens matching all states in the Figma file; map API error codes to the designed error states. (Forgot password / reset: cancelled, no mail.)
-- [ ] **P7-03** Upload wizard: select → upload (progress) → checks table → process → predictions, driven by dataset status polling (2 s while active, stop on terminal).
-- [ ] **P7-04** Dashboard with real charts (`recharts` recommended) for KPIs, soiling trend, histograms, box plots, correlation heatmap, scatter.
-- [ ] **P7-05** Cleaning recommendation screen + acknowledge flow.
-- [ ] **P7-06** Model evaluation and Settings screens.
-- [ ] **P7-07** Flip `[Authorize]` on the existing v2 endpoints and update `frontend/src/services/solarApi.js` (attach token, handle 401 → refresh → retry once).
-- [ ] **P7-08** Implement the state-mapping table from `docs/api/frontend-endpoints.md` (every designed state reachable from a real API response).
-- [ ] **P7-09** Playwright e2e: sign up → seeded demo workspace → upload a bad CSV → fix → process → dashboard → cleaning recommendation.
+- [ ] **P7-01** Angular integration contract: CORS for `http://localhost:4200`, bearer-token auth over `/api/v2`, documented access/refresh token flow. No React work; the React app is reference only.
+- [ ] **P7-02** Document the Angular Login / Sign up / Forgot password states against the API error codes. No UI is built in this repo.
+- [ ] **P7-03** Sign off the upload contract for Angular: status polling (2 s while active, stop on terminal), checks table, preview and process.
+- [ ] **P7-04** Sign off the analytics contract for the Angular chart screens: KPIs, soiling trend, histograms, box plots, heatmap, scatter.
+- [ ] **P7-05** Sign off the cleaning recommendation contract for Angular: ranked list, acknowledge, history.
+- [ ] **P7-06** Sign off the model evaluation and Settings contract for Angular.
+- [ ] **P7-07** Flip `[Authorize]` on the existing v2 endpoints, add CORS for `http://localhost:4200`, and keep a test-only auth bypass for golden execution. The React reference app is not updated and is not expected to work authenticated.
+- [ ] **P7-08** Keep the state-mapping table in `docs/api/frontend-endpoints.md` §5 in sync so every designed state is reachable from a real response in the Angular client.
+- [ ] **P7-09** API-level contract/e2e tests against the running stack (Playwright API or Newman): bad CSV, wrong password, oversized upload. No React UI e2e.
 - [ ] **P7-10** Deployment: Dockerfile(s) + compose (api, python, postgres), migrations on start behind a flag, `/health/ready` gating, secrets from env.
 - [ ] **P7-11** Observability: structured logs with a request id, latency metrics per endpoint, an error-rate panel.
-- [ ] **P7-12** Publish the API docs (Apidog + a hosted OpenAPI link) and hand `docs/api/frontend-endpoints.md` to the frontend team.
+- [ ] **P7-12** Publish the API docs (Apidog + a hosted OpenAPI link) and hand `docs/api/frontend-endpoints.md` to the Angular developer.
 
 ---
 

@@ -5,10 +5,10 @@ This file is the contract for how code gets written here. It is not a tutorial.
 
 ## 1. What this repo is
 
-ASP.NET Core 10 Clean Architecture API + a Python inference service + a React (Vite) dashboard.
+ASP.NET Core 10 Clean Architecture API + a Python inference service. The product frontend is Angular, built by a separate developer against this API; the React app in `frontend/` is the reference implementation of screens and flows and receives no new work (D6).
 
 ```
-frontend/                 React 18 + Vite, no router (tab state in App.jsx), no auth today
+frontend/                 React 18 + Vite reference app only; no new work, no auth today
 src/SolarX.Api/           controllers, v2 contracts (records), middleware, Program.cs
 src/SolarX.Application/   handlers, validators, ports (abstractions), use-case logic
 src/SolarX.Domain/        pure business rules: loss policy, audit health policy, weather features, forecast
@@ -18,7 +18,7 @@ tests/                    Domain, Application, Api.IntegrationTests, golden fixt
 docs/                     this plan
 ```
 
-Ports: API 8000, Python 8001, Vite 5173. SDK is pinned in `global.json` (10.0.403).
+Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the reference React app. SDK is pinned in `global.json` (10.0.403).
 
 ## 2. Layer rules (do not break these)
 
@@ -53,7 +53,7 @@ Ports: API 8000, Python 8001, Vite 5173. SDK is pinned in `global.json` (10.0.40
 
 ## 5. Changing an existing endpoint
 
-- `/api/v2/predictions`, `/loss-assessments`, `/audits`, `/audits/demo`, `/forecasts`, `/models`, `/health*` are consumed by `frontend/src/services/solarApi.js`. Adding an optional request field or a new response field is fine. Renaming, removing, retyping, or changing units is a breaking change → put it in `/api/v3` and keep v2 alive until the frontend migrates.
+- `/api/v2/predictions`, `/loss-assessments`, `/audits`, `/audits/demo`, `/forecasts`, `/models`, `/health*` are consumed by the reference React app and will be consumed by the Angular client. Adding an optional request field or a new response field is fine. Renaming, removing, retyping, or changing units is a breaking change → put it in `/api/v3` and keep v2 alive until both clients migrate.
 - The golden fixtures in `tests/golden/` are the regression net. If a fixture changes, say why in the commit message.
 
 ## 6. Data and ML rules
@@ -76,14 +76,14 @@ Ports: API 8000, Python 8001, Vite 5173. SDK is pinned in `global.json` (10.0.40
 
 - C#: file-scoped namespaces, primary constructors for controllers/handlers, `sealed` classes, `IReadOnlyList<T>` on the wire, `async`/`await` with `CancellationToken` threaded through.
 - No new NuGet package without a one-line justification in the PR body. EF Core provider choice is already decided in `docs/03-phase-2-persistence.md`.
-- Frontend: plain inline styles + the existing `colors` theme object. Do not introduce Tailwind or a component library without a decision recorded in `docs/00-gap-analysis.md`.
+- Frontend: the product UI is Angular and lives outside this repo (D6). Do not add Angular or React features here. The React app is a read-only reference; if it must be touched for a demo, keep plain inline styles and the existing `colors` theme object.
 - Comments explain *why*, in English. No commented-out code. No `TODO` without a task ID (`// TODO(P4-02): ...`).
 
 ## 9. Secrets and config
 
 - Nothing secret in the repo. Connection strings and JWT signing keys go in `appsettings.Development.json` (gitignored) or user-secrets, and are documented by name in `docs/03-phase-2-persistence.md` / phase 1.
 - **There is no outbound email, no external integration and no notification system** (user decision, 10 Dec 2026). Never add an `IEmailSender`, SMTP client, OTP flow, 2FA, or a notifications table/endpoint. Password management is two paths only: `POST /auth/change-password` (current password checked against the database) and `POST /auth/password-reset`, which is **anonymous on purpose**: the user explicitly decided that anyone can reset any password without proving ownership ("خلي اي حد يقدر يغير باسوووره مش محتاجين auth", 10 Dec 2026). Implement it as decided; do not quietly add an approval step, a token or a security question. It is acceptable for a demo only: keep the `// SECURITY-DEBT(D9):` marker on the action, and revisit before any real user or real data depends on an account.
-- CORS origins come from `Cors:AllowedOrigins`. Do not hardcode `*` outside local dev.
+- CORS origins come from `Cors:AllowedOrigins`. The Angular dev origin `http://localhost:4200` must be allowed; `http://localhost:5173` is only for the reference React app. Do not hardcode `*` outside local dev.
 
 ## 10. Definition of done for any task
 

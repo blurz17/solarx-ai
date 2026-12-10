@@ -1,6 +1,6 @@
 # Apidog setup and handover
 
-The API contract lives in `docs/api/openapi.yaml` (OpenAPI 3.1). Apidog imports it and becomes the shared reference for the frontend team.
+The API contract lives in `docs/api/openapi.yaml` (OpenAPI 3.1). Apidog imports it and becomes the shared reference for the Angular developer.
 
 ## 1. Import
 
@@ -38,8 +38,8 @@ If auth is on (phase 1+), add an environment variable `accessToken` and set the 
 While a screen's endpoints are still `planned`, the frontend can build against Apidog's mock:
 
 1. Enable **Mock** on the project, note the mock base URL.
-2. Point the frontend's `VITE_API_URL` at the mock base (see `frontend/src/services/solarApi.js`).
-3. When the phase ships, switch `VITE_API_URL` back to the real base URL. No client code changes, because the shapes are the same.
+2. Point the Angular client's API base URL at the mock base. (The reference React app uses `VITE_API_URL`; it receives no new work.)
+3. When the phase ships, switch the base URL back to the real API. No client code changes, because the shapes are the same.
 
 ## 6. Tests worth adding in Apidog (after the API is up)
 
@@ -53,4 +53,4 @@ Apidog can run a small contract suite; add these five and wire them into the sam
 
 ## 7. Handover note
 
-Give the frontend team: the Apidog project invite, `docs/api/frontend-endpoints.md`, and the mock base URL. Tell them explicitly which operations are live today (the ten above) so nobody builds against a mock and thinks it is the API.
+Give the Angular developer: the Apidog project invite, `docs/api/frontend-endpoints.md`, and the mock base URL. Tell them explicitly which operations are `implemented` today (the list in §3) so nobody builds against a mock and thinks it is the API.

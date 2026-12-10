@@ -29,7 +29,7 @@ What the build must still do, because none of it blocks the decision and all of 
 - **No ASP.NET Core Identity UI.** Use `Microsoft.AspNetCore.Identity`'s `PasswordHasher<T>` with our own small tables. If the team prefers full Identity, keep these endpoints identical and swap the store.
 - **Tokens:** short-lived JWT access token (15 min) + rotating refresh token (30 days, hashed at rest).
 - **Change password** (signed in) mirrors the design copy: *"Leave these fields empty to keep your current password."* Empty or omitted fields are a valid no-op returning `204`. It verifies the current password against the database.
-- **Existing endpoints stay anonymous in this phase.** Flipping auth on `/predictions`, `/loss-assessments`, `/audits`, `/forecasts`, `/models` would break the current React app mid-build. That flip is **P7-07**.
+- **Existing endpoints stay anonymous in this phase.** Flipping auth on `/predictions`, `/loss-assessments`, `/audits`, `/forecasts`, `/models` would break anonymous callers, including the reference React app. That flip is **P7-07**, once the Angular client is ready.
 - **Password policy:** minimum 10 characters, no composition rules (NIST-style), reject the top-1000 common passwords (bundled list). Same policy on sign up, change and reset. Expose it to the UI as static text, not an endpoint.
 - **Rate limits:** login 10 / 5 min / IP and 5 / 15 min / email; reset 5 / hour / email and 20 / hour / IP.
 
