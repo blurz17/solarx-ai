@@ -18,5 +18,9 @@ public interface IDatasetRepository
         IReadOnlyList<string> statuses,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<DatasetCheck>> FindChecksByDatasetAsync(
+        Guid datasetId,
+        CancellationToken cancellationToken = default);
+
     Task AddAsync(Dataset dataset, CancellationToken cancellationToken = default);
 }

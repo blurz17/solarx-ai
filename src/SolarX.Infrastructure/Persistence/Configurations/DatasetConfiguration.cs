@@ -42,6 +42,14 @@ internal sealed class DatasetConfiguration : IEntityTypeConfiguration<Dataset>
             .HasColumnName("row_count")
             .IsRequired();
 
+        builder.Property(dataset => dataset.RowsAccepted)
+            .HasColumnName("rows_accepted")
+            .IsRequired();
+
+        builder.Property(dataset => dataset.RowsRejected)
+            .HasColumnName("rows_rejected")
+            .IsRequired();
+
         builder.Property(dataset => dataset.ByteSize)
             .HasColumnName("byte_size")
             .IsRequired();

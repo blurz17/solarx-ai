@@ -234,6 +234,14 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("row_count");
 
+                    b.Property<int>("RowsAccepted")
+                        .HasColumnType("integer")
+                        .HasColumnName("rows_accepted");
+
+                    b.Property<int>("RowsRejected")
+                        .HasColumnType("integer")
+                        .HasColumnName("rows_rejected");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(32)

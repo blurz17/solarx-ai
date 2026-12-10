@@ -21,6 +21,10 @@ public sealed class Dataset
 
     public int RowCount { get; set; }
 
+    public int RowsAccepted { get; set; }
+
+    public int RowsRejected { get; set; }
+
     public long ByteSize { get; set; }
 
     public double Progress { get; set; }

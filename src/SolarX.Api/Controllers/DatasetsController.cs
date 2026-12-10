@@ -14,6 +14,7 @@ namespace SolarX.Api.Controllers;
 [Route("api/v2/datasets")]
 public sealed class DatasetsController(
     UploadDatasetHandler uploadHandler,
+    GetDatasetHandler getDatasetHandler,
     WorkspaceHandler workspaceHandler) : ApiControllerBase
 {
     private const long MaxUploadBytes = 20L * 1024 * 1024; // 20 MB
@@ -75,4 +76,50 @@ public sealed class DatasetsController(
             ? Accepted(new DatasetUploadResponse(result.Value.DatasetId, result.Value.Status))
             : FromError(result.Error!);
     }
+
+    [HttpGet("{datasetId}")]
+    [ProducesResponseType(typeof(DatasetDetailResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Get(
+        string datasetId,
+        CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        if (!Guid.TryParse(datasetId, out var datasetGuid))
+        {
+            return FromError(new Error("validation_failed", "Invalid dataset id."));
+        }
+
+        var result = await getDatasetHandler.HandleAsync(
+            new GetDatasetQuery(datasetGuid, userId),
+            cancellationToken);
+
+        return result.IsSuccess
+            ? Ok(MapToDetailResponse(result.Value))
+            : FromError(result.Error!);
+    }
+
+    private static DatasetDetailResponse MapToDetailResponse(DatasetDetail d) =>
+        new(
+            d.Id.ToString(),
+            d.Status,
+            d.Progress,
+            d.Name,
+            d.ByteSize,
+            d.CreatedAt.ToString("o"),
+            new DatasetCountsResponse(d.RowCount, d.RowsAccepted, d.RowsRejected),
+            d.Checks.Select(c => new DatasetCheckResponse(
+                c.Code,
+                c.Severity,
+                c.Message,
+                c.FixHint,
+                c.AffectedRows,
+                c.SampleRows))
+                .ToList(),
+            d.ErrorMessage);
 }

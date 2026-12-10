@@ -31,6 +31,7 @@ public static class DependencyInjection
         services.AddScoped<ResetPasswordHandler>();
         services.AddScoped<ChangePasswordHandler>();
         services.AddScoped<UploadDatasetHandler>();
+        services.AddScoped<GetDatasetHandler>();
         services.AddScoped<IDatasetValidationService, DatasetValidationService>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();

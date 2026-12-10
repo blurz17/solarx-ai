@@ -140,6 +140,8 @@ public sealed class DatasetProcessingWorker(
 
         dataset.Status = "validated";
         dataset.RowCount = validation.RowCount;
+        dataset.RowsAccepted = validation.RowsAccepted;
+        dataset.RowsRejected = validation.RowsRejected;
         dataset.Progress = 1.0;
         await dbContext.SaveChangesAsync(cancellationToken);
         logger.LogInformation("Dataset {DatasetId} validated ({RowCount} rows).", dataset.Id, validation.RowCount);
