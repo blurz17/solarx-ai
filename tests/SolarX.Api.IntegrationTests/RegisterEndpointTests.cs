@@ -119,6 +119,22 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
         (await dbContext.Users.CountAsync()).Should().Be(0);
     }
 
+    [Fact]
+    public async Task Register_SucceedsWhenDemoDatasetIsMissing()
+    {
+        var missingDataFactory = new AuthApiFactory(
+            _database.ConnectionString,
+            builder => builder.UseSetting("Data:DemoDatasetPath", "data/processed/does-not-exist.csv"));
+
+        using var client = missingDataFactory.CreateClient();
+
+        var response = await client.PostAsJsonAsync(
+            "/api/v2/auth/register",
+            new { email = "missing-data@solarclean.demo", password = "SolarX-Demo-2026", displayName = "MissingData" });
+
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+    }
+
     private Task<HttpResponseMessage> RegisterAsync(string email, string password, string? displayName) =>
         _client.PostAsJsonAsync(
             "/api/v2/auth/register",

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using SolarX.Application.Abstractions;
 using SolarX.Application.Common;
 using SolarX.Domain.Identity;
@@ -23,7 +24,8 @@ public sealed class RegisterHandler(
     IDemoSeeder demoSeeder,
     IPasswordHasher passwordHasher,
     IClock clock,
-    IUnitOfWork unitOfWork)
+    IUnitOfWork unitOfWork,
+    ILogger<RegisterHandler> logger)
 {
     public async Task<Result<AuthUserSummary>> HandleAsync(
         RegisterCommand command,
@@ -92,9 +94,9 @@ public sealed class RegisterHandler(
         {
             await demoSeeder.SeedAsync(workspace.Id, user.Id, cancellationToken);
         }
-        catch
+        catch (Exception ex)
         {
-            // Swallowed: demo seeding is optional, not part of the auth contract.
+            logger.LogWarning(ex, "Demo dataset seeding failed for workspace {WorkspaceId}; registration continues with an empty workspace.", workspace.Id);
         }
 
         var summary = new AuthUserSummary(

@@ -10,7 +10,7 @@ namespace SolarX.Api.IntegrationTests;
 /// sharing localhost; use <see cref="RateLimitedAuthApiFactory"/> for the
 /// tests that specifically assert 429 responses.
 /// </summary>
-public class AuthApiFactory(string connectionString) : WebApplicationFactory<Program>
+public class AuthApiFactory(string connectionString, Action<IWebHostBuilder>? additionalConfigure = null) : WebApplicationFactory<Program>
 {
     public const string SigningKey = "integration-test-signing-key-0123456789abcdef";
 
@@ -19,6 +19,7 @@ public class AuthApiFactory(string connectionString) : WebApplicationFactory<Pro
         builder.UseSetting("ConnectionStrings:SolarX", connectionString);
         builder.UseSetting("Jwt:SigningKey", SigningKey);
         builder.UseSetting("RateLimiting:Enabled", "false");
+        additionalConfigure?.Invoke(builder);
     }
 }
 

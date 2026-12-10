@@ -1,4 +1,5 @@
 using FluentAssertions;
+using Microsoft.Extensions.Logging;
 using NSubstitute;
 using NSubstitute.ExceptionExtensions;
 using SolarX.Application.Abstractions;
@@ -17,6 +18,7 @@ public sealed class RegisterHandlerTests
     private readonly IPasswordHasher _passwordHasher = Substitute.For<IPasswordHasher>();
     private readonly IClock _clock = Substitute.For<IClock>();
     private readonly IUnitOfWork _unitOfWork = Substitute.For<IUnitOfWork>();
+    private readonly ILogger<RegisterHandler> _logger = Substitute.For<ILogger<RegisterHandler>>();
 
     private User? _createdUser;
     private Workspace? _createdWorkspace;
@@ -117,5 +119,5 @@ public sealed class RegisterHandlerTests
     }
 
     private RegisterHandler Handler() =>
-        new(_users, _workspaces, _demoSeeder, _passwordHasher, _clock, _unitOfWork);
+        new(_users, _workspaces, _demoSeeder, _passwordHasher, _clock, _unitOfWork, _logger);
 }
