@@ -9,6 +9,7 @@ using SolarX.Application.Forecasting;
 using SolarX.Application.Loss;
 using SolarX.Application.Models;
 using SolarX.Application.Predictions;
+using SolarX.Application.Recommendations;
 using SolarX.Application.Settings;
 using SolarX.Application.Validators;
 
@@ -51,6 +52,9 @@ public static class DependencyInjection
         services.AddScoped<GetWorkspaceModelHandler>();
         services.AddScoped<SetWorkspaceModelHandler>();
         services.AddScoped<GetWorkspaceEvaluationHandler>();
+        services.AddScoped<GetCleaningRecommendationsHandler>();
+        services.AddScoped<AcknowledgeCleaningHandler>();
+        services.AddScoped<GetCleaningHistoryHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;

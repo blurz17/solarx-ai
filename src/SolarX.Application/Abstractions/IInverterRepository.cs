@@ -15,5 +15,9 @@ public interface IInverterRepository
         Guid inverterId,
         CancellationToken cancellationToken = default);
 
+    Task<IReadOnlyList<Panel>> FindPanelsByInverterAsync(
+        Guid inverterId,
+        CancellationToken cancellationToken = default);
+
     Task AddAsync(Inverter inverter, CancellationToken cancellationToken = default);
 }

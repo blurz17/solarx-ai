@@ -990,7 +990,7 @@ paths:
     get:
       operationId: getCleaningRecommendations
       tags: [Recommendations]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 5
       summary: Ranked panels by cleaning need
       security: [{ bearerAuth: [] }]
@@ -1014,7 +1014,7 @@ paths:
     post:
       operationId: acknowledgeCleaning
       tags: [Recommendations]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 5
       summary: Record that a panel was cleaned
       security: [{ bearerAuth: [] }]
@@ -1048,7 +1048,7 @@ paths:
     get:
       operationId: getCleaningHistory
       tags: [Recommendations]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 5
       summary: Cleaning log
       security: [{ bearerAuth: [] }]

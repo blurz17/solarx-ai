@@ -6,6 +6,7 @@ using SolarX.Domain.Loss;
 using SolarX.Domain.Plants;
 using SolarX.Domain.Predictions;
 using SolarX.Domain.Readings;
+using SolarX.Domain.Recommendations;
 using SolarX.Domain.Soiling;
 
 namespace SolarX.Infrastructure.Persistence;
@@ -41,6 +42,8 @@ public sealed class SolarXDbContext(DbContextOptions<SolarXDbContext> options) :
     public DbSet<Prediction> Predictions => Set<Prediction>();
 
     public DbSet<DailyPanelSoiling> DailyPanelSoilings => Set<DailyPanelSoiling>();
+
+    public DbSet<PanelCleaningEvent> PanelCleaningEvents => Set<PanelCleaningEvent>();
 
     public DbSet<StoredLossAssessment> LossAssessments => Set<StoredLossAssessment>();
 

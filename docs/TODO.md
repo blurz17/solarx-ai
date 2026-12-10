@@ -79,10 +79,10 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 
 > **Out of scope for the course submission.** The demo delivers phases 1–4 only. The tasks below are kept for reference and must not be implemented.
 
-- [ ] **P5-01** `CleaningPolicy` in `SolarX.Domain`: priority score from soiling ratio, loss %, trend slope (getting worse faster = higher), days since last clean, and recoverable energy; thresholds documented and unit-tested.
-- [ ] **P5-02** `GET /api/v2/recommendations/cleaning` — ranked panels with `{panelId, inverterKey, soilingRatio, lossPercent, trend, priority, reason, recoverableKwh, estimatedSaving, lastCleanedAt}`.
-- [ ] **P5-03** `POST /api/v2/recommendations/cleaning/{panelId}/acknowledge` — mark cleaned at a date, reset the counter, keep history.
-- [ ] **P5-04** `GET /api/v2/recommendations/cleaning/history?panelId=` — cleaning log.
+- [x] **P5-01** `CleaningPolicy` in `SolarX.Domain`: priority score from soiling ratio, loss %, trend slope (getting worse faster = higher), days since last clean, and recoverable energy; thresholds documented and unit-tested.
+- [x] **P5-02** `GET /api/v2/recommendations/cleaning` — ranked panels with `{panelId, inverterKey, soilingRatio, lossPercent, trend, priority, reason, recoverableKwh, estimatedSaving, lastCleanedAt}`.
+- [x] **P5-03** `POST /api/v2/recommendations/cleaning/{panelId}/acknowledge` — mark cleaned at a date, reset the counter, keep history.
+- [x] **P5-04** `GET /api/v2/recommendations/cleaning/history?panelId=` — cleaning log.
 - [ ] **P5-08** Tests: ranking order on a fixture, acknowledge resets the score, toggles suppress notifications, threshold boundary (equal vs. below).
 
 ## Phase 6 — Models and settings — OUT OF SCOPE

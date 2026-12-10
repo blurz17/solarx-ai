@@ -8,6 +8,7 @@ using Polly;
 using SolarX.Application.Abstractions;
 using SolarX.Application.Common;
 using SolarX.Application.Datasets;
+using SolarX.Application.Recommendations;
 using SolarX.Application.Workspaces;
 using SolarX.Infrastructure.Ai;
 using SolarX.Infrastructure.Auth;
@@ -61,11 +62,13 @@ public static class DependencyInjection
         services.AddScoped<IWorkspaceSettingRepository, WorkspaceSettingRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddScoped<IDailyPanelSoilingRepository, DailyPanelSoilingRepository>();
+        services.AddScoped<IPanelCleaningEventRepository, PanelCleaningEventRepository>();
         services.AddScoped<WorkspaceHandler>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
 
         services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
         services.Configure<RateLimitingOptions>(configuration.GetSection("RateLimiting"));
+        services.Configure<CleaningOptions>(configuration.GetSection("Cleaning"));
 
         services.Configure<JwtOptions>(configuration.GetSection("Jwt"));
         services.AddSingleton<IAccessTokenIssuer>(serviceProvider =>
