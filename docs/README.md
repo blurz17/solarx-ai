@@ -26,6 +26,7 @@ API handover material (this is what you give the Angular developer):
 |------|-----|
 | `api/frontend-endpoints.md` | Screen-by-screen endpoint guide: what to call, what comes back, which UI state maps to which response. |
 | `api/openapi.yaml` | OpenAPI 3.1 spec. Import this into Apidog. Implemented endpoints are real; planned ones are marked `x-solarx-status: planned`. |
+| `api/errors.md` | Every `Error.Code` → HTTP status, the framework-generated 400/413/415/500/503 responses, and the codes later phases add. |
 | `api/apidog.md` | How to import, set environments, mock, and keep Apidog in sync. |
 
 **Scope was trimmed on 10 Dec 2026** by the user's decisions: notebooks frozen (soiling is derived, no retraining), no mail system or any external integration, no OTP/2FA, no notification system, no prototype preview links. Password reset survives as a single anonymous endpoint — the user's explicit call, demo-only and flagged for revisit before real users (`02-phase-1-identity.md`). `00-gap-analysis.md` §0.1 lists exactly what that removed and what it saved. `TODO.md` lists the cancelled task IDs so nobody rebuilds them.

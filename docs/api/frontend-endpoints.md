@@ -245,20 +245,27 @@ Every state drawn in Figma must be reachable from a real response. This is the m
 
 ## 6. Error codes you will switch on
 
+The complete mapping (live codes, framework-generated 400/413/415/500/503, and
+the codes later phases add) is `errors.md`. The short list:
+
 | `title` | HTTP | Meaning |
 |---|---|---|
 | `validation_failed` | 400 | see `errors` map |
 | `bad_request` | 400 | malformed input not caught by validation |
-| `not_found` | 404 | unknown id, or not in your workspace |
+| `not_found` | 404 | unknown id, not in your workspace, or (on password reset) no account with that email |
 | `invalid_credentials` | 401 | wrong email or password (identical for both, on purpose) |
 | `token_expired` | 401 | refresh token expired: send the user to Login |
-| `not_found` | 404 | unknown id, or (on password reset) no account with that email |
 | `invalid_current_password` | 400 | wrong current password on change |
 | `email_taken` | 409 | register or profile update with an existing email |
 | `unknown_model` | 400 | model id not in the catalogue; `detail` lists the valid ones |
+| `dataset_invalid` | 409 | processing a dataset that is not `validated` |
 | `payload_too_large` | 413 | upload over the limit |
 | `unsupported_media_type` | 415 | not a CSV |
 | `upstream_unavailable` | 503 | Python inference service or the weather provider is down |
+
+An invalid algorithm on the existing prediction, loss and forecast endpoints is
+`400 validation_failed` with `errors.algorithm`, not `unknown_model`. Handle both.
+Rate limiting is `429` with `Retry-After`; key on the status, not a `title`.
 
 ---
 

@@ -46,7 +46,7 @@ Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the refere
 ## 4. Wire format (frozen)
 
 - Base path `/api/v2`. JSON is camelCase (`JsonNamingPolicy.CamelCase` is configured in `Program.cs`). C# records stay PascalCase.
-- Errors are RFC 7807 `ProblemDetails`. Validation failures use `ValidationProblem` with a `errors` map of `field -> [messages]`. `Error.Code` maps to status in `ApiControllerBase.FromError`: `not_found` 404, `bad_request`/`validation_failed` 400, `upstream_unavailable` 503, else 500.
+- Errors are RFC 7807 `ProblemDetails`. Validation failures use `ValidationProblem` with a `errors` map of `field -> [messages]`. `Error.Code` maps to status in `ApiControllerBase.FromError`: `not_found` 404, `bad_request`/`validation_failed` 400, `upstream_unavailable` 503, else 500. `docs/api/errors.md` is the complete table, including framework-generated responses and the codes later phases add; update it whenever the switch changes.
 - Enum-like values travel as **uppercase** string codes (`HEALTHY`, `WARNING`, `CRITICAL`, `CRITICAL_OUTAGE`, `CRITICAL_UNDERPERFORMANCE`, `STANDBY` — see `LossStatus.ToCode()` / `InverterStatus.ToCode()`), plus a human label field (`statusLabel`). Do not send `int` enums. If P0-01 decides to move to lowercase, do it in v3, not by half-migrating v2.
 - Dates: `yyyy-MM-dd` for calendar days, ISO-8601 with offset for instants. Times are interpreted in the plant timezone (see `SolarX.Infrastructure/Time`).
 - `null` vs omitted: omit optional fields you do not have; do not send `0` as a stand-in for "unknown".

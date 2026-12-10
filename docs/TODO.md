@@ -12,7 +12,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P0-01** Recorded D2, D3, D5 and D6 in `00-gap-analysis.md` §0; no decision is open. D1, D2b, D4, D7, D8 and D9 were already settled (10 Dec 2026).
 - [x] **P0-02** `docs/api/openapi.yaml` is the contract of record; CI runs Redocly lint (`docs/api/redocly.yaml`) on every push and PR, failing on invalid YAML, unresolved refs, missing/duplicate `operationId`s and missing summaries.
 - [x] **P0-03** CI runs `dotnet restore/build/test` and executes `tests/golden/verify.py` against a live Python + API stack on every push and PR. `scripts/check-golden-changes.ps1` fails any fixture edit without a `contract-change:` line in the commit body; it compares against `origin/main` and falls back to the nearest shared base when histories are unrelated.
-- [ ] **P0-04** Add `docs/api/errors.md` (or an `x-error-codes` block in the spec) listing every `Error.Code` and its HTTP status, generated from `ApiControllerBase.FromError`.
+- [x] **P0-04** `docs/api/errors.md` documents every `Error.Code` → HTTP status from `ApiControllerBase.FromError`, the framework-generated 400/413/415/500/503 responses, and the planned `invalid_credentials`, `token_expired`, `invalid_current_password`, `email_taken`, `unknown_model`, `dataset_invalid`, `payload_too_large` and `unsupported_media_type` codes plus 429 rate limiting. Linked from `README.md`, `AGENTS.md` and the frontend guide.
 - [ ] **P0-05** Add a repo check that every controller route exists in `openapi.yaml` with `x-solarx-status: implemented` (small script under `scripts/`).
 - [ ] **P0-06** Branch convention + PR template (what changed, contract change y/n, phase + task IDs, test evidence).
 
