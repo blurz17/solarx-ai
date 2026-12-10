@@ -112,6 +112,32 @@ public sealed class RefreshTokenStoreTests(PostgresServerFixture server) : IAsyn
         (await _tokens.FindByTokenHashAsync(new string('d', 64))).Should().BeNull();
     }
 
+    [Fact]
+    public async Task ListActiveByUser_ReturnsOnlyLiveSessionsOfThatUser()
+    {
+        var user = NewUser();
+        var other = NewUser();
+        await _users.AddAsync(user);
+        await _users.AddAsync(other);
+
+        var active = NewToken(user.Id, new string('e', 64));
+        var revoked = NewToken(user.Id, new string('f', 64));
+        revoked.RevokedAt = DateTimeOffset.UtcNow;
+        var expired = NewToken(user.Id, new string('g', 64));
+        expired.ExpiresAt = DateTimeOffset.UtcNow.AddMinutes(-1);
+        var someoneElse = NewToken(other.Id, new string('h', 64));
+
+        await _tokens.AddAsync(active);
+        await _tokens.AddAsync(revoked);
+        await _tokens.AddAsync(expired);
+        await _tokens.AddAsync(someoneElse);
+        await _unitOfWork.SaveChangesAsync();
+
+        var listed = await _tokens.ListActiveByUserAsync(user.Id, DateTimeOffset.UtcNow);
+
+        listed.Should().ContainSingle().Which.Id.Should().Be(active.Id);
+    }
+
     private static User NewUser() => new()
     {
         Id = Guid.NewGuid(),

@@ -11,12 +11,6 @@ public sealed record LoginCommand(
     string? DeviceLabel = null,
     string? Ip = null);
 
-public sealed record AuthSessionResult(
-    string AccessToken,
-    int ExpiresIn,
-    string RefreshToken,
-    AuthUserSummary User);
-
 public sealed class LoginHandler(
     IUserRepository users,
     IWorkspaceRepository workspaces,

@@ -15,4 +15,14 @@ public sealed class RefreshTokenRepository(SolarXDbContext dbContext) : IRefresh
         dbContext.RefreshTokens.SingleOrDefaultAsync(
             token => token.TokenHash == tokenHash,
             cancellationToken);
+
+    public async Task<IReadOnlyList<RefreshToken>> ListActiveByUserAsync(
+        Guid userId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default) =>
+        await dbContext.RefreshTokens
+            .Where(token => token.UserId == userId
+                && token.RevokedAt == null
+                && now < token.ExpiresAt)
+            .ToListAsync(cancellationToken);
 }

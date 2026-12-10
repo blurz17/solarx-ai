@@ -12,6 +12,10 @@ public sealed record LoginRequest(
     string? Password,
     bool RememberMe);
 
+public sealed record RefreshRequest(string? RefreshToken);
+
+public sealed record LogoutRequest(string? RefreshToken);
+
 public sealed record AuthUserResponse(
     Guid UserId,
     string Email,

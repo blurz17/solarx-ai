@@ -9,4 +9,9 @@ public interface IRefreshTokenRepository
     Task<RefreshToken?> FindByTokenHashAsync(
         string tokenHash,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<RefreshToken>> ListActiveByUserAsync(
+        Guid userId,
+        DateTimeOffset now,
+        CancellationToken cancellationToken = default);
 }

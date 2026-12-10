@@ -51,6 +51,7 @@ public abstract class ApiControllerBase : ControllerBase
             "validation_failed" => StatusCodes.Status400BadRequest,
             "email_taken" => StatusCodes.Status409Conflict,
             "invalid_credentials" => StatusCodes.Status401Unauthorized,
+            "token_expired" => StatusCodes.Status401Unauthorized,
             "upstream_unavailable" => StatusCodes.Status503ServiceUnavailable,
             _ => StatusCodes.Status500InternalServerError,
         };

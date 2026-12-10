@@ -7,7 +7,9 @@ namespace SolarX.Api.Controllers;
 [Route("api/v2/auth")]
 public sealed class AuthController(
     RegisterHandler registerHandler,
-    LoginHandler loginHandler) : ApiControllerBase
+    LoginHandler loginHandler,
+    RefreshSessionHandler refreshSessionHandler,
+    LogoutHandler logoutHandler) : ApiControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthUserResponse), StatusCodes.Status201Created)]
@@ -60,5 +62,43 @@ public sealed class AuthController(
         }
 
         return Ok(result.Value.ToResponse());
+    }
+
+    [HttpPost("refresh")]
+    [ProducesResponseType(typeof(AuthSessionResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> Refresh(
+        [FromBody] RefreshRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new RefreshSessionCommand(request.RefreshToken);
+
+        if (await ValidateAsync(command, cancellationToken) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var result = await refreshSessionHandler.HandleAsync(command, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        return Ok(result.Value.ToResponse());
+    }
+
+    [HttpPost("logout")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Logout(
+        [FromBody] LogoutRequest? request,
+        [FromQuery] bool all,
+        CancellationToken cancellationToken)
+    {
+        await logoutHandler.HandleAsync(
+            new LogoutCommand(request?.RefreshToken, all),
+            cancellationToken);
+
+        return NoContent();
     }
 }

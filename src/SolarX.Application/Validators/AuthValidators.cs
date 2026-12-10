@@ -17,6 +17,16 @@ public sealed class LoginCommandValidator : AbstractValidator<LoginCommand>
     }
 }
 
+public sealed class RefreshSessionCommandValidator : AbstractValidator<RefreshSessionCommand>
+{
+    public RefreshSessionCommandValidator()
+    {
+        RuleFor(command => command.RefreshToken)
+            .NotEmpty().WithMessage("Refresh token is required.")
+            .MaximumLength(200);
+    }
+}
+
 public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {
     public RegisterCommandValidator()

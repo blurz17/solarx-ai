@@ -418,9 +418,16 @@ paths:
     post:
       operationId: refreshSession
       tags: [Auth]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 1
       summary: Exchange a refresh token for a new pair
+      description: |
+        Rotates the session: the presented token is revoked and linked to its
+        replacement, and a new access token is issued. The replacement keeps the
+        original lifetime (30 days for a remember-me session, 1 day otherwise).
+        An unknown, expired or revoked token answers `401 token_expired`. Reusing
+        an already-rotated token also fails; the Angular client should send the
+        user back to Login.
       requestBody:
         required: true
         content:
@@ -438,7 +445,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/AuthSession'
         '401':
-          description: Refresh token invalid, expired or revoked
+          description: 'Refresh token invalid, expired or revoked (title: token_expired)'
           content:
             application/problem+json:
               schema: { $ref: '#/components/schemas/ProblemDetails' }
@@ -447,14 +454,25 @@ paths:
     post:
       operationId: logout
       tags: [Auth]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 1
       summary: Revoke a session (or all sessions)
-      security: [{ bearerAuth: [] }]
+      description: |
+        Revokes the session that owns `refreshToken`. Unknown or already-revoked
+        tokens still answer `204`, so the client can always discard its session.
+        With `all=true`, every active session of the token's owner is revoked.
       parameters:
         - name: all
           in: query
           schema: { type: boolean, default: false }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
       responses:
         '204': { description: Revoked }
 
