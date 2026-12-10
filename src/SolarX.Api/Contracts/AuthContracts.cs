@@ -16,6 +16,11 @@ public sealed record RefreshRequest(string? RefreshToken);
 
 public sealed record LogoutRequest(string? RefreshToken);
 
+public sealed record ResetPasswordRequest(
+    string? Email,
+    string? NewPassword,
+    string? ConfirmPassword);
+
 public sealed record AuthUserResponse(
     Guid UserId,
     string Email,

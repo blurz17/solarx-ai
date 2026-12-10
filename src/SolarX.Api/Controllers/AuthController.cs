@@ -12,7 +12,8 @@ public sealed class AuthController(
     LoginHandler loginHandler,
     RefreshSessionHandler refreshSessionHandler,
     LogoutHandler logoutHandler,
-    GetCurrentUserHandler getCurrentUserHandler) : ApiControllerBase
+    GetCurrentUserHandler getCurrentUserHandler,
+    ResetPasswordHandler resetPasswordHandler) : ApiControllerBase
 {
     [HttpPost("register")]
     [ProducesResponseType(typeof(AuthUserResponse), StatusCodes.Status201Created)]
@@ -101,6 +102,34 @@ public sealed class AuthController(
         await logoutHandler.HandleAsync(
             new LogoutCommand(request?.RefreshToken, all),
             cancellationToken);
+
+        return NoContent();
+    }
+
+    // SECURITY-DEBT(D9): password reset has no proof of ownership — by explicit
+    // product decision anyone who knows an email can set a new password. Revisit
+    // before real users; see docs/02-phase-1-identity.md.
+    [HttpPost("reset-password")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> ResetPassword(
+        [FromBody] ResetPasswordRequest request,
+        CancellationToken cancellationToken)
+    {
+        var command = new ResetPasswordCommand(request.Email, request.NewPassword, request.ConfirmPassword);
+
+        if (await ValidateAsync(command, cancellationToken) is { } invalid)
+        {
+            return invalid;
+        }
+
+        var result = await resetPasswordHandler.HandleAsync(command, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
 
         return NoContent();
     }

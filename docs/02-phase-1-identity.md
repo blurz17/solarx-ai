@@ -63,6 +63,12 @@ POST /api/v2/auth/refresh   { "refreshToken": "..." }  → 200 new pair | 401 to
 POST /api/v2/auth/logout    { "refreshToken": "..." }  → 204   (?all=true revokes every session)
 GET  /api/v2/auth/me                                   → 200 user + workspace summary
 
+POST /api/v2/auth/reset-password   (anonymous, by decision — SECURITY-DEBT(D9))
+{ "email": "...", "newPassword": "...", "confirmPassword": "..." }
+204   password replaced, all sessions revoked, lockout cleared
+404   title=not_found  (no account with that email)
+400   validation_failed  (confirm mismatch, or the policy fails)
+
 POST /api/v2/auth/change-password          (signed in)
 { "currentPassword": "...", "newPassword": "..." }        → 204, other sessions revoked
 { }                                                       → 204, no-op (design: empty fields keep the current password)

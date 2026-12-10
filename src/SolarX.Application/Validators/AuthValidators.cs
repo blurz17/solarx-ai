@@ -27,6 +27,37 @@ public sealed class RefreshSessionCommandValidator : AbstractValidator<RefreshSe
     }
 }
 
+public sealed class ResetPasswordCommandValidator : AbstractValidator<ResetPasswordCommand>
+{
+    public ResetPasswordCommandValidator()
+    {
+        RuleFor(command => command.Email)
+            .NotEmpty().WithMessage("Email is required.")
+            .MaximumLength(320)
+            .EmailAddress().WithMessage("Enter a valid email address.");
+
+        RuleFor(command => command.NewPassword)
+            .NotEmpty().WithMessage("New password is required.")
+            .Custom((password, context) =>
+            {
+                if (string.IsNullOrEmpty(password))
+                {
+                    return;
+                }
+
+                foreach (var error in PasswordPolicy.Validate(password))
+                {
+                    context.AddFailure(error);
+                }
+            });
+
+        RuleFor(command => command.ConfirmPassword)
+            .NotEmpty().WithMessage("Confirm the new password.")
+            .Must((command, confirm) => confirm == command.NewPassword)
+            .WithMessage("Passwords do not match.");
+    }
+}
+
 public sealed class RegisterCommandValidator : AbstractValidator<RegisterCommand>
 {
     public RegisterCommandValidator()
