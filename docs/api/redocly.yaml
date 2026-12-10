@@ -1,0 +1,13 @@
+extends:
+  - recommended
+
+rules:
+  # Every operation must have a stable, codegen-friendly id, and no two may share one.
+  # The recommended ruleset already makes duplicates an error; this also makes missing ids fatal.
+  operation-operationId: error
+  # Intentional for this contract: no public licence, localhost dev servers, tags used as navigation,
+  # and planned operations list only the 4xx responses they guarantee (docs/api/errors.md is the source).
+  info-license: off
+  no-server-example.com: off
+  tag-description: off
+  operation-4xx-response: off

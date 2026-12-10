@@ -10,7 +10,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 ## Phase 0 — Contract and decisions
 
 - [x] **P0-01** Recorded D2, D3, D5 and D6 in `00-gap-analysis.md` §0; no decision is open. D1, D2b, D4, D7, D8 and D9 were already settled (10 Dec 2026).
-- [ ] **P0-02** Treat `docs/api/openapi.yaml` as the contract of record; add a CI step that validates it (schema lint) on every PR.
+- [x] **P0-02** `docs/api/openapi.yaml` is the contract of record; CI runs Redocly lint (`docs/api/redocly.yaml`) on every push and PR, failing on invalid YAML, unresolved refs, missing/duplicate `operationId`s and missing summaries.
 - [ ] **P0-03** Add a CI job: `dotnet build`, `dotnet test`, golden-fixture diff. Fail the PR on any golden mismatch without a `contract-change:` line in the commit body.
 - [ ] **P0-04** Add `docs/api/errors.md` (or an `x-error-codes` block in the spec) listing every `Error.Code` and its HTTP status, generated from `ApiControllerBase.FromError`.
 - [ ] **P0-05** Add a repo check that every controller route exists in `openapi.yaml` with `x-solarx-status: implemented` (small script under `scripts/`).

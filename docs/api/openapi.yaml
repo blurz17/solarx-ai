@@ -17,20 +17,24 @@ info:
       Code against it; the mock server answers it.
 
     **Conventions**
-    - JSON is camelCase. Enums travel as lowercase string codes plus a human-readable label field.
+    - JSON is camelCase. Enums travel as **uppercase** string codes plus a human-readable label field.
     - Errors are RFC 7807 `ProblemDetails`. Validation failures use `ValidationProblemDetails` with an `errors`
       map of `field -> [messages]`.
     - Calendar days are `yyyy-MM-dd`; instants are ISO-8601 with offset.
     - Numeric weather fields that are omitted deserialize to `0` (C# default) and are not rejected. Send every field.
     - `implemented` operations are currently **anonymous**. Authentication lands in phase 1 and is enforced on the
-      existing operations in phase 7; `planned` operations require the bearer token from day one.
+      existing operations in phase 7 (P7-07), when the Angular client starts using bearer tokens; `planned` operations
+      require the bearer token from day one. The root `security: []` makes the anonymous default explicit.
   contact:
     name: SolarX
 servers:
   - url: http://localhost:8000
     description: ASP.NET Core API (direct)
+  - url: http://localhost:4200
+    description: Angular dev server (product client; allowed by CORS)
   - url: http://localhost:5173
-    description: Vite dev server (proxies /api to 8000)
+    description: Vite dev server for the reference React app only
+security: []
 tags:
   - name: Predictions
   - name: Loss
@@ -54,6 +58,7 @@ tags:
 paths:
   /api/v2/predictions:
     post:
+      operationId: predictAcPower
       tags: [Predictions]
       x-solarx-status: implemented
       summary: Predict AC power for one inverter from weather
@@ -88,6 +93,7 @@ paths:
 
   /api/v2/loss-assessments:
     post:
+      operationId: assessLoss
       tags: [Loss]
       x-solarx-status: implemented
       summary: Compare actual output against weather-adjusted expectation
@@ -121,6 +127,7 @@ paths:
 
   /api/v2/audits/demo:
     get:
+      operationId: getDemoAudit
       tags: [Audits]
       x-solarx-status: implemented
       summary: Fleet audit over the bundled demo dataset
@@ -150,6 +157,7 @@ paths:
 
   /api/v2/audits:
     post:
+      operationId: createAudit
       tags: [Audits]
       x-solarx-status: implemented
       deprecated: true
@@ -186,6 +194,7 @@ paths:
 
   /api/v2/forecasts:
     get:
+      operationId: getForecast
       tags: [Forecasts]
       x-solarx-status: implemented
       summary: Hourly and daily PV forecast for a location
@@ -220,6 +229,7 @@ paths:
 
   /api/v2/models:
     get:
+      operationId: listModels
       tags: [Models]
       x-solarx-status: implemented
       summary: Model catalogue, benchmark table and feature importances
@@ -233,6 +243,7 @@ paths:
 
   /health:
     get:
+      operationId: getHealth
       tags: [Health]
       x-solarx-status: implemented
       summary: Aggregate health (includes AI service reachability)
@@ -248,6 +259,7 @@ paths:
 
   /api/v2/health:
     get:
+      operationId: getHealthVersioned
       tags: [Health]
       x-solarx-status: implemented
       summary: Same as /health, versioned
@@ -263,6 +275,7 @@ paths:
 
   /health/live:
     get:
+      operationId: getLiveness
       tags: [Health]
       x-solarx-status: implemented
       summary: Liveness probe
@@ -279,6 +292,7 @@ paths:
 
   /health/ready:
     get:
+      operationId: getReadiness
       tags: [Health]
       x-solarx-status: implemented
       summary: Readiness probe (AI service must be reachable)
@@ -294,6 +308,7 @@ paths:
 
   /api/v2/auth/register:
     post:
+      operationId: register
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -325,6 +340,7 @@ paths:
 
   /api/v2/auth/login:
     post:
+      operationId: login
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -361,6 +377,7 @@ paths:
 
   /api/v2/auth/refresh:
     post:
+      operationId: refreshSession
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -389,6 +406,7 @@ paths:
 
   /api/v2/auth/logout:
     post:
+      operationId: logout
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -403,6 +421,7 @@ paths:
 
   /api/v2/auth/me:
     get:
+      operationId: getCurrentUser
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -419,6 +438,7 @@ paths:
 
   /api/v2/auth/change-password:
     post:
+      operationId: changePassword
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -441,6 +461,7 @@ paths:
 
   /api/v2/auth/password-reset:
     post:
+      operationId: resetPassword
       tags: [Auth]
       x-solarx-status: planned
       x-solarx-phase: 1
@@ -466,7 +487,7 @@ paths:
                 newPassword: { type: string, minLength: 10 }
                 confirmPassword: { type: string, minLength: 10 }
       responses:
-        '204': { description: Password replaced, all sessions for the account revoked }
+        '204': { description: 'Password replaced; all sessions for the account revoked' }
         '400':
           description: Passwords do not match, or the password policy fails (title validation_failed)
           content:
@@ -485,6 +506,7 @@ paths:
 
   /api/v2/workspaces/current:
     get:
+      operationId: getCurrentWorkspace
       tags: [Workspaces]
       x-solarx-status: planned
       x-solarx-phase: 2
@@ -500,6 +522,7 @@ paths:
 
   /api/v2/plants:
     get:
+      operationId: listPlants
       tags: [Workspaces]
       x-solarx-status: planned
       x-solarx-phase: 2
@@ -516,6 +539,7 @@ paths:
 
   /api/v2/plants/{plantId}/inverters:
     get:
+      operationId: listPlantInverters
       tags: [Workspaces]
       x-solarx-status: planned
       x-solarx-phase: 2
@@ -537,6 +561,7 @@ paths:
 
   /api/v2/datasets:
     post:
+      operationId: uploadDataset
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -578,6 +603,7 @@ paths:
             application/problem+json:
               schema: { $ref: '#/components/schemas/ProblemDetails' }
     get:
+      operationId: listDatasets
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -605,6 +631,7 @@ paths:
 
   /api/v2/datasets/{datasetId}:
     get:
+      operationId: getDataset
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -625,6 +652,7 @@ paths:
                 $ref: '#/components/schemas/DatasetDetail'
         '404': { $ref: '#/components/responses/NotFound' }
     delete:
+      operationId: deleteDataset
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -640,6 +668,7 @@ paths:
 
   /api/v2/datasets/{datasetId}/preview:
     get:
+      operationId: previewDataset
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -670,6 +699,7 @@ paths:
 
   /api/v2/datasets/{datasetId}/process:
     post:
+      operationId: processDataset
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -690,6 +720,7 @@ paths:
 
   /api/v2/datasets/{datasetId}/reprocess:
     post:
+      operationId: reprocessDataset
       tags: [Datasets]
       x-solarx-status: planned
       x-solarx-phase: 3
@@ -712,6 +743,7 @@ paths:
 
   /api/v2/analytics/kpis:
     get:
+      operationId: getAnalyticsKpis
       tags: [Analytics]
       x-solarx-status: planned
       x-solarx-phase: 4
@@ -731,6 +763,7 @@ paths:
 
   /api/v2/analytics/soiling-trend:
     get:
+      operationId: getSoilingTrend
       tags: [Analytics]
       x-solarx-status: planned
       x-solarx-phase: 4
@@ -768,6 +801,7 @@ paths:
 
   /api/v2/analytics/distribution:
     get:
+      operationId: getDistribution
       tags: [Analytics]
       x-solarx-status: planned
       x-solarx-phase: 4
@@ -814,6 +848,7 @@ paths:
 
   /api/v2/analytics/quartiles:
     get:
+      operationId: getQuartiles
       tags: [Analytics]
       x-solarx-status: planned
       x-solarx-phase: 4
@@ -852,6 +887,7 @@ paths:
 
   /api/v2/analytics/correlation:
     get:
+      operationId: getCorrelation
       tags: [Analytics]
       x-solarx-status: planned
       x-solarx-phase: 4
@@ -883,6 +919,7 @@ paths:
 
   /api/v2/analytics/scatter:
     get:
+      operationId: getScatter
       tags: [Analytics]
       x-solarx-status: planned
       x-solarx-phase: 4
@@ -926,6 +963,7 @@ paths:
 
   /api/v2/recommendations/cleaning:
     get:
+      operationId: getCleaningRecommendations
       tags: [Recommendations]
       x-solarx-status: planned
       x-solarx-phase: 5
@@ -949,6 +987,7 @@ paths:
 
   /api/v2/recommendations/cleaning/{panelId}/acknowledge:
     post:
+      operationId: acknowledgeCleaning
       tags: [Recommendations]
       x-solarx-status: planned
       x-solarx-phase: 5
@@ -982,6 +1021,7 @@ paths:
 
   /api/v2/recommendations/cleaning/history:
     get:
+      operationId: getCleaningHistory
       tags: [Recommendations]
       x-solarx-status: planned
       x-solarx-phase: 5
@@ -1015,6 +1055,7 @@ paths:
 
   /api/v2/workspaces/current/model:
     get:
+      operationId: getWorkspaceModel
       tags: [Models]
       x-solarx-status: planned
       x-solarx-phase: 6
@@ -1032,6 +1073,7 @@ paths:
                   configured: { type: boolean }
                   updatedAt: { type: string, format: date-time }
     put:
+      operationId: setWorkspaceModel
       tags: [Models]
       x-solarx-status: planned
       x-solarx-phase: 6
@@ -1065,6 +1107,7 @@ paths:
 
   /api/v2/workspaces/current/evaluation:
     get:
+      operationId: getWorkspaceEvaluation
       tags: [Models]
       x-solarx-status: planned
       x-solarx-phase: 6
@@ -1083,16 +1126,14 @@ paths:
                 properties:
                   activeModelId: { $ref: '#/components/schemas/AlgorithmId' }
                   dataset:
-                    type: object
-                    nullable: true
+                    type: [object, 'null']
                     properties:
                       datasetId: { type: string }
                       rows: { type: integer }
                       from: { type: string, format: date }
                       to: { type: string, format: date }
                   metrics:
-                    type: object
-                    nullable: true
+                    type: [object, 'null']
                     properties:
                       mae: { type: number }
                       rmse: { type: number }
@@ -1116,6 +1157,7 @@ paths:
 
   /api/v2/settings/profile:
     get:
+      operationId: getProfile
       tags: [Settings]
       x-solarx-status: planned
       x-solarx-phase: 6
@@ -1134,6 +1176,7 @@ paths:
                   timezone: { type: string }
                   locale: { type: string }
     put:
+      operationId: updateProfile
       tags: [Settings]
       x-solarx-status: planned
       x-solarx-phase: 6
@@ -1212,11 +1255,11 @@ components:
     ProblemDetails:
       type: object
       properties:
-        type: { type: string, nullable: true }
-        title: { type: string, description: Machine-readable error code, e.g. `not_found` }
+        type: { type: [string, 'null'] }
+        title: { type: string, description: 'Machine-readable error code, e.g. not_found' }
         status: { type: integer }
         detail: { type: string }
-        instance: { type: string, nullable: true }
+        instance: { type: [string, 'null'] }
     ValidationProblemDetails:
       allOf:
         - $ref: '#/components/schemas/ProblemDetails'
@@ -1242,7 +1285,7 @@ components:
       properties:
         irradiation: { type: number, minimum: 0, maximum: 1.5, description: kW/m² }
         ambientTemperature: { type: number, minimum: -10, maximum: 55, description: °C }
-        moduleTemperature: { type: number, minimum: -10, maximum: 85, nullable: true, description: °C, optional }
+        moduleTemperature: { type: [number, 'null'], minimum: -10, maximum: 85, description: '°C; optional, null derives it from ambient + 25 × irradiation' }
         relativeHumidity: { type: number, minimum: 0, maximum: 100, description: percent }
         cloudCover: { type: number, minimum: 0, maximum: 100, description: percent }
         windSpeed: { type: number, minimum: 0, maximum: 60 }
@@ -1349,7 +1392,7 @@ components:
         availablePlants:
           type: array
           items: { type: string }
-        summary: '{ $ref: '#/components/schemas/FleetSummary' }'
+        summary: { $ref: '#/components/schemas/FleetSummary' }
         inverters:
           type: array
           items: { $ref: '#/components/schemas/InverterAudit' }
@@ -1502,7 +1545,7 @@ components:
         name: { type: string }
         capacityKw: { type: number }
         panelCount: { type: integer }
-        lastReadingAt: { type: string, format: date-time, nullable: true }
+        lastReadingAt: { type: [string, 'null'], format: date-time }
     DatasetStatus:
       type: string
       enum: [queued, validating, validated, invalid, processing, processed, failed]
@@ -1513,7 +1556,7 @@ components:
         originalFilename: { type: string }
         status: { $ref: '#/components/schemas/DatasetStatus' }
         createdAt: { type: string, format: date-time }
-        processedAt: { type: string, format: date-time, nullable: true }
+        processedAt: { type: [string, 'null'], format: date-time }
     DatasetCheck:
       type: object
       properties:
@@ -1543,7 +1586,7 @@ components:
         checks:
           type: array
           items: { $ref: '#/components/schemas/DatasetCheck' }
-        errorMessage: { type: string, nullable: true }
+        errorMessage: { type: [string, 'null'] }
     AnalyticsKpis:
       type: object
       properties:
@@ -1572,9 +1615,9 @@ components:
         band: { type: string, enum: [urgent, soon, monitor, ok] }
         reason: { type: string }
         recoverableKwh: { type: number }
-        estimatedSaving: { type: number, nullable: true }
-        currency: { type: string, nullable: true }
-        lastCleanedAt: { type: string, format: date, nullable: true }
+        estimatedSaving: { type: [number, 'null'] }
+        currency: { type: [string, 'null'] }
+        lastCleanedAt: { type: [string, 'null'], format: date }
         confidence: { type: number }
     CleaningRecommendations:
       type: object

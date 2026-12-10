@@ -31,6 +31,7 @@ If auth is on (phase 1+), add an environment variable `accessToken` and set the 
 
 - The YAML in the repo is the **source of truth**, not the Apidog UI. Edit the YAML, open a PR, re-import. Do not hand-edit schemas in Apidog; they get overwritten.
 - A phase is done when its paths flip from `planned` to `implemented` in the YAML (task P7-12 flips the last ones).
+- Every operation has a unique, stable `operationId`; Apidog uses it as the operation key. CI (P0-02) fails on a missing or duplicate id.
 - CI (P0-02) lints the YAML and (P0-05) checks that every controller route appears in it.
 
 ## 5. Mock-first frontend work
