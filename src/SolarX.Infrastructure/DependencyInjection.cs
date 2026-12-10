@@ -47,6 +47,14 @@ public static class DependencyInjection
         services.AddScoped<IUserRepository, UserRepository>();
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
+        services.AddScoped<IPlantRepository, PlantRepository>();
+        services.AddScoped<IDatasetRepository, DatasetRepository>();
+        services.AddScoped<IAuditRepository, AuditRepository>();
+        services.AddScoped<IReadingRepository, ReadingRepository>();
+        services.AddScoped<IPredictionRepository, PredictionRepository>();
+        services.AddScoped<ILossAssessmentRepository, LossAssessmentRepository>();
+        services.AddScoped<IUserSettingRepository, UserSettingRepository>();
+        services.AddScoped<IWorkspaceSettingRepository, WorkspaceSettingRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
 
