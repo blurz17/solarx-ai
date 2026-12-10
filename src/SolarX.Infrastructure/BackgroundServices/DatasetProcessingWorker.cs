@@ -1,6 +1,4 @@
-using System.Globalization;
-using CsvHelper;
-using CsvHelper.Configuration;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -45,8 +43,9 @@ public sealed class DatasetProcessingWorker(
             {
                 await using var processingScope = scopeFactory.CreateAsyncScope();
                 var processingDb = processingScope.ServiceProvider.GetRequiredService<SolarXDbContext>();
+                var validationService = processingScope.ServiceProvider.GetRequiredService<IDatasetValidationService>();
                 var fileStore = processingScope.ServiceProvider.GetRequiredService<IFileStore>();
-                await ProcessDatasetAsync(processingDb, fileStore, datasetId, stoppingToken);
+                await ProcessDatasetAsync(processingDb, validationService, fileStore, datasetId, stoppingToken);
             }
             catch (Exception ex)
             {
@@ -74,6 +73,7 @@ public sealed class DatasetProcessingWorker(
 
     private async Task ProcessDatasetAsync(
         SolarXDbContext dbContext,
+        IDatasetValidationService validationService,
         IFileStore fileStore,
         Guid datasetId,
         CancellationToken cancellationToken)
@@ -91,21 +91,58 @@ public sealed class DatasetProcessingWorker(
         dataset.Progress = 0.0;
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        var (valid, errorMessage) = await ValidateBlobAsync(fileStore, dataset, cancellationToken);
-        if (!valid)
+        await using var stream = await fileStore.OpenReadAsync(
+            dataset.WorkspaceId, dataset.Id, cancellationToken);
+        if (stream is null)
         {
             dataset.Status = "invalid";
-            dataset.ErrorMessage = errorMessage;
+            dataset.ErrorMessage = "Dataset blob could not be read from storage.";
             dataset.Progress = 1.0;
             await dbContext.SaveChangesAsync(cancellationToken);
-            logger.LogInformation("Dataset {DatasetId} is invalid: {ErrorMessage}", datasetId, errorMessage);
+            logger.LogInformation("Dataset {DatasetId} is invalid: blob unreadable.", datasetId);
+            return;
+        }
+
+        var validation = await validationService.ValidateAsync(stream, null, cancellationToken);
+
+        // Persist check records.
+        foreach (var check in validation.Checks)
+        {
+            dbContext.DatasetChecks.Add(new DatasetCheck
+            {
+                Id = Guid.NewGuid(),
+                DatasetId = dataset.Id,
+                Code = check.Code,
+                Severity = check.Severity,
+                Message = check.Message,
+                FixHint = check.FixHint,
+                AffectedRows = check.AffectedRows,
+                SampleRows = check.SampleRows is { Count: > 0 }
+                    ? JsonSerializer.Serialize(check.SampleRows)
+                    : null,
+                CreatedAt = DateTimeOffset.UtcNow,
+                CreatedByUserId = dataset.CreatedByUserId,
+            });
+        }
+
+        if (validation.HasErrors)
+        {
+            dataset.Status = "invalid";
+            dataset.ErrorMessage = string.Join("; ",
+                validation.Checks.Where(c => c.Severity == "error").Select(c => c.Message));
+            dataset.Progress = 1.0;
+            await dbContext.SaveChangesAsync(cancellationToken);
+            logger.LogInformation("Dataset {DatasetId} is invalid ({CheckCount} checks, {ErrorCount} errors).",
+                dataset.Id, validation.Checks.Count,
+                validation.Checks.Count(c => c.Severity == "error"));
             return;
         }
 
         dataset.Status = "validated";
+        dataset.RowCount = validation.RowCount;
         dataset.Progress = 1.0;
         await dbContext.SaveChangesAsync(cancellationToken);
-        logger.LogInformation("Dataset {DatasetId} validated.", datasetId);
+        logger.LogInformation("Dataset {DatasetId} validated ({RowCount} rows).", dataset.Id, validation.RowCount);
 
         // ── Processing ──
         dataset.Status = "processing";
@@ -118,50 +155,6 @@ public sealed class DatasetProcessingWorker(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         logger.LogInformation("Dataset {DatasetId} processed.", datasetId);
-    }
-
-    private async Task<(bool IsValid, string? ErrorMessage)> ValidateBlobAsync(
-        IFileStore fileStore,
-        Dataset dataset,
-        CancellationToken cancellationToken)
-    {
-        try
-        {
-            await using var stream = await fileStore.OpenReadAsync(
-                dataset.WorkspaceId, dataset.Id, cancellationToken);
-            if (stream is null)
-            {
-                return (false, "Dataset blob could not be read from storage.");
-            }
-
-            using var reader = new StreamReader(stream, leaveOpen: true);
-            var config = new CsvConfiguration(CultureInfo.InvariantCulture)
-            {
-                HasHeaderRecord = true,
-                MissingFieldFound = null,
-                HeaderValidated = null,
-                BadDataFound = null,
-                TrimOptions = TrimOptions.Trim,
-            };
-            using var csv = new CsvReader(reader, config);
-
-            if (!await csv.ReadAsync())
-            {
-                return (false, "The CSV file is empty.");
-            }
-
-            csv.ReadHeader();
-            if (csv.HeaderRecord is null || csv.HeaderRecord.Length == 0)
-            {
-                return (false, "The CSV file has no header row.");
-            }
-
-            return (true, null);
-        }
-        catch (Exception ex)
-        {
-            return (false, $"Failed to read CSV: {ex.Message}");
-        }
     }
 
     private async Task MarkFailedAsync(SolarXDbContext dbContext, Guid datasetId, string errorMessage, CancellationToken cancellationToken)
