@@ -28,8 +28,8 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P1-06** `GET /api/v2/auth/me` - id, email, display name, workspace id, roles.
 - [x] **P1-08** `POST /api/v2/auth/password-reset` — anonymous by the user's explicit decision: email + new password + confirm, `204` on success with all sessions revoked, `404 not_found` for an unknown email, `400` on mismatch or policy failure. Rate limit 5/hour/email + 20/hour/IP and log every attempt. Put `// SECURITY-DEBT(D9):` on the action pointing at `02-phase-1-identity.md`.
 - [x] **P1-09** `POST /api/v2/auth/change-password` — verify the current password against the database (no mail, no tokens), revoke other sessions; an empty body is a `204` no-op; wrong current password → `400 invalid_current_password`.
-- [ ] **P1-10** Auth policies: `[Authorize]` on every new endpoint from phase 2 onward; existing v2 endpoints stay anonymous until **P7-07** flips them.
-- [ ] **P1-11** Rate limiting on `/auth/login` (10 / 5 min / IP, 5 / 15 min / email) and on `/auth/password-reset` (5 / hour / email, 20 / hour / IP), 429 with `Retry-After`.
+- [x] **P1-10** Auth policies: `[Authorize]` on every new endpoint from phase 2 onward; existing v2 endpoints stay anonymous until **P7-07** flips them. JwtBearer + authorization middleware are wired; change-password and `/auth/me` already carry `[Authorize]`.
+- [x] **P1-11** Rate limiting on `/auth/login` (10 / 5 min / IP, 5 / 15 min / email) and on `/auth/password-reset` (5 / hour / email, 20 / hour / IP), 429 with `Retry-After`. In-memory fixed-window counters; reset on restart; not distributed.
 - [ ] **P1-12** Tests: register/login/refresh happy paths, wrong password, expired refresh token, lockout, change-password (correct, wrong current, empty no-op, policy failure), reset (success then login with the new password, unknown email 404, confirm mismatch changes nothing, sessions revoked, rate limit 429).
 
 ## Phase 2 — Persistence and domain model

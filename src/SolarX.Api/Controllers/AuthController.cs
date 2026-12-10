@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SolarX.Api.Contracts;
+using SolarX.Api.Middleware;
 using SolarX.Application.Auth;
 using SolarX.Application.Common;
 
@@ -41,9 +42,11 @@ public sealed class AuthController(
     }
 
     [HttpPost("login")]
+    [RateLimit("login")]
     [ProducesResponseType(typeof(AuthSessionResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status429TooManyRequests)]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request,
         CancellationToken cancellationToken)
@@ -111,6 +114,7 @@ public sealed class AuthController(
     // product decision anyone who knows an email can set a new password. Revisit
     // before real users; see docs/02-phase-1-identity.md.
     [HttpPost("reset-password")]
+    [RateLimit("reset")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]

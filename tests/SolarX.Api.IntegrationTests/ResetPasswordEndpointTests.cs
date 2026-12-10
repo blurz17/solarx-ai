@@ -93,6 +93,22 @@ public sealed class ResetPasswordEndpointTests(PostgresServerFixture server) : I
     }
 
     [Fact]
+    public async Task ResetPassword_RateLimit_Returns429AfterEmailLimitExceeded()
+    {
+        var statusCodes = new List<HttpStatusCode>();
+        for (var attempt = 0; attempt < 6; attempt++)
+        {
+            var response = await ResetAsync("ratelimit-reset@solarclean.demo", "NewSolarX-2026!", "NewSolarX-2026!");
+            statusCodes.Add(response.StatusCode);
+        }
+
+        // The email limit is 5 per hour: attempts 1-5 get 404 (unknown email),
+        // attempt 6 gets 429.
+        statusCodes.Take(5).Should().OnlyContain(code => code == HttpStatusCode.NotFound);
+        statusCodes[5].Should().Be(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
     public async Task ResetPassword_ClearsLockout()
     {
         await RegisterAsync("alex@solarclean.demo", "Alex");
