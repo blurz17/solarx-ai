@@ -14,4 +14,8 @@ public sealed class UserSetting
     public string SettingValue { get; set; } = string.Empty;
 
     public DateTimeOffset UpdatedAt { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }

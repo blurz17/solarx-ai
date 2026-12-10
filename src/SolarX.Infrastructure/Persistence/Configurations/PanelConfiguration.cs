@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SolarX.Domain.Identity;
 using SolarX.Domain.Plants;
 
 namespace SolarX.Infrastructure.Persistence.Configurations;
@@ -30,9 +31,17 @@ internal sealed class PanelConfiguration : IEntityTypeConfiguration<Panel>
             .HasColumnName("created_at")
             .IsRequired();
 
+        builder.Property(panel => panel.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasOne<Inverter>()
             .WithMany()
             .HasForeignKey(panel => panel.InverterId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(panel => panel.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

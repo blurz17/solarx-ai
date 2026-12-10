@@ -28,4 +28,8 @@ public sealed class AuditInverter
     public string Status { get; set; } = string.Empty;
 
     public string Recommendation { get; set; } = string.Empty;
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }

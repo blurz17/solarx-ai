@@ -14,4 +14,6 @@ public sealed class Panel
     public int PanelCount { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }

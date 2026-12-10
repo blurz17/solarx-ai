@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SolarX.Domain.Datasets;
+using SolarX.Domain.Identity;
 
 namespace SolarX.Infrastructure.Persistence.Configurations;
 
@@ -43,9 +44,17 @@ internal sealed class DatasetCheckConfiguration : IEntityTypeConfiguration<Datas
             .HasColumnName("created_at")
             .IsRequired();
 
+        builder.Property(check => check.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasOne<Dataset>()
             .WithMany()
             .HasForeignKey(check => check.DatasetId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(check => check.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

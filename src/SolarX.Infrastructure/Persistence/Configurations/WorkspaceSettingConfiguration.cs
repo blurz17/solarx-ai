@@ -30,11 +30,23 @@ internal sealed class WorkspaceSettingConfiguration : IEntityTypeConfiguration<W
             .HasColumnName("updated_at")
             .IsRequired();
 
+        builder.Property(setting => setting.CreatedAt)
+            .HasColumnName("created_at")
+            .IsRequired();
+
+        builder.Property(setting => setting.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasIndex(setting => new { setting.WorkspaceId, setting.SettingKey }).IsUnique();
 
         builder.HasOne<Workspace>()
             .WithMany()
             .HasForeignKey(setting => setting.WorkspaceId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(setting => setting.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

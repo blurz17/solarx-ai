@@ -126,6 +126,8 @@ internal static class AuditPersistence
             OutageCount = inverter.OutageCount,
             Status = inverter.Status.ToString(),
             Recommendation = inverter.Recommendation,
+            CreatedAt = now,
+            CreatedByUserId = userId,
         }).ToList();
 
         var trends = audit.DailyTrend.Select(trend => new AuditDailyTrend
@@ -137,6 +139,8 @@ internal static class AuditPersistence
             ExpectedKw = trend.ExpectedKw,
             LossKw = trend.LossKw,
             PerformanceRatio = trend.PerformanceRatio,
+            CreatedAt = now,
+            CreatedByUserId = userId,
         }).ToList();
 
         await auditRepository.AddAsync(auditEntity, inverters, trends, cancellationToken);

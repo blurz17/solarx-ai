@@ -68,6 +68,7 @@ public sealed class DemoSeeder(
                     SourceKey = reading.SourceKey,
                     Name = $"Inverter {reading.SourceKey}",
                     CreatedAt = now,
+                    CreatedByUserId = createdByUserId,
                 }, cancellationToken);
 
                 await dbContext.Panels.AddAsync(new Panel
@@ -77,6 +78,7 @@ public sealed class DemoSeeder(
                     Name = $"Panel {reading.SourceKey}",
                     PanelCount = 1,
                     CreatedAt = now,
+                    CreatedByUserId = createdByUserId,
                 }, cancellationToken);
             }
 
@@ -95,6 +97,7 @@ public sealed class DemoSeeder(
                 CloudCover = reading.CloudCover,
                 WindSpeed = reading.WindSpeed,
                 CreatedAt = now,
+                CreatedByUserId = createdByUserId,
             }, cancellationToken);
         }
 

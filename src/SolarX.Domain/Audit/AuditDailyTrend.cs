@@ -18,4 +18,8 @@ public sealed class AuditDailyTrend
     public double LossKw { get; set; }
 
     public double PerformanceRatio { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }

@@ -23,4 +23,6 @@ public sealed class DatasetCheck
     public string? SampleRows { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }

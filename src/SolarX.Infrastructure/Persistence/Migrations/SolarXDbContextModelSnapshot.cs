@@ -77,6 +77,14 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("audit_id");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<DateOnly>("Date")
                         .HasColumnType("date")
                         .HasColumnName("date");
@@ -97,6 +105,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AuditId");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.ToTable("audit_daily_trends", (string)null);
                 });
 
@@ -114,6 +124,14 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AuditId")
                         .HasColumnType("uuid")
                         .HasColumnName("audit_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
 
                     b.Property<double>("ExpectedKw")
                         .HasColumnType("double precision")
@@ -161,6 +179,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AuditId");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.ToTable("audit_inverters", (string)null);
                 });
@@ -242,6 +262,10 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<Guid>("DatasetId")
                         .HasColumnType("uuid")
                         .HasColumnName("dataset_id");
@@ -266,6 +290,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnName("severity");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("DatasetId");
 
@@ -390,6 +416,14 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<string>("SettingKey")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -410,6 +444,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnName("user_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("UserId", "SettingKey")
                         .IsUnique();
@@ -498,6 +534,14 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<string>("SettingKey")
                         .IsRequired()
                         .HasMaxLength(64)
@@ -518,6 +562,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnName("workspace_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("WorkspaceId", "SettingKey")
                         .IsUnique();
@@ -580,6 +626,10 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -598,6 +648,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("PlantId", "SourceKey")
                         .IsUnique();
 
@@ -615,6 +667,10 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<Guid>("InverterId")
                         .HasColumnType("uuid")
                         .HasColumnName("inverter_id");
@@ -630,6 +686,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnName("panel_count");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
 
                     b.HasIndex("InverterId");
 
@@ -750,6 +808,10 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<Guid?>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
                     b.Property<Guid?>("InverterId")
                         .HasColumnType("uuid")
                         .HasColumnName("inverter_id");
@@ -786,6 +848,8 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.HasIndex("InverterId");
 
                     b.HasIndex("PlantId", "SourceKey", "Timestamp");
@@ -818,6 +882,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AuditId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("SolarX.Domain.Audit.AuditInverter", b =>
@@ -827,6 +896,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasForeignKey("AuditId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
                 });
 
             modelBuilder.Entity("SolarX.Domain.Datasets.Dataset", b =>
@@ -846,6 +920,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SolarX.Domain.Datasets.DatasetCheck", b =>
                 {
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SolarX.Domain.Datasets.Dataset", null)
                         .WithMany()
                         .HasForeignKey("DatasetId")
@@ -866,6 +945,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SolarX.Domain.Identity.UserSetting", b =>
                 {
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SolarX.Domain.Identity.User", null)
                         .WithMany()
                         .HasForeignKey("UserId")
@@ -903,6 +987,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SolarX.Domain.Identity.WorkspaceSetting", b =>
                 {
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SolarX.Domain.Identity.Workspace", null)
                         .WithMany()
                         .HasForeignKey("WorkspaceId")
@@ -925,6 +1014,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SolarX.Domain.Plants.Inverter", b =>
                 {
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SolarX.Domain.Plants.Plant", null)
                         .WithMany()
                         .HasForeignKey("PlantId")
@@ -934,6 +1028,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SolarX.Domain.Plants.Panel", b =>
                 {
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SolarX.Domain.Plants.Inverter", null)
                         .WithMany()
                         .HasForeignKey("InverterId")
@@ -971,6 +1070,11 @@ namespace SolarX.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("SolarX.Domain.Readings.Reading", b =>
                 {
+                    b.HasOne("SolarX.Domain.Identity.User", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("SolarX.Domain.Plants.Inverter", null)
                         .WithMany()
                         .HasForeignKey("InverterId")

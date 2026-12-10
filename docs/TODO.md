@@ -40,7 +40,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P2-04** Repository ports in `SolarX.Application/Abstractions` (one interface per aggregate, no `IQueryable` leaking out).
 - [x] **P2-05** Persist audit results from `GET /audits/demo` and `POST /audits` (workspace-scoped), keep the response shape byte-identical.
 - [x] **P2-06** Persist predictions and loss assessments (append-only history) with the algorithm used.
-- [ ] **P2-07** Add `created_by_user_id` / `created_at` to every row that records an action; expose nothing extra on the wire.
+- [x] **P2-07** Add `created_by_user_id` / `created_at` to every row that records an action; expose nothing extra on the wire.
 - [ ] **P2-08** `GET /api/v2/workspaces/current`, `GET /api/v2/plants`, `GET /api/v2/plants/{id}/inverters`.
 - [ ] **P2-09** Indexes: `readings(plant_id, source_key, timestamp)`, `audits(workspace_id, created_at)`, `datasets(workspace_id, created_at)`; document the retention policy (readings/predictions 24 months, dataset blobs 30 days after delete).
 - [ ] **P2-10** Tests against PostgreSQL 16 (Testcontainers locally, CI `postgres:16` service container): migration applies, seed is idempotent, repositories round-trip.

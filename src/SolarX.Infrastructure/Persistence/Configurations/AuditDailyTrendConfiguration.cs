@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SolarX.Domain.Audit;
+using SolarX.Domain.Identity;
 
 namespace SolarX.Infrastructure.Persistence.Configurations;
 
@@ -37,9 +38,21 @@ internal sealed class AuditDailyTrendConfiguration : IEntityTypeConfiguration<Au
             .HasColumnName("performance_ratio")
             .IsRequired();
 
+        builder.Property(trend => trend.CreatedAt)
+            .HasColumnName("created_at")
+            .IsRequired();
+
+        builder.Property(trend => trend.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasOne<Audit>()
             .WithMany()
             .HasForeignKey(trend => trend.AuditId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(trend => trend.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

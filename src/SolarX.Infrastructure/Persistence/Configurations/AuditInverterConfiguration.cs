@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SolarX.Domain.Audit;
+using SolarX.Domain.Identity;
 
 namespace SolarX.Infrastructure.Persistence.Configurations;
 
@@ -60,9 +61,21 @@ internal sealed class AuditInverterConfiguration : IEntityTypeConfiguration<Audi
             .HasColumnName("recommendation")
             .IsRequired();
 
+        builder.Property(auditInverter => auditInverter.CreatedAt)
+            .HasColumnName("created_at")
+            .IsRequired();
+
+        builder.Property(auditInverter => auditInverter.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasOne<Audit>()
             .WithMany()
             .HasForeignKey(auditInverter => auditInverter.AuditId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(auditInverter => auditInverter.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -30,11 +30,23 @@ internal sealed class UserSettingConfiguration : IEntityTypeConfiguration<UserSe
             .HasColumnName("updated_at")
             .IsRequired();
 
+        builder.Property(setting => setting.CreatedAt)
+            .HasColumnName("created_at")
+            .IsRequired();
+
+        builder.Property(setting => setting.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasIndex(setting => new { setting.UserId, setting.SettingKey }).IsUnique();
 
         builder.HasOne<User>()
             .WithMany()
             .HasForeignKey(setting => setting.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(setting => setting.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -31,4 +31,6 @@ public sealed class Reading
     public double WindSpeed { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }
+
+    public Guid? CreatedByUserId { get; set; }
 }

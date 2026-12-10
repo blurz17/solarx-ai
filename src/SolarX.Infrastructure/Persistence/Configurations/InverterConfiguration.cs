@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using SolarX.Domain.Identity;
 using SolarX.Domain.Plants;
 
 namespace SolarX.Infrastructure.Persistence.Configurations;
@@ -31,11 +32,19 @@ internal sealed class InverterConfiguration : IEntityTypeConfiguration<Inverter>
             .HasColumnName("created_at")
             .IsRequired();
 
+        builder.Property(inverter => inverter.CreatedByUserId)
+            .HasColumnName("created_by_user_id");
+
         builder.HasIndex(inverter => new { inverter.PlantId, inverter.SourceKey }).IsUnique();
 
         builder.HasOne<Plant>()
             .WithMany()
             .HasForeignKey(inverter => inverter.PlantId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasOne<User>()
+            .WithMany()
+            .HasForeignKey(inverter => inverter.CreatedByUserId)
+            .OnDelete(DeleteBehavior.SetNull);
     }
 }
