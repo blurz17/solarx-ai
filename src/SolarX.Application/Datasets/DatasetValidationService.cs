@@ -95,6 +95,43 @@ public sealed class DatasetValidationService : IDatasetValidationService
             return new DatasetValidationResult(true, rowCount, rowsAccepted, rowsRejected, checks);
         }
 
+        // ── column_defaulted checks (optional columns absent → defaults applied) ──
+        if (moduleCol is null)
+        {
+            checks.Add(Check("column_defaulted", "defaulted",
+                "Module temperature column absent; derived as ambient + 25 × irradiation.",
+                "Add a MODULE_TEMPERATURE column to avoid silent derivation.",
+                0, []));
+        }
+        if (humidityCol is null)
+        {
+            checks.Add(Check("column_defaulted", "defaulted",
+                "Humidity column absent; defaulted to 50%.",
+                "Add a humidity column to avoid silent defaulting.",
+                0, []));
+        }
+        if (cloudCol is null)
+        {
+            checks.Add(Check("column_defaulted", "defaulted",
+                "Cloud cover column absent; defaulted to 35%.",
+                "Add a cloud cover column to avoid silent defaulting.",
+                0, []));
+        }
+        if (windCol is null)
+        {
+            checks.Add(Check("column_defaulted", "defaulted",
+                "Wind speed column absent; defaulted to 10.",
+                "Add a wind speed column to avoid silent defaulting.",
+                0, []));
+        }
+        if (ambientCol is null)
+        {
+            checks.Add(Check("column_defaulted", "defaulted",
+                "Ambient temperature column absent; defaulted to 30 °C.",
+                "Add an ambient temperature column to avoid silent defaulting.",
+                0, []));
+        }
+
         // ── Algorithm check ──
         if (!string.IsNullOrWhiteSpace(algorithm) &&
             ModelCatalog.FindById(algorithm) is null)
