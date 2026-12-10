@@ -55,7 +55,8 @@ public sealed class UpstreamBoundaryTests
     public async Task Predict_TimesOutPerAttempt_AndStillRetriesOnce()
     {
         // Fake handler simulates a timeout on every attempt without waiting on
-        // the real clock. Polly's retry+timeout pipeline drives the behavior.
+        // the real clock. Polly's retry+timeout pipeline drives the behavior:
+        // one attempt times out, one retry times out, then 503.
         var fakeHandler = new FakeTimeoutHandler();
 
         using var factory = new UpstreamFactory(
