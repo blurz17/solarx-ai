@@ -5,6 +5,8 @@ Task IDs are stable; reference them in commits (`feat(auth): login endpoint [P1-
 
 Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are working on.
 
+**Scope (course submission):** phases 1–4 are built. Phase 5 and phase 6 are out of scope and marked below. Phase 7 is reduced to deployment and the Angular contract documentation.
+
 ---
 
 ## Phase 0 — Contract and decisions
@@ -71,7 +73,9 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [ ] **P4-09** Cache analytics per (workspace, dataset, range) for 60 s; add the composite indexes the queries need.
 - [ ] **P4-10** Tests: empty workspace, single panel, known fixture producing a hand-computed soiling ratio, correlation matrix symmetry.
 
-## Phase 5 — Cleaning recommendations
+## Phase 5 — Cleaning recommendations — OUT OF SCOPE
+
+> **Out of scope for the course submission.** The demo delivers phases 1–4 only. The tasks below are kept for reference and must not be implemented.
 
 - [ ] **P5-01** `CleaningPolicy` in `SolarX.Domain`: priority score from soiling ratio, loss %, trend slope (getting worse faster = higher), days since last clean, and recoverable energy; thresholds documented and unit-tested.
 - [ ] **P5-02** `GET /api/v2/recommendations/cleaning` — ranked panels with `{panelId, inverterKey, soilingRatio, lossPercent, trend, priority, reason, recoverableKwh, estimatedSaving, lastCleanedAt}`.
@@ -79,7 +83,9 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [ ] **P5-04** `GET /api/v2/recommendations/cleaning/history?panelId=` — cleaning log.
 - [ ] **P5-08** Tests: ranking order on a fixture, acknowledge resets the score, toggles suppress notifications, threshold boundary (equal vs. below).
 
-## Phase 6 — Models and settings
+## Phase 6 — Models and settings — OUT OF SCOPE
+
+> **Out of scope for the course submission.** The demo delivers phases 1–4 only. The tasks below are kept for reference and must not be implemented.
 
 - [ ] **P6-01** `workspace_settings.activeModelId` + `GET /api/v2/workspaces/current/model`, `PUT /api/v2/workspaces/current/model` (validated against `ModelCatalog`).
 - [ ] **P6-02** `GET /api/v2/models` gains `activeForWorkspace` (additive, v2-safe) so the Model evaluation screen can show "configured" vs. "awaiting".
@@ -88,19 +94,21 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [ ] **P6-06** `GET /api/v2/workspaces/current` returns `{ id, name, isDemo, plan, panelCount, createdAt }` for the Settings workspace card.
 - [ ] **P6-07** Tests: setting a bad model id, duplicate email → 409, settings persist per user vs. per workspace.
 
-## Phase 7 — Angular API contract support, hardening, delivery
+## Phase 7 — Deployment and Angular contract — reduced scope
+
+> **Reduced for the course submission.** Only deployment and the Angular API-contract documentation are kept. Hardening tasks and the sign-offs for the dropped phases are out of scope.
 
 - [ ] **P7-01** Angular integration contract: CORS for `http://localhost:4200`, bearer-token auth over `/api/v2`, documented access/refresh token flow. No React work; the React app is reference only.
 - [ ] **P7-02** Document the Angular Login / Sign up / Forgot password states against the API error codes. No UI is built in this repo.
 - [ ] **P7-03** Sign off the upload contract for Angular: status polling (2 s while active, stop on terminal), checks table, preview and process.
 - [ ] **P7-04** Sign off the analytics contract for the Angular chart screens: KPIs, soiling trend, histograms, box plots, heatmap, scatter.
-- [ ] **P7-05** Sign off the cleaning recommendation contract for Angular: ranked list, acknowledge, history.
-- [ ] **P7-06** Sign off the model evaluation and Settings contract for Angular.
-- [ ] **P7-07** Flip `[Authorize]` on the existing v2 endpoints, add CORS for `http://localhost:4200`, and keep a test-only auth bypass for golden execution. The React reference app is not updated and is not expected to work authenticated.
+- [ ] **P7-05** Sign off the cleaning recommendation contract for Angular: ranked list, acknowledge, history. — OUT OF SCOPE (phase 5 dropped)
+- [ ] **P7-06** Sign off the model evaluation and Settings contract for Angular. — OUT OF SCOPE (phase 6 dropped)
+- [ ] **P7-07** Flip `[Authorize]` on the existing v2 endpoints, add CORS for `http://localhost:4200`, and keep a test-only auth bypass for golden execution. The React reference app is not updated and is not expected to work authenticated. — OUT OF SCOPE (not needed for the demo; existing endpoints stay anonymous)
 - [ ] **P7-08** Keep the state-mapping table in `docs/api/frontend-endpoints.md` §5 in sync so every designed state is reachable from a real response in the Angular client.
-- [ ] **P7-09** API-level contract/e2e tests against the running stack (Playwright API or Newman): bad CSV, wrong password, oversized upload. No React UI e2e.
+- [ ] **P7-09** API-level contract/e2e tests against the running stack (Playwright API or Newman): bad CSV, wrong password, oversized upload. No React UI e2e. — OUT OF SCOPE (hardening)
 - [ ] **P7-10** Deployment: Dockerfile(s) + compose (api, python, postgres), migrations on start behind a flag, `/health/ready` gating, secrets from env.
-- [ ] **P7-11** Observability: structured logs with a request id, latency metrics per endpoint, an error-rate panel.
+- [ ] **P7-11** Observability: structured logs with a request id, latency metrics per endpoint, an error-rate panel. — OUT OF SCOPE (hardening)
 - [ ] **P7-12** Publish the API docs (Apidog + a hosted OpenAPI link) and hand `docs/api/frontend-endpoints.md` to the Angular developer.
 
 ---
