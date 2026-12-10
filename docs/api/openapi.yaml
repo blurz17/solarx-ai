@@ -1082,7 +1082,7 @@ paths:
     get:
       operationId: getWorkspaceModel
       tags: [Models]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 6
       summary: Configured model for the workspace
       security: [{ bearerAuth: [] }]
@@ -1100,7 +1100,7 @@ paths:
     put:
       operationId: setWorkspaceModel
       tags: [Models]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 6
       summary: Set the configured model
       security: [{ bearerAuth: [] }]
@@ -1134,7 +1134,7 @@ paths:
     get:
       operationId: getWorkspaceEvaluation
       tags: [Models]
-      x-solarx-status: planned
+      x-solarx-status: implemented
       x-solarx-phase: 6
       summary: Metrics for the workspace's own processed dataset
       security: [{ bearerAuth: [] }]

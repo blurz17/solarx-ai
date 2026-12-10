@@ -54,6 +54,7 @@ public abstract class ApiControllerBase : ControllerBase
             "token_expired" => StatusCodes.Status401Unauthorized,
             "unauthorized" => StatusCodes.Status401Unauthorized,
             "invalid_current_password" => StatusCodes.Status400BadRequest,
+            "unknown_model" => StatusCodes.Status400BadRequest,
             "upstream_unavailable" => StatusCodes.Status503ServiceUnavailable,
             "unsupported_media_type" => StatusCodes.Status415UnsupportedMediaType,
             "payload_too_large" => StatusCodes.Status413RequestEntityTooLarge,

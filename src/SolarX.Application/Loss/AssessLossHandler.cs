@@ -61,6 +61,8 @@ public sealed class AssessLossHandler(
             UserId = query.UserId,
             WorkspaceId = query.WorkspaceId,
             Algorithm = result.Algorithm.Id,
+            ActualKw = query.ActualAcPowerKw,
+            ExpectedKw = result.Assessment.ExpectedKw,
             RequestPayload = JsonSerializer.Serialize(
                 new { query.ActualAcPowerKw, query.Weather, query.Algorithm }),
             ResponsePayload = JsonSerializer.Serialize(result),

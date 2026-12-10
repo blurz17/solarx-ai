@@ -1,6 +1,7 @@
 using FluentValidation;
 using SolarX.Application.Forecasting;
 using SolarX.Application.Loss;
+using SolarX.Application.Models;
 using SolarX.Application.Predictions;
 using SolarX.Application.Settings;
 
@@ -54,5 +55,15 @@ public sealed class UpdateProfileValidator : AbstractValidator<UpdateProfileComm
         RuleFor(x => x.Locale)
             .MaximumLength(20)
             .When(x => !string.IsNullOrWhiteSpace(x.Locale));
+    }
+}
+
+public sealed class SetWorkspaceModelValidator : AbstractValidator<SetWorkspaceModelCommand>
+{
+    public SetWorkspaceModelValidator()
+    {
+        RuleFor(x => x.ModelId)
+            .NotEmpty()
+            .WithMessage("modelId is required.");
     }
 }

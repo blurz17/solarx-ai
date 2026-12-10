@@ -48,6 +48,9 @@ public static class DependencyInjection
         services.AddScoped<GetQuartilesHandler>();
         services.AddScoped<GetCorrelationHandler>();
         services.AddScoped<GetScatterHandler>();
+        services.AddScoped<GetWorkspaceModelHandler>();
+        services.AddScoped<SetWorkspaceModelHandler>();
+        services.AddScoped<GetWorkspaceEvaluationHandler>();
 
         services.AddValidatorsFromAssemblyContaining<PredictPowerQueryValidator>();
         return services;

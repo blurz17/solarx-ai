@@ -12,4 +12,10 @@ public interface ILossAssessmentRepository
     Task<IReadOnlyList<StoredLossAssessment>> FindByWorkspaceAsync(
         Guid workspaceId,
         CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<StoredLossAssessment>> FindByWorkspaceAndDateRangeAsync(
+        Guid workspaceId,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken = default);
 }

@@ -611,6 +611,9 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<double>("ActualKw")
+                        .HasColumnType("double precision");
+
                     b.Property<string>("Algorithm")
                         .IsRequired()
                         .HasMaxLength(32)
@@ -620,6 +623,9 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<double>("ExpectedKw")
+                        .HasColumnType("double precision");
 
                     b.Property<string>("RequestPayload")
                         .IsRequired()
