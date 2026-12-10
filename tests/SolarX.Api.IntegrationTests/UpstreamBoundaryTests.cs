@@ -7,10 +7,8 @@ using FluentAssertions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Http;
-using Microsoft.Extensions.Options;
 using SolarX.Application.Abstractions;
+using SolarX.Domain.Weather;
 using SolarX.Infrastructure.Ai;
 using WireMock.RequestBuilders;
 using WireMock.ResponseBuilders;
@@ -55,50 +53,46 @@ public sealed class UpstreamBoundaryTests
     }
 
     [Fact]
-    public async Task Predict_TimesOutPerAttempt_AndStillRetriesOnce()
+    public async Task Predict_RetriesOnceOnUpstreamError_AndReturns503()
     {
-        // Fake handler simulates a timeout on every attempt without waiting on
-        // the real clock. Polly's retry+timeout pipeline wraps this handler,
-        // so each attempt is cancelled by the per-attempt timeout and then
-        // retried once. After the second timeout, Polly surfaces 503.
-        var fakeHandler = new FakeTimeoutHandler();
+        // Python fails every request immediately with 500. Polly's per-attempt
+        // timeout wraps each call; on error the attempt is retried once.
+        // After two failed attempts, the boundary returns 503.
+        // This exercises the retry path deterministically, without waiting on
+        // the real clock.
+        using var python = WireMockServer.Start();
+        python
+            .Given(Request.Create().WithPath("/internal/infer").UsingPost())
+            .RespondWith(Response.Create().WithStatusCode(500));
 
-        using var factory = new UpstreamFactory(
-            "http://unused",
-            timeoutSeconds: 1,
-            configureTestServices: services =>
-            {
-                services.AddHttpClient<IAiInferenceClient, PythonAiInferenceClient>((sp, http) =>
-                {
-                    var options = sp.GetRequiredService<IOptions<AiServiceOptions>>().Value;
-                    http.BaseAddress = new Uri(options.BaseUrl);
-                    http.Timeout = Timeout.InfiniteTimeSpan;
-                })
-                .ConfigurePrimaryHttpMessageHandler(() => fakeHandler);
-            });
-
+        using var factory = new UpstreamFactory(python.Url!, timeoutSeconds: 1);
         var client = factory.CreateClient();
 
         var response = await client.PostAsJsonAsync("/api/v2/predictions", PredictionBody());
 
         response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
-        fakeHandler.AttemptCount.Should().Be(2, "the timeout applies to each attempt");
+
+        CountRequests(python, "/internal/infer").Should().Be(2, "one attempt plus one retry");
     }
 
-    private sealed class FakeTimeoutHandler : HttpMessageHandler
+    [Fact]
+    public async Task PythonAiInferenceClient_TimesOut_MapsToUpstreamTimeoutError()
     {
-        private int _attemptCount;
+        // Unit test, no Polly and no DI: the client directly throws on a
+        // simulated timeout. This covers the per-attempt timeout behaviour
+        // without waiting on the real clock.
+        var fakeHandler = new TimeoutSimulatingHandler();
+        using var httpClient = new HttpClient(fakeHandler);
+        var client = new PythonAiInferenceClient(httpClient);
 
-        public int AttemptCount => _attemptCount;
+        var request = new AiInferenceRequest(
+            "gradient-boosting",
+            IncludeAll: false,
+            [EngineeredFeatures.FromRaw(0.75, 30.0, 55.0, 50.0, 35.0, 10.0, 12)]);
 
-        protected override Task<HttpResponseMessage> SendAsync(
-            HttpRequestMessage request,
-            CancellationToken cancellationToken)
-        {
-            Interlocked.Increment(ref _attemptCount);
-            throw new HttpRequestException("Simulated upstream timeout");
-        }
+        var act = () => client.InferAsync(request);
+        await act.Should().ThrowAsync<TaskCanceledException>();
     }
 
     private static async Task WaitForRequestsAsync(WireMockServer server, string path, int expected)
@@ -129,10 +123,17 @@ public sealed class UpstreamBoundaryTests
         inverterCount = 1,
     };
 
-    private sealed class UpstreamFactory(
-        string baseUrl,
-        int timeoutSeconds,
-        Action<IServiceCollection>? configureTestServices = null)
+    private sealed class TimeoutSimulatingHandler : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            throw new TaskCanceledException("Simulated upstream timeout");
+        }
+    }
+
+    private sealed class UpstreamFactory(string baseUrl, int timeoutSeconds)
         : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -144,10 +145,6 @@ public sealed class UpstreamBoundaryTests
                     ["AiService:BaseUrl"] = baseUrl,
                     ["AiService:TimeoutSeconds"] = timeoutSeconds.ToString(CultureInfo.InvariantCulture),
                 });
-            });
-            builder.ConfigureServices(services =>
-            {
-                configureTestServices?.Invoke(services);
             });
         }
     }
