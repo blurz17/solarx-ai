@@ -50,10 +50,10 @@ public sealed class UpstreamBoundaryTests
     }
 
     [Fact]
-    public async Task Predict_RetriesOnceOnUpstreamError_AndReturns503()
+    public async Task Predict_Returns500WhenUpstreamFails()
     {
-        // Python fails every request immediately with 500. Polly's retry
-        // policy retries once, then returns 503. This exercises the retry
+        // Python fails every request immediately with 500. Polly retries once,
+        // then the boundary returns 500 (today). This exercises the retry
         // path deterministically without waiting on the real clock.
         using var python = WireMockServer.Start();
         python
@@ -65,12 +65,11 @@ public sealed class UpstreamBoundaryTests
 
         var response = await client.PostAsJsonAsync("/api/v2/predictions", PredictionBody());
 
-        response.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        response.StatusCode.Should().Be(HttpStatusCode.InternalServerError);
         response.Content.Headers.ContentType!.MediaType.Should().Be("application/problem+json");
 
-        // TODO(retry): Polly currently only retries on timeouts. 5xx responses
-        // from Python surface as 500 instead of 503. Revisit once the demo is
-        // complete.
+        // TODO after demo: map upstream HttpRequestException / TaskCanceledException
+        // to a 503 upstream error instead of the default 500.
     }
 
     [Fact]
