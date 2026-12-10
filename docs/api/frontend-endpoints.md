@@ -270,7 +270,50 @@ Rate limiting is `429` with `Retry-After`; key on the status, not a `title`.
 
 ---
 
-## 7. Retention policy
+## 7. Soiling ratio (derived) — Phase 4, P4-01
+
+The dashboard charts soiling per panel per day. The model predicts `AC_POWER` from weather only
+and has never seen a soiling label, so the soiling number is **derived**, not measured. The
+derivation is written down here and in `SolarX.Domain.Soiling.SoilingPolicy` so it can be
+replaced by a real sensor formula later.
+
+### Formula (D1-a)
+
+```
+expected_kw(t)   = model(weather(t))                     # weather-only expectation
+pr(t)            = clamp(actual_kw(t) / expected_kw(t), 0, 1.5)
+soiling_ratio(d) = clamp01( 1 - weighted_mean(pr over daytime readings of day d) )
+confidence(d)    = min(1, readings / 96) * (1 - cloudCoverPenalty) * (1 - outagePenalty)
+```
+
+### Rules
+
+- Only **daytime** readings (`irradiation > 0.05`) count — reuses `LossPolicy.StandbyIrradiationThreshold`.
+- **Outage** readings (`actual ≈ 0` while `expected > 0`) are excluded from the average: an inverter
+  that is off is not a dirty panel. Reuses the `LossPolicy` outage classification.
+- Readings in the **LossPolicy critical underperformance band** (`PR < 0.78`) are flagged `suspect`
+  and excluded from the average: a 90% "soiled" day is a broken sensor, not dirt.
+- Days with `confidence < 0.5` are stored but excluded from KPI averages.
+- `PR > 1` (over-production) clamps soiling to 0. Zero usable daytime readings → confidence 0, ratio 0.
+
+### UI copy
+
+Show as **"derived from performance ratio, weather-corrected"**. The number is a proxy, not a
+measurement; model bias shifts every ratio equally.
+
+### Failure modes
+
+| Situation | Result |
+|-----------|--------|
+| Over-production (`PR > 1`) | Soiling clamps to 0 |
+| No usable daytime readings | Confidence 0, ratio 0, day still stored |
+| Low-confidence day (`< 0.5`) | Stored, excluded from KPI averages |
+| Broken sensor (`PR < 0.78`) | Flagged `suspect`, excluded from average |
+
+---
+
+## 8. Retention policy
+
 
 | Data | Retention | Notes |
 |---|---|---|

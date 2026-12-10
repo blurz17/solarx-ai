@@ -60,9 +60,11 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [x] **P3-11** Keep `POST /api/v2/audits` working unchanged (legacy sync path) and mark it deprecated in the spec with a pointer to `/datasets`.
 - [x] **P3-12** Tests: valid file, missing required column, bad date, oversize, wrong extension, duplicate timestamps, worker state machine, idempotent reprocess.
 
-## Phase 4 — Dashboard analytics
+## Phase 4 — Dashboard analytics (P4-01 … P4-08, P4-10)
 
-- [ ] **P4-01** Define and document the **soiling ratio** formula (per D1-a): `soilingRatio = clamp01(1 - PR)` over weather-corrected expected output, per panel per day, with a minimum-readings guard; write the formula, its assumptions and its failure modes into the code and into `docs/api/frontend-endpoints.md`.
+Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box plots of AC_POWER/LOSS by plant & hour, weather box plot, correlation heatmap, irradiation/module-temperature/temperature scatter pairs, residual histogram, daily-trend series, fleet KPI aggregates) map onto the six analytics endpoints — distribution (P4-05), quartiles (P4-06), correlation (P4-07), scatter (P4-08), soiling-trend (P4-04), kpis (P4-03). All six are required so the Angular frontend can render every chart the old version had.
+
+- [x] **P4-01** Define and document the **soiling ratio** formula (per D1-a): `soilingRatio = clamp01(1 - PR)` over weather-corrected expected output, per panel per day, with a minimum-readings guard; write the formula, its assumptions and its failure modes into the code and into `docs/api/frontend-endpoints.md`.
 - [ ] **P4-02** Materialise `daily_panel_soiling(workspace_id, panel_id, date, pr, soiling_ratio, readings, confidence)` in the processing worker; backfill job for existing datasets.
 - [ ] **P4-03** `GET /api/v2/analytics/kpis` — `totalPanels`, `averageSoilingRatio`, `panelsRequiringCleaning`, `fleetPerformanceRatio`, `energyLostKwh`, `lastUpdated`, each with a `delta` vs. the previous period.
 - [ ] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart.
@@ -70,7 +72,7 @@ Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are work
 - [ ] **P4-06** `GET /api/v2/analytics/quartiles?features=` — box-plot stats (min, q1, median, q3, max, outliers[]).
 - [ ] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap.
 - [ ] **P4-08** `GET /api/v2/analytics/scatter?x=&y=&maxPoints=1000` — down-sampled points (deterministic sampling, documented).
-- [ ] **P4-09** Cache analytics per (workspace, dataset, range) for 60 s; add the composite indexes the queries need.
+- [x] **P4-09** CUT — analytics caching deferred (TODO: revisit caching + composite indexes if query latency exceeds the p95 < 400 ms target). The indexes it mentioned can be added later if queries turn out slow.
 - [ ] **P4-10** Tests: empty workspace, single panel, known fixture producing a hand-computed soiling ratio, correlation matrix symmetry.
 
 ## Phase 5 — Cleaning recommendations — OUT OF SCOPE
