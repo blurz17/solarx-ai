@@ -1,0 +1,292 @@
+# Frontend endpoint guide
+
+For the frontend team. Everything here is derived from the code in this repo, not from a design mock.
+Machine-readable version: `openapi.yaml` (import it into Apidog, see `apidog.md`).
+Each operation in the spec carries `x-solarx-status`:
+- `implemented` — live today, call it now.
+- `planned` — contracted, not built yet (`x-solarx-phase` says which build phase delivers it). Code against it; the mock server answers it.
+
+---
+
+## 1. Conventions
+
+| Item | Value |
+|---|---|
+| Base URL (dev) | `http://localhost:8000`, or `/api/v2` relative from the Vite dev server (its proxy forwards `/api` to 8000). `solarApi.js` already builds the base from `VITE_API_URL` |
+| Path prefix | `/api/v2` (health also answers at `/health`) |
+| Content type | `application/json` unless noted; uploads are `multipart/form-data` |
+| Casing | **camelCase**, both ways |
+| Errors | RFC 7807 `ProblemDetails`; validation failures add `errors: { field: [messages] }` |
+| Auth today | none — the five live endpoints are anonymous |
+| Email | **none.** The system sends no email (decision 10 Dec 2026): no verification codes, no reset links, no alerts. Password change is a database check. |
+| Auth from phase 1/7 | `Authorization: Bearer <accessToken>`; `401` → refresh → retry once |
+| Timezone | the API returns ISO-8601 with offset; calendar days are `yyyy-MM-dd` |
+| CORS | dev origins come from `Cors:AllowedOrigins` (`http://localhost:5173`, `http://127.0.0.1:5173` by default) |
+
+Error body:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc7231#section-6.5.1",
+  "title": "validation_failed",
+  "status": 400,
+  "detail": null,
+  "errors": { "weather.irradiation": ["Must be between 0 and 1.5 kW/m²."] }
+}
+```
+
+`title` is the machine-readable code. Switch on it, never on `detail`.
+
+---
+
+## 2. Live endpoints (call these now)
+
+### 2.1 `POST /api/v2/predictions` — power simulator
+
+```json
+{
+  "weather": {
+    "irradiation": 0.82,
+    "ambientTemperature": 31.5,
+    "moduleTemperature": 45.2,
+    "relativeHumidity": 42,
+    "cloudCover": 12,
+    "windSpeed": 3.4,
+    "hour": 12
+  },
+  "algorithm": "gradient-boosting",
+  "inverterCount": 44
+}
+```
+
+```json
+{
+  "algorithm": "gradient-boosting",
+  "perInverterKw": 18.42,
+  "stationTotalKw": 810.48,
+  "inverterCount": 44,
+  "models": [
+    { "algorithm": "gradient-boosting", "name": "Gradient Boosting", "perInverterKw": 18.42 },
+    { "algorithm": "xgboost", "name": "XGBoost", "perInverterKw": 18.11 }
+  ],
+  "derived": { "moduleTemperature": 45.2, "tempDiff": 13.7, "hourSin": 0.0, "hourCos": -1.0 }
+}
+```
+
+Watch out:
+- `inverterCount` is **required** (1-500). Omitted → 0 → `400`.
+- `weather` is **required**. Omitted → `400` with `errors.weather`.
+- An omitted numeric weather field becomes `0` and is *not* rejected. Always send all seven fields, or the model scores a fake clear-sky-midnight reading.
+- `algorithm` is optional; omit it to use the workspace default.
+
+### 2.2 `POST /api/v2/loss-assessments` — actual vs expected
+
+```json
+{ "actualAcPowerKw": 720, "weather": { "...": "same shape as above" }, "algorithm": "gradient-boosting" }
+```
+
+```json
+{
+  "algorithm": "gradient-boosting",
+  "actualKw": 720,
+  "expectedKw": 812.62,
+  "lossKw": 92.62,
+  "lossPercent": 11.4,
+  "performanceRatio": 0.886,
+  "status": "WARNING",
+  "statusLabel": "Warning (soiling / thermal)",
+  "diagnosis": "Moderate underperformance (11.4% gap) not explained by weather — typical of dust/soiling or partial shading.",
+  "recommendation": "Schedule panel washing/cleaning and inspect nearby shading obstacles."
+}
+```
+
+`status` is an **uppercase** code straight from `LossStatus.ToCode()`: `HEALTHY`, `WARNING`, `CRITICAL`, `CRITICAL_OUTAGE`, `CRITICAL_UNDERPERFORMANCE`, `STANDBY`. `statusLabel` is what you show. Switch on the code, never on the label text.
+
+### 2.3 `GET /api/v2/audits/demo?algorithm=&plantId=` — fleet audit, bundled data
+
+```json
+{
+  "algorithm": "gradient-boosting",
+  "availablePlants": ["4135001", "4136001"],
+  "summary": {
+    "activeReadings": 9922, "inverterCount": 44,
+    "averageActualKw": 520.7, "averageExpectedKw": 510.05, "averageLossKw": -10.65,
+    "fleetPerformanceRatio": 1.018, "daytimeOutageReadings": 496,
+    "healthyInverters": 26, "warningInverters": 4, "criticalInverters": 14
+  },
+  "inverters": [
+    {
+      "plantId": "4136001", "sourceKey": "Qf4GUc1pJu5T6c6", "readings": 227,
+      "actualKw": 303.62, "expectedKw": 445.04, "lossKw": 141.43, "performanceRatio": 0.78,
+      "outageCount": 55, "status": "CRITICAL", "statusLabel": "Critical",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    }
+  ],
+  "dailyTrend": [
+    { "date": "2020-05-15", "actualKw": 512.4, "expectedKw": 548.1, "lossKw": 35.7, "performanceRatio": 0.935 }
+  ]
+}
+```
+
+`plantId` is a **string** on the wire even when the CSV holds a number. Pass it back as-is.
+
+Inverter `status` is uppercase here too: `HEALTHY`, `WARNING`, `CRITICAL` (`InverterStatus.ToCode()`).
+
+### 2.4 `POST /api/v2/audits` — fleet audit from a CSV (legacy, synchronous)
+
+`multipart/form-data`: `file` (required, `.csv`, ≤ 10 MB) and optional `algorithm`.
+Required columns: `DATE_TIME`, `AC_POWER`, `IRRADIATION` (case-insensitive aliases accepted). Other columns are optional and silently defaulted (humidity 50, cloud 35, wind 10, module = ambient + 25·irradiation).
+Returns the same `AuditResponse` shape as 2.3.
+
+This path keeps nothing and gives you only three hard errors. The Upload dataset screen must use `/api/v2/datasets` (phase 3) instead.
+
+### 2.5 `GET /api/v2/forecasts?latitude=&longitude=&days=&inverterCount=&algorithm=`
+
+Defaults: `latitude 12.97`, `longitude 77.59`, `days 3` (1-7), `inverterCount 1` (1-500).
+
+```json
+{
+  "source": "open-meteo",
+  "timezone": "Asia/Kolkata",
+  "location": { "latitude": 12.97, "longitude": 77.59 },
+  "inverterCount": 44,
+  "algorithm": "gradient-boosting",
+  "daily": [
+    { "date": "2026-12-10", "peakStationKw": 742.1, "totalEnergyKwh": 3980.4, "peakHour": "12:00", "averageCloudCover": 18, "maxTemperatureC": 31.2 }
+  ],
+  "hourly": [
+    { "time": "2026-12-10T06:00:00+05:30", "date": "2026-12-10", "hour": 6, "irradiation": 0.12,
+      "shortwaveRadiationWm2": 118, "ambientTemperatureC": 24.1, "cloudCover": 20, "humidity": 62,
+      "windSpeed": 2.8, "predictedPerInverterKw": 1.94, "predictedStationTotalKw": 85.4 }
+  ]
+}
+```
+
+### 2.6 `GET /api/v2/models`
+
+`defaultAlgorithm`, `target`, `totalModels`, `loadedAlgorithms[]`, `algorithms[]` (`id`, `name`, `pythonName`, `isDefault`, `isLoaded`), `features[]`, `benchmarks[]` (train/val/test MAE, RMSE, R² per algorithm + `isWinner` + `notes`), `featureImportances[]`.
+This is the whole Model evaluation screen's static content. Phase 6 adds `activeForWorkspace` and a per-workspace metrics endpoint.
+
+### 2.7 Health
+
+`GET /health` and `GET /api/v2/health` → `{ status, version, modelsLoaded, defaultAlgorithm, algorithmsAvailable[] }`, `503` when the Python service is down.
+`GET /health/live` → `{ status, version }`. `GET /health/ready` → same as `/health`.
+
+---
+
+## 3. Screen → endpoint map
+
+| Screen (Figma) | Today | After the build |
+|---|---|---|
+| 01 Login | — | `POST /auth/login`, `GET /auth/me` |
+| 02 Sign up | — | `POST /auth/register` |
+| 03 Forgot password | — | `POST /auth/password-reset` — one step: email + new password twice, then back to Login |
+| 04 Dashboard | — | `GET /analytics/kpis`, `/analytics/soiling-trend`, `/analytics/distribution`, `/analytics/quartiles`, `/analytics/correlation`, `/analytics/scatter` |
+| 05 Upload dataset | `POST /audits` (sync, no checks) | `POST /datasets`, `GET /datasets/{id}` (poll), `GET /datasets/{id}/preview`, `POST /datasets/{id}/process` |
+| Predictions | `POST /predictions`, `POST /loss-assessments`, `GET /forecasts` | same + workspace model default |
+| 08 Model evaluation | `GET /models` | `GET /workspaces/current/evaluation`, `GET/PUT /workspaces/current/model` |
+| Cleaning recommendation | — | `GET /recommendations/cleaning`, `POST /recommendations/cleaning/{panelId}/acknowledge`, `GET /recommendations/cleaning/history` |
+| 09 Settings | — | `GET/PUT /settings/profile`, `POST /auth/change-password`, `GET /workspaces/current` |
+| Header workspace chip (`DEMO SOLAR FARM`) | — | `GET /workspaces/current` |
+| Notification preferences block / bell | — | **cancelled** — no notification system (see §8) |
+
+---
+
+## 4. Upload flow (phase 3) — the one that needs polling
+
+```
+1. POST /datasets  (multipart: file)          → 202 { datasetId, status: "queued" }
+2. poll GET /datasets/{id} every 2 s
+     queued → validating → validated | invalid
+3. if invalid: render checks[] (severity error → blocking, warning → advisory, defaulted → "we filled this in for you")
+4. optional: GET /datasets/{id}/preview?rows=20 for the "Review data checks" step
+5. POST /datasets/{id}/process                 → 202
+6. poll GET /datasets/{id} until processed | failed, then go to predictions
+```
+
+Stop polling on `validated`, `invalid`, `processed`, `failed`. Do not poll faster than 1 s; 2 s is the agreed cadence. Cap at 5 minutes and then show "taking longer than expected" rather than spinning forever.
+
+`progress` is `0..1` and only meaningful during `validating` and `processing`.
+
+---
+
+## 5. Design state → API result
+
+Every state drawn in Figma must be reachable from a real response. This is the mapping; if you find yourself faking a state in the client, the contract is missing something — say so.
+
+| Design state | Trigger |
+|---|---|
+| `required fields` | `400` with `errors` for the empty fields |
+| `invalid email` | `400`, `errors.email` |
+| `incorrect credentials` | `401`, `title: invalid_credentials` |
+| change password: empty fields | `204` no-op ("leave these fields empty to keep your current password") |
+| change password: wrong current | `400`, `title: invalid_current_password` |
+| forgot password: passwords do not match | client-side check, and `400 validation_failed` if it reaches the API |
+| forgot password: unknown email | `404`, `title: not_found` — show "no account with that email" |
+| forgot password: success | `204` — send the user to Login; every session for that account was revoked |
+| `password visible` | client only |
+| `submitting` | request in flight (disable the button) |
+| `server error` | `500`/`503` ProblemDetails, generic message + retry |
+| `account created` | `201` from `/auth/register` |
+| `no file selected` | client only |
+| `selected file` | client only (after the file picker) |
+| `uploading` | `XMLHttpRequest.upload.onprogress` (fetch has no upload progress — use XHR) |
+| `uploaded` | `202` with `datasetId` |
+| `validating` | `GET /datasets/{id}` → `status: validating` |
+| `validated` | `status: validated`, no `error`-severity checks |
+| `upload failed` | `400`/`500`/`503` on the POST, or `status: failed` |
+| `too large` | `413`, `title: payload_too_large` (limit 20 MB) |
+| `unsupported format` | `415`, `title: unsupported_media_type` |
+| `awaiting configured model` | `GET /workspaces/current/model` → `configured: false` |
+| `saving` | `PUT` in flight |
+| `save error` | `400` (field errors) or `500` (retry) on the `PUT`. The prototype's *Preview save error and recovery* link is cancelled; the handling stays |
+
+---
+
+## 6. Error codes you will switch on
+
+| `title` | HTTP | Meaning |
+|---|---|---|
+| `validation_failed` | 400 | see `errors` map |
+| `bad_request` | 400 | malformed input not caught by validation |
+| `not_found` | 404 | unknown id, or not in your workspace |
+| `invalid_credentials` | 401 | wrong email or password (identical for both, on purpose) |
+| `token_expired` | 401 | refresh token expired: send the user to Login |
+| `not_found` | 404 | unknown id, or (on password reset) no account with that email |
+| `invalid_current_password` | 400 | wrong current password on change |
+| `email_taken` | 409 | register or profile update with an existing email |
+| `unknown_model` | 400 | model id not in the catalogue; `detail` lists the valid ones |
+| `payload_too_large` | 413 | upload over the limit |
+| `unsupported_media_type` | 415 | not a CSV |
+| `upstream_unavailable` | 503 | Python inference service or the weather provider is down |
+
+---
+
+## 7. Things that will bite you
+
+1. `inverterCount` has no default. Send it.
+2. Omitted weather numbers are `0`, not "unknown". Send every field.
+3. `plantId` is a string. Do not `parseInt` it.
+4. `algorithm` must be one of `gradient-boosting`, `xgboost`, `random-forest`, `linear-regression`. Unknown → `400` listing the valid ids.
+5. The audit response can be large (44 inverters × readings + 60 daily points). Render the table virtually, and do not re-fetch on every keystroke in the plant filter.
+6. `availablePlants` can be empty on a bad CSV — handle it before rendering the select.
+7. Analytics endpoints cap the range at 366 days; the scatter endpoint caps at 5,000 points and down-samples deterministically, so the same request returns the same points.
+
+---
+
+## 8. Cancelled by the user's decisions (10 Dec 2026)
+
+Do not build these; they are not in `openapi.yaml` any more.
+
+| Removed | Why |
+|---|---|
+| Email verification, OTP, 2FA | Explicitly cancelled. Sign up yields a usable account immediately. |
+| `GET/PUT /settings/notifications` and the Notification preferences block in Settings | Cancelled. |
+| `GET /notifications`, `POST /notifications/{id}/read`, `POST /notifications/read-all` | Same. There is no notification bell in scope. |
+| The two prototype links *Preview save error and recovery* and *Preview input validation example* | Prototype-only affordances. Real error handling stays. |
+
+Still live and unaffected: the Cleaning recommendation screen (`/recommendations/cleaning`) — only its notification toggles went away, not the screen.
+
+**Password reset is one anonymous call** (`POST /auth/password-reset`): email plus the new password twice, `204`, back to Login. There is no reset link, no token, no approval step and nothing emailed. The design's copy about a "reset link" must be replaced.
+
+Be aware when you build it: this endpoint needs no authentication, so anyone who knows an email can set that account's password. That is the product decision (demo only), not an oversight — do not add a verification step on the client "to be safe", and do not assume the caller owns the address. On `204` every existing session for that account is revoked, so a user who was signed in elsewhere gets logged out.

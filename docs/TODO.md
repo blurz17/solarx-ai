@@ -1,0 +1,126 @@
+# SolarX — master to-do list
+
+One line per task. Tick it in the same commit as the code. If you stop mid-task, leave it unticked and append `— BLOCKED: <reason>`.
+Task IDs are stable; reference them in commits (`feat(auth): login endpoint [P1-04]`) and in code comments.
+
+Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are working on.
+
+---
+
+## Phase 0 — Contract and decisions
+
+- [ ] **P0-01** Record the answers to the still-open decisions D2, D3, D5, D6, D9 in `00-gap-analysis.md` section 0 (owner: Yousef; an agent must not guess these). D1, D2b, D4, D7, D8 are settled (10 Dec 2026).
+- [ ] **P0-02** Treat `docs/api/openapi.yaml` as the contract of record; add a CI step that validates it (schema lint) on every PR.
+- [ ] **P0-03** Add a CI job: `dotnet build`, `dotnet test`, golden-fixture diff. Fail the PR on any golden mismatch without a `contract-change:` line in the commit body.
+- [ ] **P0-04** Add `docs/api/errors.md` (or an `x-error-codes` block in the spec) listing every `Error.Code` and its HTTP status, generated from `ApiControllerBase.FromError`.
+- [ ] **P0-05** Add a repo check that every controller route exists in `openapi.yaml` with `x-solarx-status: implemented` (small script under `scripts/`).
+- [ ] **P0-06** Branch convention + PR template (what changed, contract change y/n, phase + task IDs, test evidence).
+
+## Phase 1 — Identity, sessions, password
+
+- [ ] **P1-01** Add `User` entity + store (email unique, normalized, password hash via `PasswordHasher<T>`, `createdAt`, `lastLoginAt`, `isActive`). No `emailVerified` column: there is no verification step.
+- [ ] **P1-02** Add refresh-session table (`refresh_tokens`: hashed token, userId, expiry, revokedAt, deviceLabel, ip).
+- [ ] **P1-03** `POST /api/v2/auth/register` — email + password, password policy, 409 on duplicate, 201 with user summary (no auto-login unless decided).
+- [ ] **P1-04** `POST /api/v2/auth/login` — access token (JWT, 15 min) + refresh token (30 days, rotating), `invalid_credentials` 401 code distinct from validation 400, lockout after N failures.
+- [ ] **P1-05** `POST /api/v2/auth/refresh` and `POST /api/v2/auth/logout` (revoke one session / all sessions).
+- [ ] **P1-06** `GET /api/v2/auth/me` — id, email, display name, workspace id, roles.
+- [ ] **P1-08** `POST /api/v2/auth/password-reset` — anonymous by the user's explicit decision: email + new password + confirm, `204` on success with all sessions revoked, `404 not_found` for an unknown email, `400` on mismatch or policy failure. Rate limit 5/hour/email + 20/hour/IP and log every attempt. Put `// SECURITY-DEBT(D9):` on the action pointing at `02-phase-1-identity.md`.
+- [ ] **P1-09** `POST /api/v2/auth/change-password` — verify the current password against the database (no mail, no tokens), revoke other sessions; an empty body is a `204` no-op (design: "leave these fields empty to keep your current password"); wrong current password → `400 invalid_current_password`.
+- [ ] **P1-10** Auth policies: `[Authorize]` on every new endpoint from phase 2 onward; existing v2 endpoints stay anonymous until **P7-07** flips them.
+- [ ] **P1-11** Rate limiting on `/auth/login` (10 / 5 min / IP, 5 / 15 min / email) and on `/auth/password-reset` (5 / hour / email, 20 / hour / IP), 429 with `Retry-After`.
+- [ ] **P1-12** Tests: register/login/refresh happy paths, wrong password, expired refresh token, lockout, change-password (correct, wrong current, empty no-op, policy failure), reset (success then login with the new password, unknown email 404, confirm mismatch changes nothing, sessions revoked, rate limit 429).
+
+## Phase 2 — Persistence and domain model
+
+- [ ] **P2-01** Add `SolarX.Infrastructure/Persistence` with `SolarXDbContext`, provider from `D3`, `dotnet ef` migrations, design-time factory.
+- [ ] **P2-02** Schema v1: `workspaces`, `workspace_members`, `plants`, `inverters`, `panels`, `readings`, `datasets`, `dataset_checks`, `audits`, `audit_inverters`, `audit_daily_trends`, `predictions`, `loss_assessments`, `user_settings`, `workspace_settings`. No notifications table (cancelled).
+- [ ] **P2-03** Seed a demo workspace on first login/sign-up from `data/processed/test.csv` (idempotent, flagged `isDemo = true`).
+- [ ] **P2-04** Repository ports in `SolarX.Application/Abstractions` (one interface per aggregate, no `IQueryable` leaking out).
+- [ ] **P2-05** Persist audit results from `GET /audits/demo` and `POST /audits` (workspace-scoped), keep the response shape byte-identical.
+- [ ] **P2-06** Persist predictions and loss assessments (append-only history) with the algorithm used.
+- [ ] **P2-07** Add `created_by_user_id` / `created_at` to every row that records an action; expose nothing extra on the wire.
+- [ ] **P2-08** `GET /api/v2/workspaces/current`, `GET /api/v2/plants`, `GET /api/v2/plants/{id}/inverters`.
+- [ ] **P2-09** Indexes: `readings(plant_id, source_key, timestamp)`, `audits(workspace_id, created_at)`, `datasets(workspace_id, created_at)`; document the retention policy (readings/predictions 24 months, dataset blobs 30 days after delete).
+- [ ] **P2-10** Tests against SQLite in-memory: migration applies, seed is idempotent, repositories round-trip.
+
+## Phase 3 — Dataset upload and validation pipeline
+
+- [ ] **P3-01** `datasets` row + blob storage (local `data/uploads/{workspace}/{datasetId}.csv` behind `IFileStore`; S3-compatible later) with checksum.
+- [ ] **P3-02** `POST /api/v2/datasets` — multipart, **20 MB** limit, `.csv` only (415 otherwise), 413 for oversize, returns `202 {datasetId, status: "queued"}`.
+- [ ] **P3-03** Background worker (`BackgroundService` + in-process channel queue; DB row is the source of truth) that moves a dataset through `queued → validating → validated|invalid → processing → processed|failed`.
+- [ ] **P3-04** Validation check engine: required columns, dtypes, numeric ranges (mirror `WeatherFeaturesValidator`), missing-value ratio, duplicate timestamps, timezone assumption, unit sanity, min row count, time gaps, unparseable dates. Each check emits `{code, severity, message, fixHint, affectedRows, sampleRows}`.
+- [ ] **P3-05** Surface CSV defaults as a check (`defaulted` severity) so a file that silently defaults humidity/cloud/wind cannot pass unnoticed.
+- [ ] **P3-06** `GET /api/v2/datasets/{id}` — status, progress, checks[], counts, error summary.
+- [ ] **P3-07** `GET /api/v2/datasets/{id}/preview?rows=20` — parsed preview for the "Review data checks" step.
+- [ ] **P3-08** `POST /api/v2/datasets/{id}/process` — persist readings, run the fleet audit, store predictions; refuse unless `validated`.
+- [ ] **P3-09** `GET /api/v2/datasets` (paged) and `DELETE /api/v2/datasets/{id}` (soft delete + blob removal).
+- [ ] **P3-10** `POST /api/v2/datasets/{id}/reprocess` for changed algorithm.
+- [ ] **P3-11** Keep `POST /api/v2/audits` working unchanged (legacy sync path) and mark it deprecated in the spec with a pointer to `/datasets`.
+- [ ] **P3-12** Tests: valid file, missing required column, bad date, oversize, wrong extension, duplicate timestamps, worker state machine, idempotent reprocess.
+
+## Phase 4 — Dashboard analytics
+
+- [ ] **P4-01** Define and document the **soiling ratio** formula (per D1-a): `soilingRatio = clamp01(1 - PR)` over weather-corrected expected output, per panel per day, with a minimum-readings guard; write the formula, its assumptions and its failure modes into the code and into `docs/api/frontend-endpoints.md`.
+- [ ] **P4-02** Materialise `daily_panel_soiling(workspace_id, panel_id, date, pr, soiling_ratio, readings, confidence)` in the processing worker; backfill job for existing datasets.
+- [ ] **P4-03** `GET /api/v2/analytics/kpis` — `totalPanels`, `averageSoilingRatio`, `panelsRequiringCleaning`, `fleetPerformanceRatio`, `energyLostKwh`, `lastUpdated`, each with a `delta` vs. the previous period.
+- [ ] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart.
+- [ ] **P4-05** `GET /api/v2/analytics/distribution?feature=&bins=` — histogram for irradiation / module temperature / hour of day.
+- [ ] **P4-06** `GET /api/v2/analytics/quartiles?features=` — box-plot stats (min, q1, median, q3, max, outliers[]).
+- [ ] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap.
+- [ ] **P4-08** `GET /api/v2/analytics/scatter?x=&y=&maxPoints=1000` — down-sampled points (deterministic sampling, documented).
+- [ ] **P4-09** Cache analytics per (workspace, dataset, range) for 60 s; add the composite indexes the queries need.
+- [ ] **P4-10** Tests: empty workspace, single panel, known fixture producing a hand-computed soiling ratio, correlation matrix symmetry.
+
+## Phase 5 — Cleaning recommendations
+
+- [ ] **P5-01** `CleaningPolicy` in `SolarX.Domain`: priority score from soiling ratio, loss %, trend slope (getting worse faster = higher), days since last clean, and recoverable energy; thresholds documented and unit-tested.
+- [ ] **P5-02** `GET /api/v2/recommendations/cleaning` — ranked panels with `{panelId, inverterKey, soilingRatio, lossPercent, trend, priority, reason, recoverableKwh, estimatedSaving, lastCleanedAt}`.
+- [ ] **P5-03** `POST /api/v2/recommendations/cleaning/{panelId}/acknowledge` — mark cleaned at a date, reset the counter, keep history.
+- [ ] **P5-04** `GET /api/v2/recommendations/cleaning/history?panelId=` — cleaning log.
+- [ ] **P5-08** Tests: ranking order on a fixture, acknowledge resets the score, toggles suppress notifications, threshold boundary (equal vs. below).
+
+## Phase 6 — Models and settings
+
+- [ ] **P6-01** `workspace_settings.activeModelId` + `GET /api/v2/workspaces/current/model`, `PUT /api/v2/workspaces/current/model` (validated against `ModelCatalog`).
+- [ ] **P6-02** `GET /api/v2/models` gains `activeForWorkspace` (additive, v2-safe) so the Model evaluation screen can show "configured" vs. "awaiting".
+- [ ] **P6-03** `GET /api/v2/workspaces/current/evaluation` — metrics for the workspace's own processed dataset (MAE/RMSE/R² computed over stored predictions vs. actual), plus the static benchmark table for reference.
+- [ ] **P6-04** `GET /api/v2/settings/profile` + `PUT /api/v2/settings/profile` (display name, email with uniqueness check and **no** verification step, timezone, locale).
+- [ ] **P6-06** `GET /api/v2/workspaces/current` returns `{ id, name, isDemo, plan, panelCount, createdAt }` for the Settings workspace card.
+- [ ] **P6-07** Tests: setting a bad model id, duplicate email → 409, settings persist per user vs. per workspace.
+
+## Phase 7 — Frontend wiring, hardening, delivery
+
+- [ ] **P7-01** Add `react-router-dom`, an `AuthContext` (token in memory + refresh in httpOnly cookie or localStorage, decided), and protected routes.
+- [ ] **P7-02** Build Login / Sign up screens matching all states in the Figma file; map API error codes to the designed error states. (Forgot password / reset: cancelled, no mail.)
+- [ ] **P7-03** Upload wizard: select → upload (progress) → checks table → process → predictions, driven by dataset status polling (2 s while active, stop on terminal).
+- [ ] **P7-04** Dashboard with real charts (`recharts` recommended) for KPIs, soiling trend, histograms, box plots, correlation heatmap, scatter.
+- [ ] **P7-05** Cleaning recommendation screen + acknowledge flow.
+- [ ] **P7-06** Model evaluation and Settings screens.
+- [ ] **P7-07** Flip `[Authorize]` on the existing v2 endpoints and update `frontend/src/services/solarApi.js` (attach token, handle 401 → refresh → retry once).
+- [ ] **P7-08** Implement the state-mapping table from `docs/api/frontend-endpoints.md` (every designed state reachable from a real API response).
+- [ ] **P7-09** Playwright e2e: sign up → seeded demo workspace → upload a bad CSV → fix → process → dashboard → cleaning recommendation.
+- [ ] **P7-10** Deployment: Dockerfile(s) + compose (api, python, postgres), migrations on start behind a flag, `/health/ready` gating, secrets from env.
+- [ ] **P7-11** Observability: structured logs with a request id, latency metrics per endpoint, an error-rate panel.
+- [ ] **P7-12** Publish the API docs (Apidog + a hosted OpenAPI link) and hand `docs/api/frontend-endpoints.md` to the frontend team.
+
+---
+
+## Cancelled by the user's decisions (10 Dec 2026) — do not rebuild
+
+| ID | Was | Why |
+|---|---|---|
+| P5-05 | Threshold evaluation job creating notifications | Notification preferences cancelled |
+| P5-06 | `GET /notifications`, mark read / read-all | Same |
+| P5-07 | Email delivery of alerts | Same, plus no mail |
+| P6-05 | `GET/PUT /settings/notifications` | Same |
+| P1-07 | `POST /auth/password-reset-request` + admin approval | The user overrode the safeguard: reset is one unauthenticated call (see P1-08) |
+
+Also cancelled, not a task ID: OTP/2FA and email verification (`D2b`), the mail integration (`D4`), and the two prototype preview links *Preview save error and recovery* / *Preview input validation example* (`D7`). Save-error handling itself stays. Password reset is a single anonymous endpoint (P1-08) by the user's explicit decision; the approval step (P1-07) was dropped at his request. It is demo-only and flagged for revisit before real users.
+
+## Later / not scheduled
+
+- Multi-plant switching and per-plant dashboards.
+- Role-based access (owner / analyst / viewer) — schema already carries `workspace_members.role`.
+- Export (CSV/PDF) of audits and cleaning plans.
+- Live weather ingestion into the dashboard (Open-Meteo forecast is available today; on-site sensor ingestion is not).
+- Mobile app / push notifications.
