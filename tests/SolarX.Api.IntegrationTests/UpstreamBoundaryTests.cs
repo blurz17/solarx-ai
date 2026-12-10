@@ -83,7 +83,7 @@ public sealed class UpstreamBoundaryTests
         // simulated timeout. This covers the per-attempt timeout behaviour
         // without waiting on the real clock.
         var fakeHandler = new TimeoutSimulatingHandler();
-        using var httpClient = new HttpClient(fakeHandler);
+        using var httpClient = new HttpClient(fakeHandler) { BaseAddress = new Uri("http://python") };
         var client = new PythonAiInferenceClient(httpClient);
 
         var request = new AiInferenceRequest(
