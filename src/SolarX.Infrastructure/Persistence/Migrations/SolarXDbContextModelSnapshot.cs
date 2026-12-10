@@ -890,6 +890,64 @@ namespace SolarX.Infrastructure.Persistence.Migrations
                     b.ToTable("readings", (string)null);
                 });
 
+            modelBuilder.Entity("SolarX.Domain.Soiling.DailyPanelSoiling", b =>
+                {
+                    b.Property<Guid>("WorkspaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("workspace_id");
+
+                    b.Property<Guid>("PanelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("panel_id");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<double>("ActualKwh")
+                        .HasColumnType("double precision")
+                        .HasColumnName("actual_kwh");
+
+                    b.Property<DateTimeOffset>("ComputedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("computed_at");
+
+                    b.Property<double>("Confidence")
+                        .HasColumnType("double precision")
+                        .HasColumnName("confidence");
+
+                    b.Property<double>("ExpectedKwh")
+                        .HasColumnType("double precision")
+                        .HasColumnName("expected_kwh");
+
+                    b.Property<Guid>("InverterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("inverter_id");
+
+                    b.Property<double>("Pr")
+                        .HasColumnType("double precision")
+                        .HasColumnName("pr");
+
+                    b.Property<int>("Readings")
+                        .HasColumnType("integer")
+                        .HasColumnName("readings");
+
+                    b.Property<double>("SoilingRatio")
+                        .HasColumnType("double precision")
+                        .HasColumnName("soiling_ratio");
+
+                    b.Property<bool>("Suspect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("suspect");
+
+                    b.HasKey("WorkspaceId", "PanelId", "Date");
+
+                    b.HasIndex("WorkspaceId", "Date")
+                        .HasDatabaseName("ix_daily_panel_soiling_workspace_date");
+
+                    b.ToTable("daily_panel_soiling", (string)null);
+                });
+
             modelBuilder.Entity("SolarX.Domain.Audit.Audit", b =>
                 {
                     b.HasOne("SolarX.Domain.Identity.User", null)

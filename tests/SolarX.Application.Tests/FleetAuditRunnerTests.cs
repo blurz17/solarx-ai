@@ -144,4 +144,50 @@ public sealed class FleetAuditRunnerTests
         result.Value.Inverters.Should().ContainSingle(i => i.PlantId == "4136001");
         result.Value.Summary.ActiveReadings.Should().Be(1);
     }
+
+    [Fact]
+    public async Task ExpectedPowerPerReadingAsync_ReturnsExpectedPowerForDaytimeReadingsOnly()
+    {
+        var client = Substitute.For<IAiInferenceClient>();
+        client.InferAsync(Arg.Any<AiInferenceRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new AiInferenceResult([100.0, 200.0], new Dictionary<string, IReadOnlyList<double>>()));
+
+        var runner = new FleetAuditRunner(client);
+        var readings = new[]
+        {
+            Reading("A", 90, irradiation: 0.8),   // daytime
+            Reading("B", 0, irradiation: 0.01),    // night — excluded
+            Reading("C", 80, irradiation: 0.6),    // daytime
+        };
+
+        var powers = await runner.ExpectedPowerPerReadingAsync(readings, null, null);
+
+        powers.Should().Equal([100.0, 200.0]); // aligned to daytime readings A, C
+    }
+
+    [Fact]
+    public async Task ExpectedPowerPerReadingAsync_ClipsExpectedPowerToAtLeastOneKilowatt()
+    {
+        var client = Substitute.For<IAiInferenceClient>();
+        client.InferAsync(Arg.Any<AiInferenceRequest>(), Arg.Any<CancellationToken>())
+            .Returns(new AiInferenceResult([0.4], new Dictionary<string, IReadOnlyList<double>>()));
+
+        var runner = new FleetAuditRunner(client);
+
+        var powers = await runner.ExpectedPowerPerReadingAsync(
+            [Reading("A", 5, irradiation: 0.8)], null, null);
+
+        powers.Should().Equal([1.0]);
+    }
+
+    [Fact]
+    public async Task ExpectedPowerPerReadingAsync_ReturnsEmpty_WhenNoDaylightRows()
+    {
+        var runner = new FleetAuditRunner(Substitute.For<IAiInferenceClient>());
+
+        var powers = await runner.ExpectedPowerPerReadingAsync(
+            [Reading("A", 100, irradiation: 0.01)], null, null);
+
+        powers.Should().BeEmpty();
+    }
 }

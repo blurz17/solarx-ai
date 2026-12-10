@@ -18,66 +18,31 @@ public sealed class FleetAuditRunner(IAiInferenceClient inferenceClient)
         string? plantId,
         CancellationToken cancellationToken = default)
     {
-        var algorithm = ModelCatalog.FindById(algorithmId);
-        if (algorithm is null)
-        {
-            if (!string.IsNullOrWhiteSpace(algorithmId))
-            {
-                return Result<FleetAudit>.Fail(
-                    Error.Validation("algorithm", $"Unknown algorithm '{algorithmId}'."));
-            }
-
-            algorithm = ModelCatalog.Default;
-        }
-
+        // The legacy audit reports the plants present in the (already filtered)
+        // dataset, so a plant filter narrows this list to the selected plant.
         var filtered = string.IsNullOrWhiteSpace(plantId)
             ? readings
             : readings.Where(r => string.Equals(r.PlantId, plantId, StringComparison.Ordinal)).ToList();
 
-        // The legacy audit reports the plants present in the (already filtered)
-        // dataset, so a plant filter narrows this list to the selected plant.
         var availablePlants = filtered
             .Select(r => r.PlantId)
             .Distinct(StringComparer.Ordinal)
             .OrderBy(p => p, StringComparer.Ordinal)
             .ToList();
 
-        var active = filtered
-            .Where(r => r.Irradiation >= LossPolicy.StandbyIrradiationThreshold)
-            .ToList();
-
-        if (active.Count == 0)
+        var powers = await ComputeExpectedPowersAsync(filtered, algorithmId, cancellationToken);
+        if (!powers.IsSuccess)
         {
-            return Result<FleetAudit>.Fail(
-                Error.BadRequest("No active daylight rows (IRRADIATION >= 0.05) found in dataset."));
+            return Result<FleetAudit>.Fail(powers.Error!);
         }
 
-        var features = active
-            .Select(r => EngineeredFeatures.FromRaw(
-                r.Irradiation,
-                r.AmbientTemperature,
-                r.ModuleTemperature,
-                r.RelativeHumidity,
-                r.CloudCover,
-                r.WindSpeed,
-                r.Time.Hour))
-            .ToList();
-
-        var inference = await inferenceClient.InferAsync(
-            new AiInferenceRequest(algorithm.PythonKey, IncludeAll: false, features),
-            cancellationToken);
-
-        if (inference.Predictions.Count != active.Count)
-        {
-            return Result<FleetAudit>.Fail(
-                Error.Upstream("The inference service returned an unexpected number of predictions."));
-        }
+        var (active, expectedPowers) = powers.Value;
 
         var rows = new List<AuditRow>(active.Count);
         for (var i = 0; i < active.Count; i++)
         {
             var reading = active[i];
-            var expected = Math.Max(1.0, inference.Predictions[i]);
+            var expected = expectedPowers[i];
             rows.Add(new AuditRow(reading, expected, expected - reading.AcPower, reading.AcPower / expected));
         }
 
@@ -145,11 +110,88 @@ public sealed class FleetAuditRunner(IAiInferenceClient inferenceClient)
             critical);
 
         return Result<FleetAudit>.Ok(new FleetAudit(
-            algorithm,
+            ModelCatalog.FindById(algorithmId) ?? ModelCatalog.Default,
             availablePlants,
             summary,
             inverters,
             dailyTrend));
+    }
+
+    /// <summary>
+    /// Returns the weather-corrected expected AC power (kW) for each daytime
+    /// reading, in the same order as the daytime readings. Used by the soiling
+    /// ratio derivation (P4-02) which needs per-reading expected power.
+    /// </summary>
+    public async Task<IReadOnlyList<double>> ExpectedPowerPerReadingAsync(
+        IReadOnlyList<AuditReading> readings,
+        string? algorithmId,
+        string? plantId,
+        CancellationToken cancellationToken = default)
+    {
+        var powers = await ComputeExpectedPowersAsync(readings, algorithmId, cancellationToken);
+        if (!powers.IsSuccess)
+        {
+            return [];
+        }
+
+        return powers.Value.ExpectedPowers;
+    }
+
+    /// <summary>
+    /// Filters to the plant-scoped daytime readings and runs a single inference
+    /// to obtain the weather-corrected expected power for each active reading.
+    /// </summary>
+    private async Task<Result<(IReadOnlyList<AuditReading> Active, IReadOnlyList<double> ExpectedPowers)>>
+        ComputeExpectedPowersAsync(
+            IReadOnlyList<AuditReading> readings,
+            string? algorithmId,
+            CancellationToken cancellationToken)
+    {
+        var algorithm = ModelCatalog.FindById(algorithmId);
+        if (algorithm is null)
+        {
+            if (!string.IsNullOrWhiteSpace(algorithmId))
+            {
+                return Result<(IReadOnlyList<AuditReading>, IReadOnlyList<double>)>.Fail(
+                    Error.Validation("algorithm", $"Unknown algorithm '{algorithmId}'."));
+            }
+
+            algorithm = ModelCatalog.Default;
+        }
+
+        var active = readings
+            .Where(r => r.Irradiation >= LossPolicy.StandbyIrradiationThreshold)
+            .ToList();
+
+        if (active.Count == 0)
+        {
+            return Result<(IReadOnlyList<AuditReading>, IReadOnlyList<double>)>.Fail(
+                Error.BadRequest("No active daylight rows (IRRADIATION >= 0.05) found in dataset."));
+        }
+
+        var features = active
+            .Select(r => EngineeredFeatures.FromRaw(
+                r.Irradiation,
+                r.AmbientTemperature,
+                r.ModuleTemperature,
+                r.RelativeHumidity,
+                r.CloudCover,
+                r.WindSpeed,
+                r.Time.Hour))
+            .ToList();
+
+        var inference = await inferenceClient.InferAsync(
+            new AiInferenceRequest(algorithm.PythonKey, IncludeAll: false, features),
+            cancellationToken);
+
+        if (inference.Predictions.Count != active.Count)
+        {
+            return Result<(IReadOnlyList<AuditReading>, IReadOnlyList<double>)>.Fail(
+                Error.Upstream("The inference service returned an unexpected number of predictions."));
+        }
+
+        var expectedPowers = inference.Predictions.Select(p => Math.Max(1.0, p)).ToList();
+        return Result<(IReadOnlyList<AuditReading>, IReadOnlyList<double>)>.Ok((active, expectedPowers));
     }
 
     private sealed record AuditRow(AuditReading Reading, double Expected, double Loss, double PerformanceRatio);

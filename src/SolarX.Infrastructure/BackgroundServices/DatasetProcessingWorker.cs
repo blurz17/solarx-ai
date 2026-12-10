@@ -8,9 +8,11 @@ using SolarX.Application.Audits;
 using SolarX.Application.Datasets;
 using SolarX.Domain.Audit;
 using SolarX.Domain.Datasets;
+using SolarX.Domain.Loss;
 using SolarX.Domain.Plants;
 using SolarX.Domain.Predictions;
 using SolarX.Domain.Readings;
+using SolarX.Domain.Soiling;
 using SolarX.Infrastructure.Persistence;
 
 namespace SolarX.Infrastructure.BackgroundServices;
@@ -31,6 +33,9 @@ public sealed class DatasetProcessingWorker(
         await using var scope = scopeFactory.CreateAsyncScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<SolarXDbContext>();
         await RecoverAsync(dbContext, stoppingToken);
+
+        // Backfill soiling for datasets processed before this feature existed.
+        await BackfillAsync(dbContext, scope.ServiceProvider, stoppingToken);
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -209,6 +214,7 @@ public sealed class DatasetProcessingWorker(
         var now = clock.UtcNow;
         var plantMap = new Dictionary<string, Guid>();
         var inverterMap = new Dictionary<(string PlantId, string SourceKey), Guid>();
+        var panelMap = new Dictionary<(string PlantId, string SourceKey), (Guid PanelId, Guid InverterId)>();
         var readingEntities = new List<Reading>(readings.Count);
 
         foreach (var reading in readings)
@@ -236,6 +242,9 @@ public sealed class DatasetProcessingWorker(
                 inverterId = Guid.NewGuid();
                 inverterMap[inverterKey] = inverterId;
 
+                var panelId = Guid.NewGuid();
+                panelMap[inverterKey] = (panelId, inverterId);
+
                 await inverterRepository.AddAsync(new Inverter
                 {
                     Id = inverterId,
@@ -248,7 +257,7 @@ public sealed class DatasetProcessingWorker(
 
                 await dbContext.Panels.AddAsync(new Panel
                 {
-                    Id = Guid.NewGuid(),
+                    Id = panelId,
                     InverterId = inverterId,
                     Name = $"Panel {reading.SourceKey}",
                     PanelCount = 1,
@@ -278,6 +287,11 @@ public sealed class DatasetProcessingWorker(
 
         await readingRepository.AddRangeAsync(readingEntities, cancellationToken);
         await dbContext.SaveChangesAsync(cancellationToken);
+
+        // Materialise per-panel-per-day soiling (P4-02). Non-fatal: a soiling
+        // derivation problem must not prevent a dataset from being processed.
+        await ComputeAndPersistSoilingAsync(
+            services, dbContext, dataset, readings, panelMap, cancellationToken);
 
         dataset.Progress = 0.5;
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -343,6 +357,154 @@ public sealed class DatasetProcessingWorker(
 
         logger.LogInformation("Dataset {DatasetId} processed ({ReadingCount} readings, {InverterCount} inverters).",
             dataset.Id, readingEntities.Count, audit.Inverters.Count);
+    }
+
+    // ── P4-02: soiling materialisation ──
+    private async Task ComputeAndPersistSoilingAsync(
+        IServiceProvider services,
+        SolarXDbContext dbContext,
+        Dataset dataset,
+        IReadOnlyList<AuditReading> readings,
+        IReadOnlyDictionary<(string PlantId, string SourceKey), (Guid PanelId, Guid InverterId)> panelMap,
+        CancellationToken cancellationToken)
+    {
+        var daytime = readings.Where(r => r.Irradiation >= LossPolicy.StandbyIrradiationThreshold).ToList();
+        if (daytime.Count == 0)
+        {
+            return;
+        }
+
+        var auditRunner = services.GetRequiredService<FleetAuditRunner>();
+        var clock = services.GetRequiredService<IClock>();
+
+        var expectedPowers = await auditRunner.ExpectedPowerPerReadingAsync(
+            daytime, dataset.Algorithm, null, cancellationToken);
+        if (expectedPowers.Count != daytime.Count)
+        {
+            logger.LogWarning("Dataset {DatasetId}: expected-power count mismatch, skipping soiling.", dataset.Id);
+            return;
+        }
+
+        // Skip rows already materialised (idempotent backfill / reprocess).
+        var existing = await dbContext.DailyPanelSoilings
+            .Where(s => s.WorkspaceId == dataset.WorkspaceId)
+            .Select(s => new { s.PanelId, s.Date })
+            .ToListAsync(cancellationToken);
+        var existingKeys = new HashSet<(Guid, DateOnly)>(
+            existing.Select(e => (e.PanelId, e.Date)));
+
+        var now = clock.UtcNow;
+        var rows = new List<DailyPanelSoiling>();
+
+        var enriched = daytime.Zip(expectedPowers, (reading, expectedKw) =>
+        {
+            var hasMap = panelMap.TryGetValue((reading.PlantId, reading.SourceKey), out var map);
+            return new { Reading = reading, ExpectedKw = expectedKw, HasMap = hasMap, Map = map };
+        });
+
+        var byDay = enriched
+            .Where(x => x.HasMap)
+            .GroupBy(x => (x.Map.PanelId, x.Map.InverterId, Date: DateOnly.FromDateTime(x.Reading.Time)));
+
+        foreach (var group in byDay)
+        {
+            if (existingKeys.Contains((group.Key.PanelId, group.Key.Date))) continue;
+
+            var items = group.ToList();
+            var soilingReadings = items.Select(x => new SoilingReading(
+                x.Reading.Time,
+                x.Reading.Irradiation,
+                x.Reading.AcPower,
+                x.ExpectedKw,
+                x.Reading.CloudCover)).ToList();
+
+            var result = SoilingPolicy.Compute(soilingReadings, group.Key.Date);
+
+            rows.Add(new DailyPanelSoiling
+            {
+                WorkspaceId = dataset.WorkspaceId,
+                PanelId = group.Key.PanelId,
+                InverterId = group.Key.InverterId,
+                Date = group.Key.Date,
+                Readings = result.DaytimeReadings,
+                ExpectedKwh = result.ExpectedKwh,
+                ActualKwh = result.ActualKwh,
+                Pr = result.Pr,
+                SoilingRatio = result.SoilingRatio,
+                Confidence = result.Confidence,
+                Suspect = result.Suspect,
+                ComputedAt = now,
+            });
+        }
+
+        if (rows.Count == 0)
+        {
+            return;
+        }
+
+        dbContext.DailyPanelSoilings.AddRange(rows);
+        await dbContext.SaveChangesAsync(cancellationToken);
+        logger.LogInformation("Dataset {DatasetId}: materialised {RowCount} daily soiling rows.",
+            dataset.Id, rows.Count);
+    }
+
+    /// <summary>
+    /// Backfills <see cref="DailyPanelSoiling"/> for datasets processed before this
+    /// feature existed (e.g. the seeded demo dataset). Idempotent: rows already
+    /// materialised are skipped.
+    /// </summary>
+    private async Task BackfillAsync(SolarXDbContext dbContext, IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var processedDatasets = await dbContext.Datasets
+            .Where(d => d.Status == "processed")
+            .OrderBy(d => d.CreatedAt)
+            .ToListAsync(cancellationToken);
+        if (processedDatasets.Count == 0)
+        {
+            return;
+        }
+
+        var fileStore = services.GetRequiredService<IFileStore>();
+        var csvReader = services.GetRequiredService<ICsvAuditReader>();
+
+        // Rebuild the (csv plant id, source key) → (panel, inverter) lookup from
+        // already-ingested plants/inverters/panels. Plant.Name is "Plant <csv id>".
+        var plants = await dbContext.Plants.ToListAsync(cancellationToken);
+        var plantStringById = plants.ToDictionary(
+            p => p.Id,
+            p => p.Name.Length > 6 ? p.Name[6..] : p.Name);
+        var inverters = await dbContext.Inverters.ToListAsync(cancellationToken);
+        var panels = await dbContext.Panels.ToListAsync(cancellationToken);
+        var panelIdByInverter = panels.ToDictionary(p => p.InverterId, p => p.Id);
+
+        var panelMap = new Dictionary<(string PlantId, string SourceKey), (Guid PanelId, Guid InverterId)>();
+        foreach (var inverter in inverters)
+        {
+            if (!plantStringById.TryGetValue(inverter.PlantId, out var plantString)) continue;
+            if (!panelIdByInverter.TryGetValue(inverter.Id, out var panelId)) continue;
+            panelMap[(plantString, inverter.SourceKey)] = (panelId, inverter.Id);
+        }
+
+        foreach (var dataset in processedDatasets)
+        {
+            if (cancellationToken.IsCancellationRequested) break;
+
+            await ComputeAndPersistSoilingAsync(
+                services, dbContext, dataset,
+                await ReadDatasetReadingsAsync(fileStore, csvReader, dataset, cancellationToken),
+                panelMap, cancellationToken);
+        }
+    }
+
+    private static async Task<IReadOnlyList<AuditReading>> ReadDatasetReadingsAsync(
+        IFileStore fileStore,
+        ICsvAuditReader csvReader,
+        Dataset dataset,
+        CancellationToken cancellationToken)
+    {
+        await using var stream = await fileStore.OpenReadAsync(dataset.WorkspaceId, dataset.Id, cancellationToken);
+        if (stream is null) return [];
+        return await csvReader.ReadAsync(stream, cancellationToken);
     }
 
     private async Task MarkFailedAsync(SolarXDbContext dbContext, Guid datasetId, string errorMessage, CancellationToken cancellationToken)
