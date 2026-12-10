@@ -272,7 +272,8 @@ public sealed class DatasetProcessingWorker(
                 PlantId = plantId,
                 InverterId = inverterMap[inverterKey],
                 SourceKey = reading.SourceKey,
-                Timestamp = new DateTimeOffset(reading.Time),
+                Timestamp = new DateTimeOffset(
+                    DateTime.SpecifyKind(reading.Time, DateTimeKind.Utc), TimeSpan.Zero),
                 AcPowerKw = reading.AcPower,
                 Irradiation = reading.Irradiation,
                 AmbientTemperature = reading.AmbientTemperature,
