@@ -7,6 +7,7 @@ using Microsoft.Extensions.Options;
 using Polly;
 using SolarX.Application.Abstractions;
 using SolarX.Application.Common;
+using SolarX.Application.Workspaces;
 using SolarX.Infrastructure.Ai;
 using SolarX.Infrastructure.Auth;
 using SolarX.Infrastructure.Csv;
@@ -48,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
         services.AddScoped<IWorkspaceRepository, WorkspaceRepository>();
         services.AddScoped<IPlantRepository, PlantRepository>();
+        services.AddScoped<IInverterRepository, InverterRepository>();
         services.AddScoped<IDatasetRepository, DatasetRepository>();
         services.AddScoped<IAuditRepository, AuditRepository>();
         services.AddScoped<IReadingRepository, ReadingRepository>();
@@ -56,6 +58,7 @@ public static class DependencyInjection
         services.AddScoped<IUserSettingRepository, UserSettingRepository>();
         services.AddScoped<IWorkspaceSettingRepository, WorkspaceSettingRepository>();
         services.AddScoped<IUnitOfWork, UnitOfWork>();
+        services.AddScoped<WorkspaceHandler>();
         services.AddSingleton<IPasswordHasher, IdentityPasswordHasher>();
 
         services.AddSingleton<IRateLimitStore, InMemoryRateLimitStore>();
