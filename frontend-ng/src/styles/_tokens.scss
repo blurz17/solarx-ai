@@ -1,3 +1,5 @@
+@use 'sass:map';
+
 $sc-color-tokens: (
   green-900: #173F35,
   green-700: #2B5D4C,
@@ -24,9 +26,28 @@ $sc-color-tokens: (
 );
 
 :root {
-  @each $name, $value in $sc-color-tokens {
-    --sc-#{$name}: #{$value};
-  }
+  --sc-green-900: #{map.get($sc-color-tokens, green-900)};
+  --sc-green-700: #{map.get($sc-color-tokens, green-700)};
+  --sc-green-500: #{map.get($sc-color-tokens, green-500)};
+  --sc-green-300: #{map.get($sc-color-tokens, green-300)};
+  --sc-mint: #{map.get($sc-color-tokens, mint)};
+  --sc-gold: #{map.get($sc-color-tokens, 'gold')};
+  --sc-text-primary: #{map.get($sc-color-tokens, text-primary)};
+  --sc-text-secondary: #{map.get($sc-color-tokens, text-secondary)};
+  --sc-bg-app: #{map.get($sc-color-tokens, bg-app)};
+  --sc-bg-surface: #{map.get($sc-color-tokens, bg-surface)};
+  --sc-input-border: #{map.get($sc-color-tokens, input-border)};
+  --sc-nav-active: #{map.get($sc-color-tokens, nav-active)};
+  --sc-band-urgent: #{map.get($sc-color-tokens, band-urgent)};
+  --sc-band-soon: #{map.get($sc-color-tokens, band-soon)};
+  --sc-band-monitor: #{map.get($sc-color-tokens, band-monitor)};
+  --sc-band-ok: #{map.get($sc-color-tokens, band-ok)};
+  --sc-chart-1: #{map.get($sc-color-tokens, chart-1)};
+  --sc-chart-2: #{map.get($sc-color-tokens, chart-2)};
+  --sc-chart-3: #{map.get($sc-color-tokens, chart-3)};
+  --sc-chart-4: #{map.get($sc-color-tokens, chart-4)};
+  --sc-chart-grid: #{map.get($sc-color-tokens, chart-grid)};
+  --sc-chart-axis: #{map.get($sc-color-tokens, chart-axis)};
 }
 
 $sc-font-family: Inter, system-ui, sans-serif;
