@@ -8,13 +8,13 @@
 
 ## TODO
 
-- [ ] **F8-01** `features/cleaning/cleaning-store.ts`: list resource + acknowledge action (optimistic removal, rollback on error) + history resource; band filter + sort signals (priority default).
-- [ ] **F8-02** Summary chips row: URGENT / SOON / MONITOR / OK counts + "Recoverable: X kWh" (summary.totalRecoverableKwh); chips double as filters (active = filled).
-- [ ] **F8-03** Ranked list: row per recommendation — band chip (token color per band), panelId (mono font), inverterKey, plantName, soiling %, loss %, trend arrow (trend sign), priority bar (0..1 scale of `priority`), reason (truncated, title attr for full), recoverableKwh, acknowledge button. Desktop table → tablet/mobile card list.
-- [ ] **F8-04** Acknowledge dialog: "Mark panel as cleaned" — cleanedAt date input (default today, `yyyy-MM-dd`), optional note textarea; confirm → POST acknowledge → row removed + inline "Panel marked as cleaned."; cancel closes.
-- [ ] **F8-05** History page `/cleaning/history`: sc-table (panelId, cleanedAt, note, by, soilingRatioBefore); optional panelId query filter.
-- [ ] **F8-06** Empty state: "No recommendations yet — process a dataset first." + CTA → /upload.
-- [ ] **F8-07** Sorting: dropdown (priority | soiling ratio | recoverable kWh), client-side re-order (data already ranked by priority server-side).
-- [ ] **F8-08** Cleaning page spec: list render from fixture, filter by band, acknowledge flow (POST asserted + optimistic removal), empty state.
+- [x] **F8-01** Typed cleaning service and signal store for recommendations, history, filters, stable sorting, loading/saving and API errors; list requests default to limit=200, API summaries are retained, and acknowledge rollback is followed by an authoritative refresh on success.
+- [x] **F8-02** Accessible summary chips show server URGENT / SOON / MONITOR / OK counts and total recoverable kWh; All clears the band filter. Bands use only the green token ramp and explicit labels.
+- [x] **F8-03** Responsive ranked recommendation table/cards render the contract fields; trend direction is described by sign, reasons remain fully available, and priority is visualized on the server's 0–100 scale.
+- [x] **F8-04** Accessible acknowledge dialog defaults to today's `yyyy-MM-dd`, accepts an optional note, blocks duplicate submits, preserves form/error on failure, and announces success after refresh.
+- [x] **F8-05** `/cleaning/history` renders the typed history response with nullable values and an opaque string panel ID filter, plus loading, empty, retry and API error states.
+- [x] **F8-06** Successful empty recommendations show honest API-grounded copy and an upload CTA; no dataset-processing status is inferred.
+- [x] **F8-07** Labelled priority, soiling ratio and recoverable kWh sort control orders descending with stable tie ordering.
+- [x] **F8-08** Cleaning routes are lazy-loaded, navigation and cross-links are wired, and focused deterministic tests cover endpoint queries, UI states, filtering, sorting, acknowledge rollback/refresh and nullable history fields.
 
 **Phase exit:** full CRUD-shaped flow works against a processed demo dataset.

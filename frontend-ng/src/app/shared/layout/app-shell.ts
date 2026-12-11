@@ -43,6 +43,7 @@ export class AppShellComponent {
     { path: '/dashboard', label: 'Dashboard' },
     { path: '/upload', label: 'Upload dataset' },
     { path: '/models', label: 'Model evaluation' },
+    { path: '/cleaning', label: 'Cleaning recommendations' },
     { path: '/predictions', label: 'Predictions' },
     { path: '/settings', label: 'Settings' },
   ];
