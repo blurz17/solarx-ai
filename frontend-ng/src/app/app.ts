@@ -6,7 +6,6 @@ import { RouterOutlet } from '@angular/router';
   imports: [RouterOutlet],
   selector: 'sc-root',
   standalone: true,
-  styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class AppComponent {
