@@ -21,8 +21,8 @@
 - [x] **F1-06** `core/http/api-config.ts`: `API_BASE_URL` injection token, default `http://localhost:8000`, overridable per environment; `apiUrl(path)` helper joining `/api/v2`.
 - [x] **F1-07** `core/http/problem-details.ts`: `ApiError` model + parser per `plans/04-architecture.md` §4 (title mapping, status-derived fallback codes, `Retry-After`, network failure). Spec: `problem-details.spec.ts` — 10+ cases (all codes, 429 header, network, missing title, validation map).
 - [x] **F1-08** `core/http/api-client.ts`: typed wrapper over `HttpClient` (`get/post/put/del`) mapping errors through the parser to a typed `Result<T>`-like shape (throwing `ApiError` for catchError flows). Spec: `api-client.spec.ts` with `HttpTestingController`.
-- [ ] **F1-09** `core/auth/auth-store.ts`: signals `accessToken`, `refreshToken`, `user`, `sessionStatus`; `setSession`, `clearSession` persisting to `localStorage` (key `sc.session`), `restore()` on creation. Spec: set/clear/restore + localStorage cleared key.
-- [ ] **F1-10** `core/util/date-time.ts` + `number-format.ts`: `formatDate(yyyy-MM-dd)`, `formatDateTime(iso)`, `formatKw`/`formatKwh`/`formatPercent`/`formatRatio`, `formatInt` with thousands separators. Specs for each.
+- [x] **F1-09** `core/auth/auth-store.ts`: signals `accessToken`, `refreshToken`, `user`, `sessionStatus`; `setSession`, `clearSession` persisting to `localStorage` (key `sc.session`), `restore()` on creation. Spec: set/clear/restore + localStorage cleared key.
+- [x] **F1-10** `core/util/date-time.ts` + `number-format.ts`: `formatDate(yyyy-MM-dd)`, `formatDateTime(iso)`, `formatKw`/`formatKwh`/`formatPercent`/`formatRatio`, `formatInt` with thousands separators. Specs for each.
 - [ ] **F1-11** `app.routes.ts` skeleton: empty routes with `authGuard`/`inverseAuthGuard` placeholders + redirect logic per 02-screen-flow §1; `provideRouter(routes, withComponentInputBinding())` in `app.config.ts`; `provideHttpClient(withInterceptors([]))` + `provideAnimations` (or nothing — zoneless needs no animations module; check).
 
 ### Tooling
