@@ -165,8 +165,15 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
 
         // Perfectly correlated: acPower = 100 * irradiation. Readings ordered by
         // timestamp; Pearson(irradiation, acPower) = 1.
+        //
+        // Use explicit from/to dates so the test does not depend on wall-clock
+        // time: the default window is [UtcNow-29d, UtcNow], and near UTC
+        // midnight some seeded readings fall on the next UTC day, outside the
+        // window, leaving too few points for a meaningful correlation.
         await using var dbContext = CreateDbContext();
         var now = DateTimeOffset.UtcNow;
+        var fromDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(-1));
+        var toDate = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(1));
         for (var i = 0; i < 5; i++)
         {
             dbContext.Readings.Add(new Reading
@@ -188,7 +195,8 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
         }
         await dbContext.SaveChangesAsync();
 
-        var matrix = await GetJson<JsonElement>("/api/v2/analytics/correlation?features=irradiation,acPower");
+        var matrix = await GetJson<JsonElement>(
+            $"/api/v2/analytics/correlation?features=irradiation,acPower&from={fromDate:yyyy-MM-dd}&to={toDate:yyyy-MM-dd}");
         var features = matrix.GetProperty("features").EnumerateArray().Select(e => e.GetString()!).ToList();
         features.Should().Equal(["irradiation", "acPower"]);
         var mat = matrix.GetProperty("matrix");
