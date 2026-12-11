@@ -10,14 +10,14 @@
 
 ### Simulator (`/predictions`)
 
-- [ ] **F9-01** `features/predictions/simulator-store.ts` + form model: seven weather fields (with range validators mirroring the API: irradiation 0–1.5, humidity 0–100, cloud 0–100, hour 0–23, temps/wind sane bounds), algorithm select (from `GET /models` or the fixed four), inverterCount 1–500 stepper (default 1). **All seven fields always sent.**
-- [ ] **F9-02** Simulator result card: perInverterKw + stationTotalKw metric tiles, model comparison table (models[] rows), derived features readout (moduleTemperature, tempDiff, hourSin, hourCos).
-- [ ] **F9-03** Simulator errors: 400 → `errors.weather.irradiation` etc. mapped to the fields; 503 upstream → alert "The prediction service is unavailable."
+- [x] **F9-01** Typed prediction models/service and signal store; simulator form with seven bounded weather fields, supported algorithm selection, optional server default, and required inverterCount 1–500 (default 1). **All seven fields always sent.**
+- [x] **F9-02** Simulator result card renders API perInverterKw + stationTotalKw, models[] comparison and derived features only after a successful response.
+- [x] **F9-03** Simulator errors map real 400 field errors (including nested weather keys), retain general ProblemDetails detail, and show "The prediction service is unavailable." for 503.
 
 ### Loss assessment (`/loss-assessment`)
 
-- [ ] **F9-04** `features/predictions/loss-assessment/`: form (actualAcPowerKw + seven weather fields + algorithm), result card (expected, actual, loss kW + %, performance ratio, status badge + statusLabel, diagnosis paragraph, recommendation paragraph). Status colors per 05-screen-specs §11.
-- [ ] **F9-05** Loss errors as simulator + status code display for every LossStatus value (HEALTHY, WARNING, CRITICAL, CRITICAL_OUTAGE, CRITICAL_UNDERPERFORMANCE, STANDBY).
+- [x] **F9-04** Loss assessment form (actualAcPowerKw + seven weather fields + optional algorithm) and API-tied result (expected, actual, loss kW + %, performance ratio, status badge + statusLabel, diagnosis and recommendation). Status styling uses green/neutral tokens only; legacy band palette does not introduce red/orange.
+- [x] **F9-05** Loss errors map real field errors; status code and API-provided label are displayed for every supported LossStatus code. Tests cover six codes and green/neutral styling, validation and 503 errors.
 
 ### Forecast (`/forecast`)
 
