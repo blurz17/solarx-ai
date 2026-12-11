@@ -14,7 +14,7 @@
 - [x] **F1-02** Create `src/styles/_tokens.scss` with every token from `plans/01-design-system.md` §1–3 (colors, typography, spacing, radii, breakpoints as SCSS variables). Wire into `angular.json` `styles` array (global) alongside a `_reset.scss` and `_global.scss` (body font/bg, focus-visible ring `--sc-green-500`, ::selection).
 - [x] **F1-03** Install `@fontsource/inter` (400, 500, 600) and import weights in `styles.scss`; font-family stack `Inter, system-ui, sans-serif`.
 - [x] **F1-04** Brand assets: recreate the logo as `public/logo.svg` (rising-sun gold `#E7D48C` + solar panel `#173F35` vectors, 32×32) + `public/logo-white.svg` variant. Set favicon + `<title>SolarClean AI</title>` in `index.html`.
-- [ ] **F1-05** Typography mixins: `@mixin sc-type($name)` mapping the scale in 01-design-system §2 (`display-lg` … `body-xs`, `label`, `button`, `eyebrow`, wordmark tokens). One SCSS partial, unit-checked by eye on a temporary token-preview route (removed before F2 merge or kept as dev-only route behind `environment.production === false`).
+- [x] **F1-05** Typography mixins: `@mixin sc-type($name)` mapping the scale in 01-design-system §2 (`display-lg` … `body-xs`, `label`, `button`, `eyebrow`, wordmark tokens). One SCSS partial, unit-checked by eye on a temporary token-preview route (removed before F2 merge or kept as dev-only route behind `environment.production === false`).
 
 ### API core
 

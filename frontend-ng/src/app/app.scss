@@ -1,0 +1,30 @@
+@use '../styles/typography' as type;
+@use '../styles/tokens';
+
+.token-preview {
+  display: grid;
+  gap: tokens.$sc-space-4;
+  padding: tokens.$sc-space-8;
+  color: var(--sc-text-primary);
+}
+
+.token-preview__sample {
+  display: grid;
+  gap: tokens.$sc-space-2;
+}
+
+.token-preview__display-lg { @include type.sc-type(display-lg); }
+.token-preview__display { @include type.sc-type(display); }
+.token-preview__heading-xl { @include type.sc-type(heading-xl); }
+.token-preview__heading-lg { @include type.sc-type(heading-lg); }
+.token-preview__heading { @include type.sc-type(heading); }
+.token-preview__heading-sm { @include type.sc-type(heading-sm); }
+.token-preview__body-lg { @include type.sc-type(body-lg); }
+.token-preview__body { @include type.sc-type(body); }
+.token-preview__body-sm { @include type.sc-type(body-sm); }
+.token-preview__body-xs { @include type.sc-type(body-xs); }
+.token-preview__label { @include type.sc-type(label); }
+.token-preview__button { @include type.sc-type(button); }
+.token-preview__eyebrow { @include type.sc-type(eyebrow); }
+.token-preview__wordmark-auth { @include type.sc-type(wordmark-auth); }
+.token-preview__wordmark { @include type.sc-type(wordmark); }

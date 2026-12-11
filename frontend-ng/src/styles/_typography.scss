@@ -1,0 +1,16 @@
+@use 'sass:map';
+@use 'sass:list';
+@use 'tokens';
+
+@mixin sc-type($name) {
+  $type: map.get(tokens.$sc-type-scale, $name);
+
+  @if $type == null {
+    @error 'Unknown SolarX type token: #{$name}';
+  }
+
+  font-family: tokens.$sc-font-family;
+  font-size: list.nth($type, 1);
+  font-weight: list.nth($type, 2);
+  line-height: list.nth($type, 3);
+}

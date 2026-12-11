@@ -62,6 +62,7 @@ $sc-space-8: 32px;
 $sc-space-12: 48px;
 $sc-space-14: 56px;
 $sc-space-16: 64px;
+$sc-space-scale: (4px, 8px, 10px, 12px, 16px, 18px, 24px, 28px, 32px, 48px, 56px, 64px);
 
 $sc-radius-cell: 5px;
 $sc-radius-control: 8px;
@@ -72,6 +73,10 @@ $sc-radius-small-button: 8px;
 $sc-breakpoint-mobile: 768px;
 $sc-breakpoint-tablet: 1024px;
 $sc-content-max-width: 1144px;
+$sc-auth-brand-panel-width: 640px;
+$sc-auth-form-panel-width: 800px;
+$sc-auth-form-width: 420px;
+$sc-auth-vertical-padding: 56px;
 $sc-header-height-app: 72px;
 $sc-header-height-auth: 80px;
 $sc-sidebar-width: 232px;

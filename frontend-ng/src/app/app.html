@@ -1,1 +1,23 @@
-<router-outlet />
+@if (showTokenPreview) {
+<main class="token-preview" aria-label="Design token preview">
+  <h1 class="token-preview__display-lg">Cleaner panels. Smarter decisions.</h1>
+  <div class="token-preview__sample">
+    <span class="token-preview__eyebrow">Solar intelligence, simplified</span>
+    <h2 class="token-preview__heading-xl">Typography token preview</h2>
+    <p class="token-preview__body-lg">This temporary page checks the design system typography scale in the browser.</p>
+  </div>
+  <p class="token-preview__display">Display · 30 / 600</p>
+  <p class="token-preview__heading-lg">Heading XL · 32 / 600</p>
+  <p class="token-preview__heading">Heading · 20 / 600</p>
+  <p class="token-preview__heading-sm">Heading SM · 18 / 600</p>
+  <p class="token-preview__body">Body · 14 / 400</p>
+  <p class="token-preview__body-sm">Body SM · 12 / 400</p>
+  <p class="token-preview__body-xs">Body XS · 11 / 400</p>
+  <p class="token-preview__label">Field label · 13 / 500</p>
+  <p class="token-preview__button">Button · 14 / 600</p>
+  <p class="token-preview__wordmark-auth">SolarClean AI · Auth wordmark</p>
+  <p class="token-preview__wordmark">SolarClean AI · App wordmark</p>
+</main>
+} @else {
+  <router-outlet />
+}
