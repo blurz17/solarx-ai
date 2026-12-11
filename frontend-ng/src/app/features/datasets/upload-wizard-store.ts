@@ -62,6 +62,7 @@ export class UploadWizardStore {
   }
 
   loadDataset(id: string): void {
+    this.datasetValue.set(null);
     this.poller.poll(`/datasets/${encodeURIComponent(id)}`, {
       interval: 2000, capMs: 300000,
       isTerminal: detail => ['validated', 'invalid', 'processed', 'failed'].includes(detail.status),

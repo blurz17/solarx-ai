@@ -12,6 +12,7 @@ import { UploadWizardStore } from './upload-wizard-store';
       <header class="heading"><p class="eyebrow">DATASET</p><h1>{{ dataset.originalFilename }}</h1><p>Status: <strong>{{ dataset.status }}</strong> · {{ dataset.counts.rowsTotal }} rows</p></header>
       @if (dataset.status === 'validating') { <section class="card"><h2>Validating dataset</h2><progress max="1" [value]="dataset.progress" aria-label="Dataset validation progress"></progress><span>{{ (dataset.progress * 100) | number:'1.0-0' }}%</span></section> }
       @if (store.slow()) { <p class="notice" role="status">This is taking longer than expected. The server may still be working; refresh this page to check again.</p> }
+      @if (store.error(); as error) { <p class="notice" role="alert">{{ error.detail || error.code }}</p> }
       @if (dataset.status === 'queued') { <section class="card"><p>Dataset is queued for validation.</p></section> }
       @if (dataset.checks.length) {
         <section class="card"><h2>Data checks</h2><div class="table-scroll"><table><caption>Validation checks returned by the server</caption><thead><tr><th scope="col">Code</th><th scope="col">Severity</th><th scope="col">Message</th><th scope="col">Fix hint</th><th scope="col">Affected rows</th></tr></thead><tbody>
