@@ -1,0 +1,165 @@
+name: ci
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    name: OpenAPI contract
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Lint docs/api/openapi.yaml
+        run: npx --yes @redocly/cli@2.89.0 lint docs/api/openapi.yaml --config docs/api/redocly.yaml
+
+  openapi-coverage:
+    name: Route coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Every controller route is documented as implemented
+        shell: pwsh
+        run: ./scripts/check-openapi-coverage.ps1
+
+  build-test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SOLARX_TEST_POSTGRES: Host=127.0.0.1;Port=5432;Database=postgres;Username=postgres;Password=postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.403'
+
+      - name: Restore
+        run: dotnet restore SolarX.slnx
+
+      - name: Build
+        run: dotnet build SolarX.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test SolarX.slnx --no-build --configuration Release --logger "console;verbosity=normal"
+
+  golden-guard:
+    name: Golden change guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fetch base branches
+        run: git fetch --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+
+      - name: Require contract-change for fixture edits
+        shell: pwsh
+        run: ./scripts/check-golden-changes.ps1
+
+  golden:
+    name: Golden fixtures
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.403'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13.13'
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ai-service/requirements.txt requests
+
+      - name: Start inference service
+        run: |
+          OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 \
+            python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001 \
+            > ai-service.log 2>&1 &
+
+      - name: Wait for Python inference service
+        run: |
+          python_ready=0
+          for attempt in $(seq 1 120); do
+            if curl -fsS http://127.0.0.1:8001/health > /dev/null; then python_ready=1; break; fi
+            sleep 2
+          done
+          if [ "$python_ready" -ne 1 ]; then
+            echo "The Python inference service did not become ready."
+            tail -n 200 ai-service.log
+            exit 1
+          fi
+
+      - name: Start API
+        env:
+          AiService__BaseUrl: http://127.0.0.1:8001/
+          ASPNETCORE_ENVIRONMENT: Development
+        run: dotnet run --project src/SolarX.Api --configuration Release --urls http://127.0.0.1:8000 > api.log 2>&1 &
+
+      - name: Wait for ASP.NET Core API
+        run: |
+          api_ready=0
+          for attempt in $(seq 1 150); do
+            if curl -fsS http://127.0.0.1:8000/health/ready > /dev/null; then api_ready=1; break; fi
+            sleep 2
+          done
+          if [ "$api_ready" -ne 1 ]; then
+            echo "The API did not become ready."
+            tail -n 200 ai-service.log api.log
+            exit 1
+          fi
+
+      - name: Execute golden fixtures
+        run: python tests/golden/verify.py --base http://127.0.0.1:8000
+
+      - name: Dump service logs on failure
+        if: failure()
+        run: tail -n 200 ai-service.log api.log

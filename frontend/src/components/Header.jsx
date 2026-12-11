@@ -8,9 +8,19 @@ import {
   CloudSunIcon,
   BarChartIcon,
   BookIcon,
+  UserIcon,
+  LogoutIcon,
 } from './Icons';
 
-export default function Header({ activeTab, setActiveTab, backendOnline }) {
+export default function Header({
+  activeTab,
+  setActiveTab,
+  backendOnline,
+  user,
+  onSignIn,
+  onSignOut,
+  openAuthModal,
+}) {
   const { isDark, toggleTheme, colors } = useTheme();
 
   const tabs = [
@@ -20,6 +30,8 @@ export default function Header({ activeTab, setActiveTab, backendOnline }) {
     { id: 'benchmarks', label: 'Benchmarks', icon: BarChartIcon },
     { id: 'guide', label: 'Guide', icon: BookIcon },
   ];
+
+  const signedIn = !!user;
 
   return (
     <header
@@ -113,6 +125,62 @@ export default function Header({ activeTab, setActiveTab, backendOnline }) {
             );
           })}
         </nav>
+
+        {signedIn ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '8px',
+              padding: '6px 12px',
+              backgroundColor: isDark ? '#090f1d' : '#f1f5f9',
+              borderRadius: '10px',
+              border: `1px solid ${colors.border}`,
+            }}
+          >
+            <span style={{ fontSize: '12.5px', color: colors.textSecondary }}>
+              {user.email || 'Signed in'}
+            </span>
+            <button
+              onClick={onSignOut}
+              className="sx-btn"
+              title="Sign out"
+              style={{
+                width: '34px',
+                height: '34px',
+                borderRadius: '9px',
+                border: 'none',
+                backgroundColor: 'transparent',
+                color: colors.textSecondary,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+              }}
+            >
+              <LogoutIcon size={16} />
+            </button>
+          </div>
+        ) : (
+          <button
+            onClick={onSignIn}
+            className="sx-btn"
+            title="Sign in"
+            style={{
+              width: '36px',
+              height: '36px',
+              borderRadius: '9px',
+              border: `1px solid ${colors.border}`,
+              backgroundColor: colors.bgCard,
+              color: isDark ? '#fde047' : '#475569',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <UserIcon size={17} />
+          </button>
+        )}
 
         <button
           onClick={toggleTheme}

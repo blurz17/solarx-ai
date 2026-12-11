@@ -108,3 +108,8 @@ size_mb = os.path.getsize(out_path) / (1024 * 1024)
 print(f"\nSaved to: {out_path}")
 print(f"File size: {size_mb:.1f} MB")
 print("\nDone! You now have ONE file with everything.")
+
+
+#- Features: 9 (irradiation, module and ambient temperature, temp diff, humidity, cloud, wind, hour sin, hour cos).
+#- Label: 1, AC_POWER. Regression, not classification.
+#- Records: 136,476 raw rows -> 77,098 daytime rows after cleaning.

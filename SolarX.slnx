@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SolarX.Api/SolarX.Api.csproj" />
+    <Project Path="src/SolarX.Application/SolarX.Application.csproj" />
+    <Project Path="src/SolarX.Domain/SolarX.Domain.csproj" />
+    <Project Path="src/SolarX.Infrastructure/SolarX.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SolarX.Api.IntegrationTests/SolarX.Api.IntegrationTests.csproj" />
+    <Project Path="tests/SolarX.Application.Tests/SolarX.Application.Tests.csproj" />
+    <Project Path="tests/SolarX.Domain.Tests/SolarX.Domain.Tests.csproj" />
+  </Folder>
+</Solution>

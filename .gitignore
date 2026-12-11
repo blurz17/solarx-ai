@@ -2,7 +2,22 @@
 node_modules/
 frontend/node_modules/
 frontend/dist/
+frontend-ng/node_modules/
+frontend-ng/dist/
+.angular/
 .vite/
+screen_shots/
+
+# .NET
+bin/
+obj/
+.vs/
+TestResults/
+*.user
+*.suo
+
+# Secrets (connection strings, JWT signing keys) — see AGENTS.md §9
+src/SolarX.Api/appsettings.Development.json
 
 # Python
 __pycache__/
@@ -27,3 +42,7 @@ models/best_solar_model.joblib
 .env.*
 .DS_Store
 Thumbs.db
+
+# Uploaded dataset blobs (runtime storage)
+data/uploads/
+src/SolarX.Api/data/uploads/

@@ -1,11 +1,28 @@
 services:
   - type: web
-    name: solarx-ai-backend
-    runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT
+    name: solarx-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health/ready
     envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
       - key: OPENBLAS_NUM_THREADS
         value: "1"
       - key: OMP_NUM_THREADS
         value: "1"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: DOTNET_gcServer
+        value: "0"
+      - key: DOTNET_GCHeapHardLimit
+        value: "0x8000000"
+      - key: AiService__BaseUrl
+        value: http://127.0.0.1:8001/
+      - key: AiService__TimeoutSeconds
+        value: "25"
+      - key: Jwt__SigningKey
+        generateValue: true
+      - key: ConnectionStrings__SolarX
+        sync: false

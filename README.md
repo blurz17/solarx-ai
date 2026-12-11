@@ -1,6 +1,6 @@
 # SolarX — Solar Power Estimation, Loss Diagnostics & Live Forecasting
 
-End-to-end Machine Learning system for solar photovoltaic (PV) stations. Powered by **4 calibrated regression models** trained on **77,098 daytime inverter readings** (Kaggle Solar Generation + Open-Meteo Weather) and served via a **FastAPI** backend and **React + Vite** dashboard.
+End-to-end Machine Learning system for solar photovoltaic (PV) stations. Four calibrated regression models trained on **77,098 daytime inverter readings** (Kaggle Solar Generation + Open-Meteo Weather) are served by a **Python inference service**, a **ASP.NET Core 10 Clean Architecture API**, and a **React + Vite** dashboard.
 
 ---
 
@@ -16,22 +16,66 @@ End-to-end Machine Learning system for solar photovoltaic (PV) stations. Powered
 
 ---
 
+## Architecture
+
+```text
+Angular 22 product frontend (4200, `frontend-ng/`) / React reference (5173)
+      |  /api/v2/*
+      v
+SolarX.Api (ASP.NET Core 10, 8000)
+      |
+      +-- SolarX.Application   use cases, validation, ports
+      +-- SolarX.Domain        weather, loss, audit, forecast rules
+      +-- SolarX.Infrastructure
+              |-- HTTP -> Python inference service (8001)
+              |-- Open-Meteo forecast API
+              +-- local CSV / data/processed/test.csv
+
+Python service (8001): joblib models + scikit-learn/XGBoost prediction only.
+```
+
+The public API is **versioned at `/api/v2`**, uses **camelCase JSON** and returns **RFC 7807 ProblemDetails** errors. Business rules (loss thresholds, fleet aggregation, CSV handling, forecasting) live in C#. Python is inference-only and exposes no public routes.
+
+### Projects
+
+```text
+SolarX.slnx
+global.json                       # SDK pin (10.0.403)
+Directory.Build.props
+src/
+  SolarX.Domain/                  # pure business rules, no dependencies
+  SolarX.Application/             # handlers, validators, ports
+  SolarX.Infrastructure/          # Python client, CSV, Open-Meteo, clock
+  SolarX.Api/                     # controllers, v2 contracts, middleware
+tests/
+  SolarX.Domain.Tests/
+  SolarX.Application.Tests/
+  SolarX.Api.IntegrationTests/
+ai-service/                       # Python inference service (/internal/* + /health)
+frontend/                         # React dashboard
+models/                           # trained .joblib files
+data/processed/test.csv           # bundled audit demo dataset
+```
+
+---
+
 ## Core Capabilities
 
 1. **Performance Estimation (`Simulator`)**
-   - Estimates expected `AC_POWER` (`kW` per inverter & total fleet) from solar irradiation, ambient & panel module temperature, cloud cover, humidity, wind speed, and cyclical hour of day.
-   - Compares predictions live across **Gradient Boosting**, **XGBoost**, **Random Forest**, and **Linear Regression**.
+   - Estimates expected `AC_POWER` (kW per inverter and total fleet) from irradiation, ambient/module temperature, cloud cover, humidity, wind speed, and cyclical hour of day.
+   - Compares predictions across **Gradient Boosting**, **XGBoost**, **Random Forest**, and **Linear Regression**.
 2. **Loss & Health Diagnostics (`Loss Audit`)**
-   - Compares actual measured output against ML-expected weather-adjusted output (`Loss = Expected − Actual`, `Performance Ratio = Actual / Expected`).
-   - Flags non-weather underperformance (**dust/soiling**, **partial shading**, **thermal derating**, and **daytime inverter outages**) across uploaded CSV plant logs or single readings.
+   - Compares actual output against ML-expected weather-adjusted output (`Loss = Expected − Actual`, `Performance Ratio = Actual / Expected`).
+   - Flags dust/soiling, partial shading, thermal derating, and daytime inverter outages from uploaded CSVs or the bundled demo dataset.
 3. **Next-Day & Multi-Day Forecasting (`Forecast`)**
-   - Automatically fetches live hourly weather forecasts from the **Open-Meteo Forecast API** for any GPS location, estimates panel heating via NOCT physics, and predicts 24-hour generation curves.
+   - Fetches live hourly weather from **Open-Meteo**, estimates panel heating with NOCT physics, and predicts 24-hour generation curves.
+   - Falls back to a deterministic clear-sky forecast when offline.
 
 ---
 
 ## Model Benchmarks (Chronological Time-Series Split)
 
-Data was split **strictly by date** (Train: May 15 – Jun 7, Validation: Jun 8 – Jun 12, Test: Jun 13 – Jun 17) with zero data leakage and no station/inverter ID memorization:
+Data was split strictly by date (Train: May 15 – Jun 7, Validation: Jun 8 – Jun 12, Test: Jun 13 – Jun 17) with no station/inverter ID memorization.
 
 | Algorithm | Train MAE | Val MAE | **Test MAE** | Train RMSE | Val RMSE | **Test RMSE** | **Test R²** |
 |---|---|---|---|---|---|---|---|
@@ -42,59 +86,189 @@ Data was split **strictly by date** (Train: May 15 – Jun 7, Validation: Jun 8 
 
 ---
 
-## Repository Structure
+## Requirements
 
-```text
-├── backend/                     # FastAPI REST API (port 8000)
-│   ├── app/
-│   │   ├── config.py            # Paths, feature list & model registry
-│   │   ├── main.py              # REST endpoints (/api/predict, /api/loss-check, /api/forecast, ...)
-│   │   ├── schemas.py           # Pydantic request/response schemas
-│   │   └── service.py           # ML inference, CSV audit & Open-Meteo integration
-│   └── requirements.txt
-├── frontend/                    # React 18 + Vite web UI (port 5173)
-│   ├── src/
-│   │   ├── components/          # Header, Icons, SolarVisualTwin
-│   │   ├── context/             # ThemeContext (Light / Dark mode)
-│   │   ├── pages/               # SimulatorPage, LossAuditPage, ForecastPage, BenchmarksPage, DocsPage
-│   │   └── services/solarApi.js
-│   ├── package.json
-│   └── vite.config.js
-├── models/                      # Trained .joblib models (all 4 algorithms)
-├── data/
-│   ├── raw/                     # Kaggle Plant 1 & 2 CSVs + Open-Meteo historical weather
-│   └── processed/               # Merged dataset + chronological Train / Val / Test splits
-├── notebooks/                   # Full ML lifecycle
-│   ├── 01_eda.ipynb
-│   ├── 02_data_splitting_and_preprocessing.ipynb
-│   ├── 03_feature_engineering_and_selection.ipynb
-│   ├── 04_training_and_evaluation.ipynb
-│   └── 05_loss_analysis_and_forecasting.ipynb
-├── scripts/
-│   └── merge_datasets.py        # Reproducible Kaggle + Open-Meteo data merge script
-├── render.yaml                  # Render cloud deployment blueprint (Backend)
-└── start_local.ps1              # One-click local Windows launcher
-```
+- .NET SDK **10.0.403** (pinned by `global.json`)
+- Python **3.12+** with `pip install -r ai-service/requirements.txt`
+- Node.js **20+** with `npm install` in `frontend-ng/` (product Angular frontend); `frontend/` is the legacy React reference app.
 
 ---
 
 ## Run Locally
 
-### Quick Start (Windows PowerShell)
+### One click (Windows)
+
+```bat
+run_solarx.bat
+```
+
+or
+
 ```powershell
 .\start_local.ps1
 ```
 
-### Manual Start
-**1. Backend (`http://127.0.0.1:8000`):**
+Three windows start:
+
+| Process | Port |
+|---|---|
+| Python inference service | `127.0.0.1:8001` |
+| ASP.NET Core API | `127.0.0.1:8000` |
+| React + Vite | `localhost:5173` |
+
+The legacy React reference opens at **http://localhost:5173**. Vite proxies `/api` to `http://localhost:8000`.
+
+### Manual start
+
+**1. Python inference service**
+
 ```bash
-pip install -r requirements.txt
-uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+pip install -r ai-service/requirements.txt
+python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001
 ```
 
-**2. Frontend (`http://127.0.0.1:5173`):**
+**2. ASP.NET Core API**
+
+```bash
+dotnet run --project src/SolarX.Api
+```
+
+**3. Product frontend (Angular 22)**
+
+Use the API, Python inference service, and PostgreSQL setup above as required. In a separate terminal:
+
+```bash
+cd frontend-ng
+npm install
+npm start
+```
+
+Open **http://localhost:4200**. Configure the API origin in `frontend-ng/src/environments/environment.ts`; production configuration is in `environment.production.ts`. See [`frontend-ng/README.md`](frontend-ng/README.md) for build, test, lint, and screen-development notes.
+
+**4. Legacy React reference (optional)**
+
 ```bash
 cd frontend
 npm install
 npm run dev
+```
+
+---
+
+## API v2
+
+| Method | Path | Purpose |
+|---|---|---|
+| `POST` | `/api/v2/predictions` | Predict AC power |
+| `POST` | `/api/v2/loss-assessments` | Single loss/health assessment |
+| `GET` | `/api/v2/audits/demo` | Audit the bundled demo dataset |
+| `GET` | `/api/v2/forecasts` | Weather-driven forecast |
+| `GET` | `/api/v2/models` | Algorithms, benchmarks, feature importance |
+| `GET` | `/health` | Live health (checks Python models) |
+| `GET` | `/health/ready` | Readiness (checks Python models) |
+
+The full API v2 contract exposes 31 controller routes (auth, workspaces, datasets, analytics, recommendations, settings, models, health and audits); see `docs/api/openapi.yaml` for the complete operation list.
+
+Algorithm IDs are stable kebab-case values: `gradient-boosting`, `xgboost`, `random-forest`, `linear-regression`.
+
+### Prediction example
+
+```json
+POST /api/v2/predictions
+{
+  "weather": {
+    "irradiation": 0.75,
+    "ambientTemperature": 31,
+    "moduleTemperature": 48,
+    "relativeHumidity": 40,
+    "cloudCover": 25,
+    "windSpeed": 10,
+    "hour": 12
+  },
+  "algorithm": "gradient-boosting",
+  "inverterCount": 3
+}
+```
+
+```json
+{
+  "algorithm": "gradient-boosting",
+  "perInverterKw": 790.0,
+  "stationTotalKw": 2370.0,
+  "inverterCount": 3,
+  "models": [
+    { "algorithm": "gradient-boosting", "name": "Gradient Boosting", "perInverterKw": 790.0 }
+  ],
+  "derived": {
+    "moduleTemperature": 48.0,
+    "tempDiff": 17.0,
+    "hourSin": 0.0,
+    "hourCos": -1.0
+  }
+}
+```
+
+Axios/fetch clients should read `detail` from **ProblemDetails** on errors.
+
+### CSV audit columns
+
+Required: `DATE_TIME`, `AC_POWER`, `IRRADIATION`.
+
+Optional (defaults applied): `PLANT_ID`, `SOURCE_KEY`, `AMBIENT_TEMPERATURE`, `MODULE_TEMPERATURE`, `relative_humidity_2m`, `cloud_cover`, `wind_speed_10m`.
+
+Column aliases are case-insensitive (`power`, `irradiance`, `inverter_id`, `temperature_2m`, etc.). Upload limit: **10 MB**.
+
+---
+
+## Internal inference boundary
+
+The ASP.NET API calls the Python service on localhost only:
+
+- `POST /internal/infer` — batch prediction from already-engineered features.
+- `GET /internal/models` — loaded algorithm names.
+
+Python remains responsible only for loading `.joblib` models and calling `model.predict(...)`.
+
+---
+
+## Tests
+
+```bash
+dotnet test SolarX.slnx
+```
+
+The solution includes domain, application and API integration test projects. Integration tests use `WebApplicationFactory` and WireMock for the Python service.
+
+---
+
+## Repository Structure
+
+```text
+├── ai-service/                  # Private FastAPI inference service
+│   ├── app/
+│   │   ├── config.py            # Model paths & feature list
+│   │   ├── main.py              # /health, /internal/infer, /internal/models
+│   │   ├── schemas.py           # Pydantic schemas
+│   │   └── service.py           # Model loading + inference only
+│   └── requirements.txt
+├── frontend/                    # React 18 + Vite web UI (port 5173)
+│   ├── src/
+│   │   ├── components/          # Header, Icons, SolarVisualTwin
+│   │   ├── context/             # ThemeContext
+│   │   ├── pages/               # Simulator, Loss Audit, Forecast, Benchmarks, Docs
+│   │   └── services/solarApi.js # /api/v2 client
+│   ├── package.json
+│   └── vite.config.js
+├── src/                         # .NET Clean Architecture solution
+├── tests/                       # .NET test projects
+├── models/                      # Trained .joblib models
+├── data/
+│   ├── raw/                     # Kaggle plant CSVs + Open-Meteo history
+│   └── processed/               # Merged dataset + Train/Val/Test splits
+├── notebooks/                   # Full ML lifecycle
+├── scripts/merge_datasets.py
+├── global.json
+├── SolarX.slnx
+├── run_solarx.bat
+└── start_local.ps1
 ```

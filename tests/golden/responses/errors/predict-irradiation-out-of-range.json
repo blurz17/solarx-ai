@@ -1,0 +1,17 @@
+{
+  "detail": [
+    {
+      "type": "less_than_equal",
+      "loc": [
+        "body",
+        "features",
+        "irradiation"
+      ],
+      "msg": "Input should be less than or equal to 1.5",
+      "input": 2.0,
+      "ctx": {
+        "le": 1.5
+      }
+    }
+  ]
+}

@@ -1,0 +1,1700 @@
+openapi: 3.1.0
+info:
+  title: SolarX API
+  version: 2.0.0
+  description: |
+    SolarX serves PV power estimation, loss diagnostics, fleet audits and live weather forecasting.
+
+    **Cancelled by the user's decisions on 10 Dec 2026 and deliberately absent from this spec:**
+    email verification, OTP/2FA, notification preferences and notification delivery. There is no mail
+    system and no external integration; password change is a database check, and password reset is one
+    anonymous call (`/auth/password-reset`) by the user's explicit decision. See
+    `docs/00-gap-analysis.md` section 0.1.
+
+    **Status of each operation.** Every operation carries `x-solarx-status`:
+    - `implemented` — shipped in this repository, returns real data today.
+    - `planned` — contracted for the build plan in `docs/` (phase noted in `x-solarx-phase`). Not built yet.
+      Code against it; the mock server answers it.
+
+    **Conventions**
+    - JSON is camelCase. Enums travel as **uppercase** string codes plus a human-readable label field.
+    - Errors are RFC 7807 `ProblemDetails`. Validation failures use `ValidationProblemDetails` with an `errors`
+      map of `field -> [messages]`.
+    - Calendar days are `yyyy-MM-dd`; instants are ISO-8601 with offset.
+    - Numeric weather fields that are omitted deserialize to `0` (C# default) and are not rejected. Send every field.
+    - `implemented` operations are currently **anonymous**. Authentication lands in phase 1 and is enforced on the
+      existing operations in phase 7 (P7-07), when the Angular client starts using bearer tokens; `planned` operations
+      require the bearer token from day one. The root `security: []` makes the anonymous default explicit.
+  contact:
+    name: SolarX
+servers:
+  - url: http://localhost:8000
+    description: ASP.NET Core API (direct)
+  - url: http://localhost:4200
+    description: Angular dev server (product client; allowed by CORS)
+  - url: http://localhost:5173
+    description: Vite dev server for the reference React app only
+security: []
+tags:
+  - name: Predictions
+  - name: Loss
+  - name: Audits
+  - name: Forecasts
+  - name: Models
+  - name: Health
+  - name: Auth
+    description: Phase 1
+  - name: Workspaces
+    description: Phase 2
+  - name: Datasets
+    description: Phase 3
+  - name: Analytics
+    description: Phase 4
+  - name: Recommendations
+    description: Phase 5
+  - name: Settings
+    description: Phase 6
+
+paths:
+  /api/v2/predictions:
+    post:
+      operationId: predictAcPower
+      tags: [Predictions]
+      x-solarx-status: implemented
+      summary: Predict AC power for one inverter from weather
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PredictionRequest'
+            example:
+              weather:
+                irradiation: 0.82
+                ambientTemperature: 31.5
+                moduleTemperature: 45.2
+                relativeHumidity: 42
+                cloudCover: 12
+                windSpeed: 3.4
+                hour: 12
+              algorithm: gradient-boosting
+              inverterCount: 44
+      responses:
+        '200':
+          description: Prediction for the requested algorithm plus every loaded model
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictionResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/loss-assessments:
+    post:
+      operationId: assessLoss
+      tags: [Loss]
+      x-solarx-status: implemented
+      summary: Compare actual output against weather-adjusted expectation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LossAssessmentRequest'
+            example:
+              actualAcPowerKw: 720
+              weather:
+                irradiation: 0.85
+                ambientTemperature: 30
+                relativeHumidity: 45
+                cloudCover: 10
+                windSpeed: 3
+                hour: 13
+              algorithm: gradient-boosting
+      responses:
+        '200':
+          description: Loss assessment with status, diagnosis and recommendation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LossAssessmentResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/audits/demo:
+    get:
+      operationId: getDemoAudit
+      tags: [Audits]
+      x-solarx-status: implemented
+      summary: Fleet audit over the bundled demo dataset
+      parameters:
+        - name: algorithm
+          in: query
+          schema:
+            $ref: '#/components/schemas/AlgorithmId'
+        - name: plantId
+          in: query
+          description: Restrict the audit to one plant. Omit for the whole fleet.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Fleet audit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/forecasts:
+    get:
+      operationId: getForecast
+      tags: [Forecasts]
+      x-solarx-status: implemented
+      summary: Hourly and daily PV forecast for a location
+      parameters:
+        - name: latitude
+          in: query
+          schema: { type: number, minimum: -90, maximum: 90, default: 12.97 }
+        - name: longitude
+          in: query
+          schema: { type: number, minimum: -180, maximum: 180, default: 77.59 }
+        - name: days
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 7, default: 3 }
+        - name: inverterCount
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 500, default: 1 }
+        - name: algorithm
+          in: query
+          schema:
+            $ref: '#/components/schemas/AlgorithmId'
+      responses:
+        '200':
+          description: Forecast series
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ForecastResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/models:
+    get:
+      operationId: listModels
+      tags: [Models]
+      x-solarx-status: implemented
+      summary: Model catalogue, benchmark table and feature importances
+      responses:
+        '200':
+          description: Model metadata
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelsResponse'
+
+  /health:
+    get:
+      operationId: getHealth
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Aggregate health (includes AI service reachability)
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/health:
+    get:
+      operationId: getHealthVersioned
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Same as /health, versioned
+      responses:
+        '200':
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /health/live:
+    get:
+      operationId: getLiveness
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Liveness probe
+      responses:
+        '200':
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string, example: 2.0.0 }
+
+  /api/v2/health/live:
+    get:
+      operationId: getLivenessVersioned
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Same as /health/live, versioned
+      responses:
+        '200':
+          description: Process is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+                  version: { type: string, example: 2.0.0 }
+
+  /health/ready:
+    get:
+      operationId: getReadiness
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Readiness probe (AI service must be reachable)
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/health/ready:
+    get:
+      operationId: getReadinessVersioned
+      tags: [Health]
+      x-solarx-status: implemented
+      summary: Same as /health/ready, versioned
+      responses:
+        '200':
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+        '503':
+          $ref: '#/components/responses/UpstreamUnavailable'
+
+  /api/v2/auth/register:
+    post:
+      operationId: register
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Create an account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 10 }
+                displayName: { type: string, maxLength: 120 }
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUser'
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409':
+          description: Email already registered
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/auth/login:
+    post:
+      operationId: login
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Sign in
+      description: |
+        Signs in with email and password and issues a 15-minute access token plus
+        a rotating refresh token. `rememberMe: true` gives a 30-day refresh token;
+        `false` or an omitted field gives a 1-day refresh token. Five failed
+        attempts lock the account for 15 minutes, and a locked or inactive account
+        still answers `401 invalid_credentials` so account state is not disclosed.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                rememberMe: { type: boolean, default: false }
+      responses:
+        '200':
+          description: Tokens issued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401':
+          description: 'Wrong email or password (title: invalid_credentials)'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '429':
+          description: Too many attempts
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/auth/refresh:
+    post:
+      operationId: refreshSession
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Exchange a refresh token for a new pair
+      description: |
+        Rotates the session: the presented token is revoked and linked to its
+        replacement, and a new access token is issued. The replacement keeps the
+        original lifetime (30 days for a remember-me session, 1 day otherwise).
+        An unknown, expired or revoked token answers `401 token_expired`. Reusing
+        an already-rotated token also fails; the Angular client should send the
+        user back to Login.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '200':
+          description: New token pair
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSession'
+        '401':
+          description: 'Refresh token invalid, expired or revoked (title: token_expired)'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/auth/logout:
+    post:
+      operationId: logout
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Revoke a session (or all sessions)
+      description: |
+        Revokes the session that owns `refreshToken`. Unknown or already-revoked
+        tokens still answer `204`, so the client can always discard its session.
+        With `all=true`, every active session of the token's owner is revoked.
+      parameters:
+        - name: all
+          in: query
+          schema: { type: boolean, default: false }
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string }
+      responses:
+        '204': { description: Revoked }
+
+  /api/v2/auth/me:
+    get:
+      operationId: getCurrentUser
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Current user and workspace
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUser'
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v2/auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Change the signed-in user's password
+      security: [{ bearerAuth: [] }]
+      description: |
+        Verifies the current password against the database, then replaces it and
+        revokes every other session. An empty body (`{}`) is a no-op and returns
+        `204`, matching the design "leave these fields empty to keep your current
+        password". A wrong current password returns `400 invalid_current_password`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                currentPassword: { type: string }
+                newPassword: { type: string, minLength: 10 }
+                confirmPassword: { type: string, minLength: 10 }
+      responses:
+        '204': { description: Changed or no-op (empty body) }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /api/v2/auth/password-reset:
+    post:
+      operationId: resetPassword
+      tags: [Auth]
+      x-solarx-status: implemented
+      x-solarx-phase: 1
+      summary: Set a new password for an account (anonymous)
+      description: |
+        The Forgot password screen in one step: email, new password, confirm. **No proof of ownership.**
+        The user explicitly decided that anyone can reset any password without authenticating
+        ("خلي اي حد يقدر يغير باسوووره مش محتاجين auth", 10 Dec 2026), so this endpoint intentionally has
+        no approval step, no token and no email. It is acceptable for a demo only and must be revisited
+        before real users; see docs/02-phase-1-identity.md.
+
+        On success every session for that account is revoked. Rate limited to 5/hour/email and
+        20/hour/IP; every attempt is logged.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, newPassword, confirmPassword]
+              properties:
+                email: { type: string, format: email }
+                newPassword: { type: string, minLength: 10 }
+                confirmPassword: { type: string, minLength: 10 }
+      responses:
+        '204': { description: 'Password replaced; all sessions for the account revoked' }
+        '400':
+          description: Passwords do not match, or the password policy fails (title validation_failed)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '404':
+          description: No account with that email (title not_found)
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '429':
+          description: Too many attempts
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/workspaces/current:
+    get:
+      operationId: getCurrentWorkspace
+      tags: [Workspaces]
+      x-solarx-status: implemented
+      x-solarx-phase: 2
+      summary: Current workspace summary
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Workspace
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkspaceSummary'
+
+  /api/v2/plants:
+    get:
+      operationId: listPlants
+      tags: [Workspaces]
+      x-solarx-status: implemented
+      x-solarx-phase: 2
+      summary: Plants in the current workspace
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Plants
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PlantSummary' }
+
+  /api/v2/plants/{plantId}/inverters:
+    get:
+      operationId: listPlantInverters
+      tags: [Workspaces]
+      x-solarx-status: implemented
+      x-solarx-phase: 2
+      summary: Inverters and panels for a plant
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: plantId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Inverters
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/InverterSummary' }
+
+  /api/v2/datasets:
+    post:
+      operationId: uploadDataset
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Upload a dataset (async validation)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: CSV, max 20 MB.
+                plantId: { type: string }
+                algorithm: { $ref: '#/components/schemas/AlgorithmId' }
+      responses:
+        '202':
+          description: Accepted for validation
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  datasetId: { type: string }
+                  status: { $ref: '#/components/schemas/DatasetStatus' }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '413':
+          description: 'File larger than 20 MB (title: payload_too_large)'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+        '415':
+          description: 'Not a CSV (title: unsupported_media_type)'
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+    get:
+      operationId: listDatasets
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: List datasets
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: pageSize
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Paged datasets
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/DatasetSummary' }
+                  total: { type: integer }
+
+  /api/v2/datasets/{datasetId}:
+    get:
+      operationId: getDataset
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Dataset status and validation checks
+      description: Poll this while `status` is non-terminal (2 s is fine).
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Dataset
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DatasetDetail'
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      operationId: deleteDataset
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Soft-delete a dataset and its blob
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '204': { description: Deleted }
+
+  /api/v2/datasets/{datasetId}/audit:
+    get:
+      operationId: getDatasetAudit
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Fleet audit for a processed dataset
+      description: |
+        Returns the same fleet audit shape as GET /api/v2/audits/demo, computed
+        for this dataset's persisted readings. Requires the dataset to be in
+        `processed` status.
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: algorithm
+          in: query
+          schema:
+            $ref: '#/components/schemas/AlgorithmId'
+        - $ref: '#/components/parameters/PlantIdFilter'
+      responses:
+        '200':
+          description: Dataset audit
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: Dataset is not processed yet
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/datasets/{datasetId}/preview:
+    get:
+      operationId: previewDataset
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Parsed preview rows for the "Review data checks" step
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+        - name: rows
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Preview
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  columns: { type: array, items: { type: string } }
+                  rows:
+                    type: array
+                    items:
+                      type: array
+                      items: {}
+
+  /api/v2/datasets/{datasetId}/process:
+    post:
+      operationId: processDataset
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Persist readings and run the audit (requires status `validated`)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '202': { description: Processing queued }
+        '409':
+          description: Dataset is not validated
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/datasets/{datasetId}/reprocess:
+    post:
+      operationId: reprocessDataset
+      tags: [Datasets]
+      x-solarx-status: implemented
+      x-solarx-phase: 3
+      summary: Re-run processing with a different algorithm
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: datasetId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                algorithm: { $ref: '#/components/schemas/AlgorithmId' }
+      responses:
+        '202': { description: Reprocessing queued }
+
+  /api/v2/analytics/kpis:
+    get:
+      operationId: getAnalyticsKpis
+      tags: [Analytics]
+      x-solarx-status: implemented
+      x-solarx-phase: 4
+      summary: Dashboard KPI cards
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+        - $ref: '#/components/parameters/PlantIdFilter'
+      responses:
+        '200':
+          description: KPIs
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnalyticsKpis'
+
+  /api/v2/analytics/soiling-trend:
+    get:
+      operationId: getSoilingTrend
+      tags: [Analytics]
+      x-solarx-status: implemented
+      x-solarx-phase: 4
+      summary: Soiling ratio over time
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+        - $ref: '#/components/parameters/PlantIdFilter'
+        - name: granularity
+          in: query
+          schema: { type: string, enum: [day, week], default: day }
+        - name: panelId
+          in: query
+          schema: { type: string }
+      responses:
+        '200':
+          description: Series
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  granularity: { type: string }
+                  points:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        date: { type: string, format: date }
+                        averageSoilingRatio: { type: number, nullable: true, description: Null when the bucket has no confident soiling readings. }
+                        p90SoilingRatio: { type: number, nullable: true, description: Null when the bucket has no confident soiling readings. }
+                        panelsRequiringCleaning: { type: integer }
+                        confidence: { type: number }
+
+  /api/v2/analytics/distribution:
+    get:
+      operationId: getDistribution
+      tags: [Analytics]
+      x-solarx-status: implemented
+      x-solarx-phase: 4
+      summary: Histogram for one weather feature
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: feature
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [irradiation, moduleTemperature, ambientTemperature, relativeHumidity, cloudCover, windSpeed, hour]
+        - name: bins
+          in: query
+          schema: { type: integer, minimum: 5, maximum: 100, default: 20 }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Histogram
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  feature: { type: string }
+                  unit: { type: string }
+                  bins:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        from: { type: number }
+                        to: { type: number }
+                        count: { type: integer }
+                  stats:
+                    type: object
+                    properties:
+                      min: { type: number }
+                      max: { type: number }
+                      mean: { type: number }
+                      median: { type: number }
+                      count: { type: integer }
+
+  /api/v2/analytics/quartiles:
+    get:
+      operationId: getQuartiles
+      tags: [Analytics]
+      x-solarx-status: implemented
+      x-solarx-phase: 4
+      summary: Box-plot statistics (Quartiles & Outliers)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: features
+          in: query
+          required: true
+          description: Comma-separated feature names: irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed.
+          schema: { type: string }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Box-plot series
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  series:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        feature: { type: string }
+                        min: { type: number }
+                        whiskerMin: { type: number, description: Lowest observed value within the 1.5×IQR outlier bounds. }
+                        q1: { type: number }
+                        median: { type: number }
+                        q3: { type: number }
+                        whiskerMax: { type: number, description: Highest observed value within the 1.5×IQR outlier bounds. }
+                        max: { type: number }
+                        outliers:
+                          type: array
+                          items: { type: number }
+
+  /api/v2/analytics/correlation:
+    get:
+      operationId: getCorrelation
+      tags: [Analytics]
+      x-solarx-status: implemented
+      x-solarx-phase: 4
+      summary: Pearson correlation matrix for the heatmap
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: features
+          in: query
+          required: true
+          description: Comma-separated feature names: irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed, acPower.
+          schema: { type: string }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Matrix
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  features:
+                    type: array
+                    items: { type: string }
+                  matrix:
+                    type: array
+                    items:
+                      type: array
+                      items: { type: number }
+
+  /api/v2/analytics/scatter:
+    get:
+      operationId: getScatter
+      tags: [Analytics]
+      x-solarx-status: implemented
+      x-solarx-phase: 4
+      summary: Down-sampled scatter points
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: x
+          in: query
+          required: true
+          schema: { type: string, enum: [irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed, acPower] }
+        - name: y
+          in: query
+          required: true
+          schema: { type: string, enum: [irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed, acPower] }
+        - name: maxPoints
+          in: query
+          schema: { type: integer, minimum: 50, maximum: 5000, default: 1000 }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Points (deterministic stride sampling)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  x: { type: string }
+                  y: { type: string }
+                  totalPoints: { type: integer }
+                  sampled: { type: boolean }
+                  points:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        x: { type: number }
+                        y: { type: number }
+                        panelId: { type: string }
+                        timestamp: { type: string, format: date-time }
+
+  /api/v2/recommendations/cleaning:
+    get:
+      operationId: getCleaningRecommendations
+      tags: [Recommendations]
+      x-solarx-status: implemented
+      x-solarx-phase: 5
+      summary: Ranked panels by cleaning need
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/PlantIdFilter'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+        - name: band
+          in: query
+          schema: { type: string, enum: [urgent, soon, monitor, ok] }
+      responses:
+        '200':
+          description: Recommendations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CleaningRecommendations'
+
+  /api/v2/recommendations/cleaning/{panelId}/acknowledge:
+    post:
+      operationId: acknowledgeCleaning
+      tags: [Recommendations]
+      x-solarx-status: implemented
+      x-solarx-phase: 5
+      summary: Record that a panel was cleaned
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: panelId
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [cleanedAt]
+              properties:
+                cleanedAt: { type: string, format: date }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: Updated panel state
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  panelId: { type: string }
+                  lastCleanedAt: { type: string, format: date }
+
+  /api/v2/recommendations/cleaning/history:
+    get:
+      operationId: getCleaningHistory
+      tags: [Recommendations]
+      x-solarx-status: implemented
+      x-solarx-phase: 5
+      summary: Cleaning log
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - name: panelId
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        panelId: { type: string }
+                        cleanedAt: { type: string, format: date }
+                        note: { type: string }
+                        by: { type: string }
+                        soilingRatioBefore: { type: number }
+
+  /api/v2/workspaces/current/model:
+    get:
+      operationId: getWorkspaceModel
+      tags: [Models]
+      x-solarx-status: implemented
+      x-solarx-phase: 6
+      summary: Configured model for the workspace
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Active model
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activeModelId: { $ref: '#/components/schemas/AlgorithmId' }
+                  configured: { type: boolean }
+                  updatedAt: { type: string, format: date-time }
+    put:
+      operationId: setWorkspaceModel
+      tags: [Models]
+      x-solarx-status: implemented
+      x-solarx-phase: 6
+      summary: Set the configured model
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modelId]
+              properties:
+                modelId: { $ref: '#/components/schemas/AlgorithmId' }
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activeModelId: { $ref: '#/components/schemas/AlgorithmId' }
+                  configured: { type: boolean }
+                  updatedAt: { type: string, format: date-time }
+        '400':
+          description: Unknown model id
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+  /api/v2/workspaces/current/evaluation:
+    get:
+      operationId: getWorkspaceEvaluation
+      tags: [Models]
+      x-solarx-status: implemented
+      x-solarx-phase: 6
+      summary: Metrics for the workspace's own processed dataset
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Evaluation (metrics null when nothing is processed yet)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  activeModelId: { $ref: '#/components/schemas/AlgorithmId' }
+                  dataset:
+                    type: [object, 'null']
+                    properties:
+                      datasetId: { type: string }
+                      rows: { type: integer }
+                      from: { type: string, format: date }
+                      to: { type: string, format: date }
+                  metrics:
+                    type: [object, 'null']
+                    properties:
+                      mae: { type: number }
+                      rmse: { type: number }
+                      r2: { type: number }
+                      mape: { type: number }
+                      samples: { type: integer }
+                  benchmarks:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        algorithm: { type: string }
+                        name: { type: string }
+                        isWinner: { type: boolean }
+                        testMae: { type: number }
+                        testR2: { type: number }
+                        isActive: { type: boolean }
+                  featureImportances:
+                    type: array
+                    items: { $ref: '#/components/schemas/FeatureImportance' }
+
+  /api/v2/settings/profile:
+    get:
+      operationId: getProfile
+      tags: [Settings]
+      x-solarx-status: implemented
+      x-solarx-phase: 6
+      summary: Profile settings
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: Profile
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  displayName: { type: string }
+                  email: { type: string, format: email }
+                  timezone: { type: string }
+                  locale: { type: string }
+    put:
+      operationId: updateProfile
+      tags: [Settings]
+      x-solarx-status: implemented
+      x-solarx-phase: 6
+      summary: Update profile (email uniqueness check, no verification step)
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                displayName: { type: string }
+                email: { type: string, format: email }
+                timezone: { type: string }
+                locale: { type: string }
+      responses:
+        '200': { description: Updated }
+        '400': { $ref: '#/components/responses/ValidationError' }
+        '409':
+          description: Email already used by another account
+          content:
+            application/problem+json:
+              schema: { $ref: '#/components/schemas/ProblemDetails' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    FromDate:
+      name: from
+      in: query
+      description: Inclusive start date. Defaults to 30 days before `to`.
+      schema: { type: string, format: date }
+    ToDate:
+      name: to
+      in: query
+      description: Inclusive end date. Defaults to today. Maximum range 366 days.
+      schema: { type: string, format: date }
+    PlantIdFilter:
+      name: plantId
+      in: query
+      schema: { type: string }
+
+  responses:
+    ValidationError:
+      description: One or more validation failures
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ValidationProblemDetails'
+    NotFound:
+      description: Resource not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    Unauthorized:
+      description: Missing or invalid access token
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+    UpstreamUnavailable:
+      description: The Python inference service or the weather provider is unreachable
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+  schemas:
+    ProblemDetails:
+      type: object
+      properties:
+        type: { type: [string, 'null'] }
+        title: { type: string, description: 'Machine-readable error code, e.g. not_found' }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: [string, 'null'] }
+    ValidationProblemDetails:
+      allOf:
+        - $ref: '#/components/schemas/ProblemDetails'
+        - type: object
+          properties:
+            errors:
+              type: object
+              additionalProperties:
+                type: array
+                items: { type: string }
+              example:
+                weather.irradiation: ["Must be between 0 and 1.5 kW/m²."]
+    AlgorithmId:
+      type: string
+      enum: [gradient-boosting, xgboost, random-forest, linear-regression]
+      default: gradient-boosting
+      description: Omit to use the workspace's configured model, falling back to gradient boosting.
+    WeatherInput:
+      type: object
+      description: |
+        Weather features at one moment. Values outside the documented ranges are rejected with a 400.
+        An omitted numeric field deserializes to 0 and is not rejected, so send every field.
+      properties:
+        irradiation: { type: number, minimum: 0, maximum: 1.5, description: kW/m² }
+        ambientTemperature: { type: number, minimum: -10, maximum: 55, description: °C }
+        moduleTemperature: { type: [number, 'null'], minimum: -10, maximum: 85, description: '°C; optional, null derives it from ambient + 25 × irradiation' }
+        relativeHumidity: { type: number, minimum: 0, maximum: 100, description: percent }
+        cloudCover: { type: number, minimum: 0, maximum: 100, description: percent }
+        windSpeed: { type: number, minimum: 0, maximum: 60 }
+        hour: { type: integer, minimum: 0, maximum: 23 }
+    PredictionRequest:
+      type: object
+      required: [weather, inverterCount]
+      properties:
+        weather: { $ref: '#/components/schemas/WeatherInput' }
+        algorithm: { $ref: '#/components/schemas/AlgorithmId' }
+        inverterCount: { type: integer, minimum: 1, maximum: 500, default: 1 }
+    ModelPrediction:
+      type: object
+      properties:
+        algorithm: { type: string }
+        name: { type: string }
+        perInverterKw: { type: number }
+    DerivedFeatures:
+      type: object
+      properties:
+        moduleTemperature: { type: number }
+        tempDiff: { type: number }
+        hourSin: { type: number }
+        hourCos: { type: number }
+    PredictionResponse:
+      type: object
+      properties:
+        algorithm: { type: string }
+        perInverterKw: { type: number }
+        stationTotalKw: { type: number }
+        inverterCount: { type: integer }
+        models:
+          type: array
+          description: Same weather scored by every loaded model
+          items: { $ref: '#/components/schemas/ModelPrediction' }
+        derived: { $ref: '#/components/schemas/DerivedFeatures' }
+    LossAssessmentRequest:
+      type: object
+      required: [actualAcPowerKw, weather]
+      properties:
+        actualAcPowerKw: { type: number, minimum: 0 }
+        weather: { $ref: '#/components/schemas/WeatherInput' }
+        algorithm: { $ref: '#/components/schemas/AlgorithmId' }
+    LossAssessmentResponse:
+      type: object
+      properties:
+        algorithm: { type: string }
+        actualKw: { type: number }
+        expectedKw: { type: number }
+        lossKw: { type: number }
+        lossPercent: { type: number }
+        performanceRatio: { type: number }
+        status:
+          type: string
+          description: Status code from LossStatus.ToCode(), uppercase
+          enum: [HEALTHY, WARNING, CRITICAL, CRITICAL_OUTAGE, CRITICAL_UNDERPERFORMANCE, STANDBY]
+        statusLabel:
+          type: string
+          example: Warning (soiling / thermal)
+        diagnosis: { type: string }
+        recommendation: { type: string }
+    FleetSummary:
+      type: object
+      properties:
+        activeReadings: { type: integer }
+        inverterCount: { type: integer }
+        averageActualKw: { type: number }
+        averageExpectedKw: { type: number }
+        averageLossKw: { type: number }
+        fleetPerformanceRatio: { type: number }
+        daytimeOutageReadings: { type: integer }
+        healthyInverters: { type: integer }
+        warningInverters: { type: integer }
+        criticalInverters: { type: integer }
+    InverterAudit:
+      type: object
+      properties:
+        plantId: { type: string, description: Plant identifier. String on the wire even when the CSV has a number. }
+        sourceKey: { type: string }
+        readings: { type: integer }
+        actualKw: { type: number }
+        expectedKw: { type: number }
+        lossKw: { type: number }
+        performanceRatio: { type: number }
+        outageCount: { type: integer }
+        status:
+          type: string
+          description: Status code from InverterStatus.ToCode(), uppercase
+          enum: [HEALTHY, WARNING, CRITICAL]
+        statusLabel: { type: string }
+        recommendation: { type: string }
+    DailyTrend:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        actualKw: { type: number }
+        expectedKw: { type: number }
+        lossKw: { type: number }
+        performanceRatio: { type: number }
+    AuditResponse:
+      type: object
+      properties:
+        algorithm: { type: string }
+        availablePlants:
+          type: array
+          items: { type: string }
+        summary: { $ref: '#/components/schemas/FleetSummary' }
+        inverters:
+          type: array
+          items: { $ref: '#/components/schemas/InverterAudit' }
+        dailyTrend:
+          type: array
+          items: { $ref: '#/components/schemas/DailyTrend' }
+    ForecastLocation:
+      type: object
+      properties:
+        latitude: { type: number }
+        longitude: { type: number }
+    DailyForecast:
+      type: object
+      properties:
+        date: { type: string, format: date }
+        peakStationKw: { type: number }
+        totalEnergyKwh: { type: number }
+        peakHour: { type: string }
+        averageCloudCover: { type: number }
+        maxTemperatureC: { type: number }
+    HourlyForecast:
+      type: object
+      properties:
+        time: { type: string, format: date-time }
+        date: { type: string, format: date }
+        hour: { type: integer }
+        irradiation: { type: number }
+        shortwaveRadiationWm2: { type: number }
+        ambientTemperatureC: { type: number }
+        cloudCover: { type: number }
+        humidity: { type: number }
+        windSpeed: { type: number }
+        predictedPerInverterKw: { type: number }
+        predictedStationTotalKw: { type: number }
+    ForecastResponse:
+      type: object
+      properties:
+        source: { type: string, example: open-meteo }
+        timezone: { type: string, example: Asia/Kolkata }
+        location: { $ref: '#/components/schemas/ForecastLocation' }
+        inverterCount: { type: integer }
+        algorithm: { type: string }
+        daily:
+          type: array
+          items: { $ref: '#/components/schemas/DailyForecast' }
+        hourly:
+          type: array
+          items: { $ref: '#/components/schemas/HourlyForecast' }
+    Algorithm:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        pythonName: { type: string }
+        isDefault: { type: boolean }
+        isLoaded: { type: boolean }
+    Benchmark:
+      type: object
+      properties:
+        algorithm: { type: string }
+        name: { type: string }
+        isWinner: { type: boolean }
+        trainMae: { type: number }
+        valMae: { type: number }
+        testMae: { type: number }
+        trainRmse: { type: number }
+        valRmse: { type: number }
+        testRmse: { type: number }
+        trainR2: { type: number }
+        valR2: { type: number }
+        testR2: { type: number }
+        notes: { type: string }
+    FeatureImportance:
+      type: object
+      properties:
+        feature: { type: string }
+        label: { type: string }
+        importance: { type: number }
+    ModelsResponse:
+      type: object
+      properties:
+        defaultAlgorithm: { type: string }
+        target: { type: string, example: AC_POWER }
+        totalModels: { type: integer }
+        loadedAlgorithms:
+          type: array
+          items: { type: string }
+        algorithms:
+          type: array
+          items: { $ref: '#/components/schemas/Algorithm' }
+        features:
+          type: array
+          items: { type: string }
+        benchmarks:
+          type: array
+          items: { $ref: '#/components/schemas/Benchmark' }
+        featureImportances:
+          type: array
+          items: { $ref: '#/components/schemas/FeatureImportance' }
+    HealthResponse:
+      type: object
+      properties:
+        status: { type: string, example: ok }
+        version: { type: string, example: 2.0.0 }
+        modelsLoaded: { type: boolean }
+        defaultAlgorithm: { type: string }
+        algorithmsAvailable:
+          type: array
+          items: { type: string }
+    AuthUser:
+      type: object
+      properties:
+        userId: { type: string }
+        email: { type: string, format: email }
+        displayName: { type: string }
+        workspaceId: { type: string }
+        roles:
+          type: array
+          items: { type: string }
+    AuthSession:
+      type: object
+      properties:
+        accessToken: { type: string }
+        expiresIn: { type: integer, example: 900 }
+        refreshToken: { type: string }
+        user: { $ref: '#/components/schemas/AuthUser' }
+    WorkspaceSummary:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string, example: Demo solar farm }
+        isDemo: { type: boolean }
+        plan: { type: string }
+        panelCount: { type: integer }
+        plantCount: { type: integer }
+        createdAt: { type: string, format: date-time }
+    PlantSummary:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+        externalPlantId: { type: string }
+        capacityKwp: { type: number }
+        inverterCount: { type: integer }
+    InverterSummary:
+      type: object
+      properties:
+        id: { type: string }
+        sourceKey: { type: string }
+        name: { type: string }
+        capacityKw: { type: number }
+        panelCount: { type: integer }
+        lastReadingAt: { type: [string, 'null'], format: date-time }
+    DatasetStatus:
+      type: string
+      enum: [queued, validating, validated, invalid, processing, processed, failed]
+    DatasetSummary:
+      type: object
+      properties:
+        id: { type: string }
+        originalFilename: { type: string }
+        status: { $ref: '#/components/schemas/DatasetStatus' }
+        createdAt: { type: string, format: date-time }
+        processedAt: { type: [string, 'null'], format: date-time }
+    DatasetCheck:
+      type: object
+      properties:
+        code: { type: string, example: required_columns_missing }
+        severity: { type: string, enum: [error, warning, defaulted] }
+        message: { type: string }
+        fixHint: { type: string }
+        affectedRows: { type: integer }
+        sampleRows:
+          type: array
+          items: {}
+    DatasetDetail:
+      type: object
+      properties:
+        id: { type: string }
+        status: { $ref: '#/components/schemas/DatasetStatus' }
+        progress: { type: number, minimum: 0, maximum: 1 }
+        originalFilename: { type: string }
+        byteSize: { type: integer }
+        createdAt: { type: string, format: date-time }
+        counts:
+          type: object
+          properties:
+            rowsTotal: { type: integer }
+            rowsAccepted: { type: integer }
+            rowsRejected: { type: integer }
+        checks:
+          type: array
+          items: { $ref: '#/components/schemas/DatasetCheck' }
+        errorMessage: { type: [string, 'null'] }
+    AnalyticsKpis:
+      type: object
+      properties:
+        totalPanels: { type: integer }
+        averageSoilingRatio: { type: number }
+        panelsRequiringCleaning: { type: integer }
+        fleetPerformanceRatio: { type: number }
+        energyLostKwh: { type: number }
+        lastUpdated: { type: string, format: date-time }
+        deltas:
+          type: object
+          properties:
+            averageSoilingRatio: { type: number }
+            panelsRequiringCleaning: { type: integer }
+            periodDays: { type: integer }
+    CleaningRecommendation:
+      type: object
+      properties:
+        panelId: { type: string }
+        inverterKey: { type: string }
+        plantName: { type: string }
+        soilingRatio: { type: number }
+        lossPercent: { type: number }
+        trend: { type: number }
+        priority: { type: number }
+        band: { type: string, enum: [urgent, soon, monitor, ok] }
+        reason: { type: string }
+        recoverableKwh: { type: number }
+        estimatedSaving: { type: [number, 'null'] }
+        currency: { type: [string, 'null'] }
+        lastCleanedAt: { type: [string, 'null'], format: date }
+        confidence: { type: number }
+    CleaningRecommendations:
+      type: object
+      properties:
+        generatedAt: { type: string, format: date-time }
+        summary:
+          type: object
+          properties:
+            urgent: { type: integer }
+            soon: { type: integer }
+            monitor: { type: integer }
+            ok: { type: integer }
+            totalRecoverableKwh: { type: number }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CleaningRecommendation' }

@@ -42,6 +42,25 @@ export default function DocsPage() {
             <strong>3. Forecast</strong> — Select any city or GPS coordinates to fetch live hourly
             weather forecasts from Open-Meteo and predict next-day solar generation.
           </div>
+          <div
+            style={{
+              paddingTop: '14px',
+              borderTop: `1px solid ${colors.borderSubtle}`,
+              color: colors.textSecondary,
+              fontSize: '13px',
+            }}
+          >
+            <strong style={{ color: colors.textPrimary }}>API v2</strong> — the dashboard talks to
+            the ASP.NET Core backend at{' '}
+            <code className="font-mono" style={{ color: colors.sky }}>/api/v2</code>. Endpoints:
+            <code className="font-mono" style={{ color: colors.sky }}> POST /predictions</code>,
+            <code className="font-mono" style={{ color: colors.sky }}> POST /loss-assessments</code>,
+            <code className="font-mono" style={{ color: colors.sky }}> GET /audits/demo</code>,
+            <code className="font-mono" style={{ color: colors.sky }}> POST /audits</code>,
+            <code className="font-mono" style={{ color: colors.sky }}> GET /forecasts</code>,
+            <code className="font-mono" style={{ color: colors.sky }}> GET /models</code>.
+            Requests and responses use camelCase JSON.
+          </div>
         </div>
       </div>
     </div>

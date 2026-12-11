@@ -1,9 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { fetchDemoAudit, uploadCsvAudit, quickLossCheck } from '../services/solarApi';
+import { fetchDemoAudit, uploadAndAuditCsv, quickLossCheck } from '../services/solarApi';
 import { useTheme } from '../context/ThemeContext';
 import { UploadIcon } from '../components/Icons';
 
-const ALGORITHMS = ['Gradient Boosting', 'XGBoost', 'Random Forest', 'Linear Regression'];
+const ALGORITHMS = [
+  { id: 'gradient-boosting', name: 'Gradient Boosting' },
+  { id: 'xgboost', name: 'XGBoost' },
+  { id: 'random-forest', name: 'Random Forest' },
+  { id: 'linear-regression', name: 'Linear Regression' },
+];
 
 function StatusText({ status }) {
   const s = (status || '').toUpperCase();
@@ -19,7 +24,7 @@ export default function LossAuditPage() {
   const fileInputRef = useRef(null);
 
   const [mode, setMode] = useState('batch');
-  const [algorithm, setAlgorithm] = useState('Gradient Boosting');
+  const [algorithm, setAlgorithm] = useState('gradient-boosting');
   const [plantFilter, setPlantFilter] = useState('all');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
@@ -30,11 +35,11 @@ export default function LossAuditPage() {
   const [actualPower, setActualPower] = useState(560);
   const [quickWeather, setQuickWeather] = useState({
     irradiation: 0.85,
-    ambient_temperature: 32.0,
-    module_temperature: 53.0,
-    relative_humidity: 35.0,
-    cloud_cover: 20.0,
-    wind_speed: 10.0,
+    ambientTemperature: 32.0,
+    moduleTemperature: 53.0,
+    relativeHumidity: 35.0,
+    cloudCover: 20.0,
+    windSpeed: 10.0,
     hour: 12,
   });
   const [quickResult, setQuickResult] = useState(null);
@@ -43,7 +48,7 @@ export default function LossAuditPage() {
     setLoading(true);
     setError(null);
     try {
-      const pid = pFilter === 'all' ? null : Number(pFilter);
+      const pid = pFilter === 'all' ? null : pFilter;
       const res = await fetchDemoAudit(algo, pid);
       setAuditData(res);
     } catch (err) {
@@ -63,8 +68,8 @@ export default function LossAuditPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await uploadCsvAudit(file, algorithm);
-      setAuditData(res);
+      const auditData = await uploadAndAuditCsv(file, algorithm);
+      setAuditData(auditData);
       setPlantFilter('custom');
     } catch (err) {
       setError(err.message);
@@ -249,8 +254,8 @@ export default function LossAuditPage() {
               style={{ ...inputStyle, width: '185px', padding: '7px 11px' }}
             >
               {ALGORITHMS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
+                <option key={a.id} value={a.id}>
+                  {a.name}
                 </option>
               ))}
             </select>
@@ -273,7 +278,7 @@ export default function LossAuditPage() {
                     className="font-mono"
                     style={{ fontSize: '26px', fontWeight: 800, marginTop: '6px' }}
                   >
-                    {(auditData.summary.fleet_performance_ratio * 100).toFixed(1)}%
+                    {(auditData.summary.fleetPerformanceRatio * 100).toFixed(1)}%
                   </div>
                 </div>
 
@@ -290,13 +295,13 @@ export default function LossAuditPage() {
                     }}
                   >
                     <span style={{ color: colors.emerald }}>
-                      {auditData.summary.healthy_inverters} OK
+                      {auditData.summary.healthyInverters} OK
                     </span>
                     <span style={{ color: colors.amber }}>
-                      {auditData.summary.warning_inverters} Warn
+                      {auditData.summary.warningInverters} Warn
                     </span>
                     <span style={{ color: colors.rose }}>
-                      {auditData.summary.critical_inverters} Crit
+                      {auditData.summary.criticalInverters} Crit
                     </span>
                   </div>
                 </div>
@@ -309,9 +314,9 @@ export default function LossAuditPage() {
                     className="font-mono"
                     style={{ fontSize: '22px', fontWeight: 800, marginTop: '6px' }}
                   >
-                    {auditData.summary.avg_actual_power}{' '}
+                    {auditData.summary.averageActualKw}{' '}
                     <span style={{ fontSize: '14px', color: colors.textSecondary }}>
-                      / {auditData.summary.avg_expected_power} kW
+                      / {auditData.summary.averageExpectedKw} kW
                     </span>
                   </div>
                 </div>
@@ -326,13 +331,13 @@ export default function LossAuditPage() {
                       fontSize: '26px',
                       fontWeight: 800,
                       color:
-                        auditData.summary.daytime_outage_readings > 0
+                        auditData.summary.daytimeOutageReadings > 0
                           ? colors.rose
                           : colors.emerald,
                       marginTop: '6px',
                     }}
                   >
-                    {auditData.summary.daytime_outage_readings}
+                    {auditData.summary.daytimeOutageReadings}
                   </div>
                 </div>
               </div>
@@ -395,34 +400,36 @@ export default function LossAuditPage() {
                   <tbody>
                     {filteredInverters.map((inv) => (
                       <tr
-                        key={`${inv.plant_id}-${inv.source_key}`}
+                        key={`${inv.plantId}-${inv.sourceKey}`}
                         style={{ borderBottom: `1px solid ${colors.borderSubtle}` }}
                       >
-                        <td style={{ padding: '9px' }}>{inv.plant_id}</td>
+                        <td style={{ padding: '9px' }}>{inv.plantId}</td>
                         <td className="font-mono" style={{ padding: '9px', fontWeight: 600 }}>
-                          {inv.source_key}
+                          {inv.sourceKey}
                         </td>
                         <td className="font-mono" style={{ padding: '9px' }}>
-                          {inv.actual_power}
+                          {inv.actualKw}
                         </td>
                         <td className="font-mono" style={{ padding: '9px' }}>
-                          {inv.expected_power}
+                          {inv.expectedKw}
                         </td>
                         <td
                           className="font-mono"
                           style={{
                             padding: '9px',
                             fontWeight: 600,
-                            color: inv.loss > 25 ? colors.rose : colors.textSecondary,
+                            color: inv.lossKw > 25 ? colors.rose : colors.textSecondary,
                           }}
                         >
-                          {inv.loss > 0 ? `-${inv.loss}` : `+${Math.abs(inv.loss).toFixed(1)}`}
+                          {inv.lossKw > 0
+                            ? `-${inv.lossKw}`
+                            : `+${Math.abs(inv.lossKw).toFixed(1)}`}
                         </td>
                         <td className="font-mono" style={{ padding: '9px' }}>
-                          {(inv.performance_ratio * 100).toFixed(1)}%
+                          {(inv.performanceRatio * 100).toFixed(1)}%
                         </td>
                         <td style={{ padding: '9px' }}>
-                          <StatusText status={inv.status} />
+                          <StatusText status={inv.statusLabel || inv.status} />
                         </td>
                         <td style={{ padding: '9px', color: colors.textSecondary, fontSize: '12px' }}>
                           {inv.recommendation}
@@ -465,10 +472,10 @@ export default function LossAuditPage() {
                 {[
                   ['irradiation', 'Irradiation (kW/m²)', 0.05],
                   ['hour', 'Hour (5–19)', 1],
-                  ['ambient_temperature', 'Air Temp (°C)', 1],
-                  ['module_temperature', 'Panel Temp (°C)', 1],
-                  ['cloud_cover', 'Clouds (%)', 5],
-                  ['relative_humidity', 'Humidity (%)', 5],
+                  ['ambientTemperature', 'Air Temp (°C)', 1],
+                  ['moduleTemperature', 'Panel Temp (°C)', 1],
+                  ['cloudCover', 'Clouds (%)', 5],
+                  ['relativeHumidity', 'Humidity (%)', 5],
                 ].map(([key, lbl, stp]) => (
                   <div key={key}>
                     <label style={{ fontSize: '11.5px', color: colors.textSecondary }}>{lbl}</label>
@@ -509,14 +516,14 @@ export default function LossAuditPage() {
             <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <span style={{ fontSize: '13px', color: colors.textSecondary }}>Status</span>
-                <StatusText status={quickResult.status} />
+                <StatusText status={quickResult.statusLabel || quickResult.status} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
                 <div>
                   <div style={{ fontSize: '11.5px', color: colors.textSecondary }}>Actual</div>
                   <div className="font-mono" style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px' }}>
-                    {quickResult.actual_ac_power} kW
+                    {quickResult.actualKw} kW
                   </div>
                 </div>
                 <div>
@@ -525,13 +532,13 @@ export default function LossAuditPage() {
                     className="font-mono"
                     style={{ fontSize: '20px', fontWeight: 800, color: colors.amber, marginTop: '4px' }}
                   >
-                    {quickResult.expected_ac_power} kW
+                    {quickResult.expectedKw} kW
                   </div>
                 </div>
                 <div>
                   <div style={{ fontSize: '11.5px', color: colors.textSecondary }}>Ratio</div>
                   <div className="font-mono" style={{ fontSize: '20px', fontWeight: 800, marginTop: '4px' }}>
-                    {(quickResult.performance_ratio * 100).toFixed(1)}%
+                    {(quickResult.performanceRatio * 100).toFixed(1)}%
                   </div>
                 </div>
               </div>

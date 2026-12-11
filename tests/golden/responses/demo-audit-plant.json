@@ -1,0 +1,322 @@
+{
+  "success": true,
+  "algorithm_used": "Gradient Boosting",
+  "available_plants": [
+    4136001
+  ],
+  "summary": {
+    "total_active_readings": 4994,
+    "total_inverters": 22,
+    "avg_actual_power": 433.29,
+    "avg_expected_power": 445.04,
+    "avg_loss": 11.76,
+    "fleet_performance_ratio": 0.994,
+    "daytime_outage_readings": 470,
+    "healthy_inverters": 6,
+    "warning_inverters": 2,
+    "critical_inverters": 14
+  },
+  "inverters": [
+    {
+      "plant_id": 4136001,
+      "source_key": "Qf4GUc1pJu5T6c6",
+      "readings": 227,
+      "actual_power": 303.62,
+      "expected_power": 445.04,
+      "loss": 141.43,
+      "performance_ratio": 0.78,
+      "outage_count": 55,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "Quc1TzYxW2pYoWX",
+      "readings": 227,
+      "actual_power": 315.1,
+      "expected_power": 445.04,
+      "loss": 129.95,
+      "performance_ratio": 0.746,
+      "outage_count": 35,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "Et9kgGMDl729KT4",
+      "readings": 227,
+      "actual_power": 327.96,
+      "expected_power": 445.04,
+      "loss": 117.09,
+      "performance_ratio": 0.789,
+      "outage_count": 39,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "Mx2yZCDsyf6DPfv",
+      "readings": 227,
+      "actual_power": 332.79,
+      "expected_power": 445.04,
+      "loss": 112.25,
+      "performance_ratio": 0.834,
+      "outage_count": 48,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "V94E5Ben1TlhnDV",
+      "readings": 227,
+      "actual_power": 334.23,
+      "expected_power": 445.04,
+      "loss": 110.81,
+      "performance_ratio": 0.829,
+      "outage_count": 46,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "oZ35aAeoifZaQzV",
+      "readings": 227,
+      "actual_power": 341.81,
+      "expected_power": 445.04,
+      "loss": 103.24,
+      "performance_ratio": 0.85,
+      "outage_count": 47,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "4UPUqMRk7TRMgml",
+      "readings": 227,
+      "actual_power": 359.59,
+      "expected_power": 445.04,
+      "loss": 85.45,
+      "performance_ratio": 0.869,
+      "outage_count": 40,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "oZZkBaNadn6DNKz",
+      "readings": 227,
+      "actual_power": 393.14,
+      "expected_power": 445.04,
+      "loss": 51.9,
+      "performance_ratio": 0.925,
+      "outage_count": 31,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "LlT2YUhhzqhg5Sw",
+      "readings": 227,
+      "actual_power": 452.74,
+      "expected_power": 445.04,
+      "loss": -7.7,
+      "performance_ratio": 1.031,
+      "outage_count": 17,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "9kRcWv60rDACzjR",
+      "readings": 227,
+      "actual_power": 455.02,
+      "expected_power": 445.04,
+      "loss": -9.97,
+      "performance_ratio": 1.04,
+      "outage_count": 18,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "rrq4fwE8jgrTyWY",
+      "readings": 227,
+      "actual_power": 456.51,
+      "expected_power": 445.04,
+      "loss": -11.47,
+      "performance_ratio": 1.016,
+      "outage_count": 10,
+      "status": "WARNING",
+      "recommendation": "Schedule panel cleaning (dust/soiling) & check shading"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "PeE6FRyGXUgsRhN",
+      "readings": 227,
+      "actual_power": 459.27,
+      "expected_power": 445.04,
+      "loss": -14.22,
+      "performance_ratio": 1.029,
+      "outage_count": 15,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "NgDl19wMapZy17u",
+      "readings": 227,
+      "actual_power": 460.91,
+      "expected_power": 445.04,
+      "loss": -15.87,
+      "performance_ratio": 1.055,
+      "outage_count": 15,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "xMbIugepa2P7lBB",
+      "readings": 227,
+      "actual_power": 463.71,
+      "expected_power": 445.04,
+      "loss": -18.66,
+      "performance_ratio": 1.054,
+      "outage_count": 16,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "IQ2d7wF4YD8zU1Q",
+      "readings": 227,
+      "actual_power": 467.16,
+      "expected_power": 445.04,
+      "loss": -22.12,
+      "performance_ratio": 1.065,
+      "outage_count": 16,
+      "status": "CRITICAL",
+      "recommendation": "Inspect inverter fault logs, string fuses & heavy soiling"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "mqwcsP2rE7J0TFp",
+      "readings": 227,
+      "actual_power": 489.46,
+      "expected_power": 445.04,
+      "loss": -44.41,
+      "performance_ratio": 1.1,
+      "outage_count": 8,
+      "status": "WARNING",
+      "recommendation": "Schedule panel cleaning (dust/soiling) & check shading"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "LYwnQax7tkwH5Cb",
+      "readings": 227,
+      "actual_power": 493.09,
+      "expected_power": 445.04,
+      "loss": -48.04,
+      "performance_ratio": 1.083,
+      "outage_count": 2,
+      "status": "HEALTHY",
+      "recommendation": "Operating normally"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "q49J1IKaHRwDQnt",
+      "readings": 227,
+      "actual_power": 512.57,
+      "expected_power": 445.04,
+      "loss": -67.52,
+      "performance_ratio": 1.126,
+      "outage_count": 2,
+      "status": "HEALTHY",
+      "recommendation": "Operating normally"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "vOuJvMaM2sgwLmb",
+      "readings": 227,
+      "actual_power": 524.21,
+      "expected_power": 445.04,
+      "loss": -79.16,
+      "performance_ratio": 1.153,
+      "outage_count": 3,
+      "status": "HEALTHY",
+      "recommendation": "Operating normally"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "xoJJ8DcxJEcupym",
+      "readings": 227,
+      "actual_power": 529.05,
+      "expected_power": 445.04,
+      "loss": -84.01,
+      "performance_ratio": 1.158,
+      "outage_count": 2,
+      "status": "HEALTHY",
+      "recommendation": "Operating normally"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "81aHJ1q11NBPMrL",
+      "readings": 227,
+      "actual_power": 529.59,
+      "expected_power": 445.04,
+      "loss": -84.55,
+      "performance_ratio": 1.16,
+      "outage_count": 2,
+      "status": "HEALTHY",
+      "recommendation": "Operating normally"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "WcxssY2VbP4hApt",
+      "readings": 227,
+      "actual_power": 530.81,
+      "expected_power": 445.04,
+      "loss": -85.76,
+      "performance_ratio": 1.165,
+      "outage_count": 3,
+      "status": "HEALTHY",
+      "recommendation": "Operating normally"
+    }
+  ],
+  "daily_trend": [
+    {
+      "date": "2020-06-13",
+      "actual_power": 427.9,
+      "expected_power": 498.6,
+      "loss": 70.7,
+      "performance_ratio": 0.898
+    },
+    {
+      "date": "2020-06-14",
+      "actual_power": 475.9,
+      "expected_power": 460.2,
+      "loss": -15.6,
+      "performance_ratio": 1.039
+    },
+    {
+      "date": "2020-06-15",
+      "actual_power": 386.1,
+      "expected_power": 422.6,
+      "loss": 36.5,
+      "performance_ratio": 0.938
+    },
+    {
+      "date": "2020-06-16",
+      "actual_power": 472.0,
+      "expected_power": 446.0,
+      "loss": -25.9,
+      "performance_ratio": 1.054
+    },
+    {
+      "date": "2020-06-17",
+      "actual_power": 402.3,
+      "expected_power": 390.9,
+      "loss": -11.4,
+      "performance_ratio": 1.048
+    }
+  ]
+}

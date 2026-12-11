@@ -11,7 +11,12 @@ const CITY_PRESETS = [
   { name: 'Madrid', lat: 40.42, lon: -3.70 },
 ];
 
-const ALGORITHMS = ['Gradient Boosting', 'XGBoost', 'Random Forest', 'Linear Regression'];
+const ALGORITHMS = [
+  { id: 'gradient-boosting', name: 'Gradient Boosting' },
+  { id: 'xgboost', name: 'XGBoost' },
+  { id: 'random-forest', name: 'Random Forest' },
+  { id: 'linear-regression', name: 'Linear Regression' },
+];
 
 function HourlyForecastChart({ rows, colors, isDark }) {
   if (!rows || rows.length === 0) return null;
@@ -24,12 +29,12 @@ function HourlyForecastChart({ rows, colors, isDark }) {
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
-  const maxPower = Math.max(100, ...rows.map((r) => r.predicted_station_total));
+  const maxPower = Math.max(100, ...rows.map((r) => r.predictedStationTotalKw));
 
   const xFor = (i) => padL + (i / Math.max(1, rows.length - 1)) * plotW;
   const yFor = (val) => padT + plotH - (val / maxPower) * plotH;
 
-  const linePoints = rows.map((r, i) => `${xFor(i)},${yFor(r.predicted_station_total)}`).join(' ');
+  const linePoints = rows.map((r, i) => `${xFor(i)},${yFor(r.predictedStationTotalKw)}`).join(' ');
   const areaPoints = `${padL},${padT + plotH} ${linePoints} ${xFor(rows.length - 1)},${padT + plotH}`;
 
   const yTicks = [0, 0.5, 1].map((t) => Math.round(maxPower * t));
@@ -83,11 +88,11 @@ function HourlyForecastChart({ rows, colors, isDark }) {
         <g key={i}>
           <circle
             cx={xFor(i)}
-            cy={yFor(r.predicted_station_total)}
+            cy={yFor(r.predictedStationTotalKw)}
             r="3.5"
-            fill={r.predicted_station_total > 0 ? '#f59e0b' : '#0ea5e9'}
+            fill={r.predictedStationTotalKw > 0 ? '#f59e0b' : '#0ea5e9'}
           >
-            <title>{`${String(r.hour).padStart(2, '0')}:00 — ${r.predicted_station_total.toLocaleString()} kW (${r.ambient_temp}°C, Clouds ${r.cloud_cover}%)`}</title>
+            <title>{`${String(r.hour).padStart(2, '0')}:00 — ${r.predictedStationTotalKw.toLocaleString()} kW (${r.ambientTemperatureC}°C, Clouds ${r.cloudCover}%)`}</title>
           </circle>
           {i % 3 === 0 && (
             <text
@@ -115,7 +120,7 @@ export default function ForecastPage() {
   const [cityLabel, setCityLabel] = useState('Bangalore');
   const [days, setDays] = useState(3);
   const [inverterCount, setInverterCount] = useState(22);
-  const [algorithm, setAlgorithm] = useState('Gradient Boosting');
+  const [algorithm, setAlgorithm] = useState('gradient-boosting');
 
   const [data, setData] = useState(null);
   const [selectedDate, setSelectedDate] = useState('');
@@ -134,8 +139,8 @@ export default function ForecastPage() {
         algorithm: params.algorithm ?? algorithm,
       });
       setData(res);
-      if (res.daily_summaries && res.daily_summaries.length > 0) {
-        setSelectedDate(res.daily_summaries[0].date);
+      if (res.daily && res.daily.length > 0) {
+        setSelectedDate(res.daily[0].date);
       }
     } catch (err) {
       setError(err.message);
@@ -162,7 +167,7 @@ export default function ForecastPage() {
 
   const activeDayRows = data?.hourly?.filter((r) => r.date === selectedDate) || [];
   const activeDaySummary =
-    data?.daily_summaries?.find((d) => d.date === selectedDate) || data?.daily_summaries?.[0];
+    data?.daily?.find((d) => d.date === selectedDate) || data?.daily?.[0];
 
   const cardStyle = {
     backgroundColor: colors.bgCard,
@@ -319,8 +324,8 @@ export default function ForecastPage() {
               style={{ ...inputStyle, marginTop: '4px' }}
             >
               {ALGORITHMS.map((a) => (
-                <option key={a} value={a}>
-                  {a}
+                <option key={a.id} value={a.id}>
+                  {a.name}
                 </option>
               ))}
             </select>
@@ -356,7 +361,7 @@ export default function ForecastPage() {
               gap: '14px',
             }}
           >
-            {data.daily_summaries.map((d) => {
+            {data.daily.map((d) => {
               const isSelected = d.date === selectedDate;
               return (
                 <div
@@ -379,11 +384,11 @@ export default function ForecastPage() {
                       marginTop: '6px',
                     }}
                   >
-                    {d.total_daily_energy.toLocaleString()}{' '}
+                    {d.totalEnergyKwh.toLocaleString()}{' '}
                     <span style={{ fontSize: '13px', fontWeight: 600 }}>kWh</span>
                   </div>
                   <div style={{ fontSize: '12px', color: colors.textSecondary, marginTop: '4px' }}>
-                    Peak {d.peak_station_power.toLocaleString()} kW ({d.peak_hour})
+                    Peak {d.peakStationKw.toLocaleString()} kW ({d.peakHour})
                   </div>
                 </div>
               );
@@ -402,7 +407,7 @@ export default function ForecastPage() {
             >
               <span>24-Hour Curve ({selectedDate})</span>
               <span style={{ fontSize: '12px', fontWeight: 500, color: colors.textSecondary }}>
-                {cityLabel} &bull; {data.inverter_count}x inverters
+                {cityLabel} &bull; {data.inverterCount}x inverters
               </span>
             </div>
             <HourlyForecastChart rows={activeDayRows} colors={colors} isDark={isDark} />
@@ -433,32 +438,32 @@ export default function ForecastPage() {
               </thead>
               <tbody>
                 {activeDayRows
-                  .filter((r) => r.shortwave_radiation > 0)
+                  .filter((r) => r.shortwaveRadiationWm2 > 0)
                   .map((r) => (
                     <tr key={r.time} style={{ borderBottom: `1px solid ${colors.borderSubtle}` }}>
                       <td className="font-mono" style={{ padding: '9px', fontWeight: 600 }}>
                         {String(r.hour).padStart(2, '0')}:00
                       </td>
                       <td className="font-mono" style={{ padding: '9px' }}>
-                        {r.shortwave_radiation} W/m²
+                        {r.shortwaveRadiationWm2} W/m²
                       </td>
                       <td className="font-mono" style={{ padding: '9px' }}>
-                        {r.ambient_temp}°C
+                        {r.ambientTemperatureC}°C
                       </td>
                       <td className="font-mono" style={{ padding: '9px' }}>
-                        {r.cloud_cover}%
+                        {r.cloudCover}%
                       </td>
                       <td className="font-mono" style={{ padding: '9px' }}>
-                        {r.wind_speed} km/h
+                        {r.windSpeed} km/h
                       </td>
                       <td className="font-mono" style={{ padding: '9px' }}>
-                        {r.predicted_per_inverter} kW
+                        {r.predictedPerInverterKw} kW
                       </td>
                       <td
                         className="font-mono"
                         style={{ padding: '9px', fontWeight: 700, color: colors.sky }}
                       >
-                        {r.predicted_station_total.toLocaleString()} kW
+                        {r.predictedStationTotalKw.toLocaleString()} kW
                       </td>
                     </tr>
                   ))}

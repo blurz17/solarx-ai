@@ -54,36 +54,36 @@ export default function BenchmarksPage() {
               </thead>
               <tbody>
                 {meta.benchmarks.map((b) => (
-                  <tr key={b.name} style={{ borderBottom: `1px solid ${colors.borderSubtle}` }}>
-                    <td style={{ padding: '10px', fontWeight: b.is_winner ? 800 : 600 }}>
+                  <tr key={b.algorithm} style={{ borderBottom: `1px solid ${colors.borderSubtle}` }}>
+                    <td style={{ padding: '10px', fontWeight: b.isWinner ? 800 : 600 }}>
                       {b.name}
                     </td>
                     <td className="font-mono" style={{ padding: '10px' }}>
-                      {b.train_mae}
+                      {b.trainMae}
                     </td>
                     <td className="font-mono" style={{ padding: '10px' }}>
-                      {b.val_mae}
+                      {b.valMae}
                     </td>
                     <td
                       className="font-mono"
                       style={{ padding: '10px', fontWeight: 700, color: colors.amber }}
                     >
-                      {b.test_mae}
+                      {b.testMae}
                     </td>
                     <td className="font-mono" style={{ padding: '10px' }}>
-                      {b.train_rmse}
+                      {b.trainRmse}
                     </td>
                     <td className="font-mono" style={{ padding: '10px' }}>
-                      {b.val_rmse}
+                      {b.valRmse}
                     </td>
                     <td className="font-mono" style={{ padding: '10px' }}>
-                      {b.test_rmse}
+                      {b.testRmse}
                     </td>
                     <td
                       className="font-mono"
                       style={{ padding: '10px', fontWeight: 700, color: colors.emerald }}
                     >
-                      {b.test_r2}
+                      {b.testR2}
                     </td>
                   </tr>
                 ))}
@@ -96,7 +96,7 @@ export default function BenchmarksPage() {
               Feature Importance
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {meta.feature_importances.map((f) => (
+              {meta.featureImportances.map((f) => (
                 <div key={f.feature}>
                   <div
                     style={{

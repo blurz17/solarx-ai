@@ -1,0 +1,87 @@
+v1: http://127.0.0.1:8001
+v2: http://127.0.0.1:8003
+
+[PASS] predict
+[PASS] loss-check
+[PASS] demo-audit
+    note  demo-audit.inverters[0].statusLabel: extra in v2
+    note  demo-audit.inverters[1].statusLabel: extra in v2
+    note  demo-audit.inverters[2].statusLabel: extra in v2
+    note  demo-audit.inverters[3].statusLabel: extra in v2
+    note  demo-audit.inverters[4].statusLabel: extra in v2
+    note  demo-audit.inverters[5].statusLabel: extra in v2
+    note  demo-audit.inverters[6].statusLabel: extra in v2
+    note  demo-audit.inverters[7].statusLabel: extra in v2
+    note  demo-audit.inverters[8].statusLabel: extra in v2
+    note  demo-audit.inverters[9].statusLabel: extra in v2
+    note  demo-audit.inverters[10].statusLabel: extra in v2
+    note  demo-audit.inverters[11].statusLabel: extra in v2
+    note  demo-audit.inverters[12].statusLabel: extra in v2
+    note  demo-audit.inverters[13].statusLabel: extra in v2
+    note  demo-audit.inverters[14].statusLabel: extra in v2
+    note  demo-audit.inverters[15].statusLabel: extra in v2
+    note  demo-audit.inverters[16].statusLabel: extra in v2
+    note  demo-audit.inverters[17].statusLabel: extra in v2
+    note  demo-audit.inverters[18].statusLabel: extra in v2
+    note  demo-audit.inverters[19].statusLabel: extra in v2
+    note  demo-audit.inverters[20].statusLabel: extra in v2
+    note  demo-audit.inverters[21].statusLabel: extra in v2
+    note  demo-audit.inverters[22].statusLabel: extra in v2
+    note  demo-audit.inverters[23].statusLabel: extra in v2
+    note  demo-audit.inverters[24].statusLabel: extra in v2
+    note  demo-audit.inverters[25].statusLabel: extra in v2
+    note  demo-audit.inverters[26].statusLabel: extra in v2
+    note  demo-audit.inverters[27].statusLabel: extra in v2
+    note  demo-audit.inverters[28].statusLabel: extra in v2
+    note  demo-audit.inverters[29].statusLabel: extra in v2
+    note  demo-audit.inverters[30].statusLabel: extra in v2
+    note  demo-audit.inverters[31].statusLabel: extra in v2
+    note  demo-audit.inverters[32].statusLabel: extra in v2
+    note  demo-audit.inverters[33].statusLabel: extra in v2
+    note  demo-audit.inverters[34].statusLabel: extra in v2
+    note  demo-audit.inverters[35].statusLabel: extra in v2
+    note  demo-audit.inverters[36].statusLabel: extra in v2
+    note  demo-audit.inverters[37].statusLabel: extra in v2
+    note  demo-audit.inverters[38].statusLabel: extra in v2
+    note  demo-audit.inverters[39].statusLabel: extra in v2
+    note  demo-audit.inverters[40].statusLabel: extra in v2
+    note  demo-audit.inverters[41].statusLabel: extra in v2
+    note  demo-audit.inverters[42].statusLabel: extra in v2
+    note  demo-audit.inverters[43].statusLabel: extra in v2
+[PASS] demo-audit-plant
+    note  demo-audit-plant.inverters[0].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[1].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[2].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[3].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[4].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[5].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[6].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[7].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[8].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[9].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[10].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[11].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[12].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[13].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[14].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[15].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[16].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[17].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[18].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[19].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[20].statusLabel: extra in v2
+    note  demo-audit-plant.inverters[21].statusLabel: extra in v2
+[PASS] loss-audit-csv
+    note  loss-audit-csv.inverters[0].statusLabel: extra in v2
+    note  loss-audit-csv.inverters[1].statusLabel: extra in v2
+    note  loss-audit-csv.inverters[2].statusLabel: extra in v2
+[PASS] models
+    note  models.benchmarks.gradient-boosting.algorithm: extra in v2
+    note  models.benchmarks.random-forest.algorithm: extra in v2
+    note  models.benchmarks.xgboost.algorithm: extra in v2
+    note  models.benchmarks.linear-regression.algorithm: extra in v2
+[PASS] forecast (numerics skipped: live weather)
+    note  run both sides with the weather call blocked to compare numbers
+[PASS] forecast
+
+OK: all capabilities match after normalisation (73 additive note(s))

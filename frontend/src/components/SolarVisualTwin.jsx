@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 export default function SolarVisualTwin({ features, powerKw = 0, totalKw = 0, inverterCount = 1 }) {
   const { colors } = useTheme();
   const irr = Number(features.irradiation || 0);
-  const clouds = Number(features.cloud_cover || 0);
+  const clouds = Number(features.cloudCover || 0);
   const hour = Number(features.hour || 12);
 
   const clampedHr = Math.max(5, Math.min(19, hour));

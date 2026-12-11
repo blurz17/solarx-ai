@@ -8,11 +8,11 @@ const PRESETS = [
     name: 'Clear Noon',
     values: {
       irradiation: 0.95,
-      ambient_temperature: 32,
-      module_temperature: 54,
-      relative_humidity: 30,
-      cloud_cover: 10,
-      wind_speed: 12,
+      ambientTemperature: 32,
+      moduleTemperature: 54,
+      relativeHumidity: 30,
+      cloudCover: 10,
+      windSpeed: 12,
       hour: 12,
     },
   },
@@ -20,11 +20,11 @@ const PRESETS = [
     name: 'Hot Afternoon',
     values: {
       irradiation: 0.78,
-      ambient_temperature: 38,
-      module_temperature: 63,
-      relative_humidity: 24,
-      cloud_cover: 15,
-      wind_speed: 6,
+      ambientTemperature: 38,
+      moduleTemperature: 63,
+      relativeHumidity: 24,
+      cloudCover: 15,
+      windSpeed: 6,
       hour: 14,
     },
   },
@@ -32,11 +32,11 @@ const PRESETS = [
     name: 'Cloudy',
     values: {
       irradiation: 0.45,
-      ambient_temperature: 28,
-      module_temperature: 39,
-      relative_humidity: 62,
-      cloud_cover: 70,
-      wind_speed: 15,
+      ambientTemperature: 28,
+      moduleTemperature: 39,
+      relativeHumidity: 62,
+      cloudCover: 70,
+      windSpeed: 15,
       hour: 11,
     },
   },
@@ -44,24 +44,29 @@ const PRESETS = [
     name: 'Morning',
     values: {
       irradiation: 0.28,
-      ambient_temperature: 23,
-      module_temperature: 29,
-      relative_humidity: 74,
-      cloud_cover: 25,
-      wind_speed: 8,
+      ambientTemperature: 23,
+      moduleTemperature: 29,
+      relativeHumidity: 74,
+      cloudCover: 25,
+      windSpeed: 8,
       hour: 8,
     },
   },
 ];
 
-const ALGORITHMS = ['Gradient Boosting', 'XGBoost', 'Random Forest', 'Linear Regression'];
+const ALGORITHMS = [
+  { id: 'gradient-boosting', name: 'Gradient Boosting' },
+  { id: 'xgboost', name: 'XGBoost' },
+  { id: 'random-forest', name: 'Random Forest' },
+  { id: 'linear-regression', name: 'Linear Regression' },
+];
 
 export default function SimulatorPage() {
   const { colors } = useTheme();
 
   const [features, setFeatures] = useState(PRESETS[0].values);
   const [activePreset, setActivePreset] = useState(PRESETS[0].name);
-  const [algorithm, setAlgorithm] = useState('Gradient Boosting');
+  const [algorithm, setAlgorithm] = useState('gradient-boosting');
   const [inverterCount, setInverterCount] = useState(22);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
@@ -93,16 +98,16 @@ export default function SimulatorPage() {
 
   const sliders = [
     { key: 'irradiation', label: 'Irradiation', min: 0, max: 1.25, step: 0.01, unit: ' kW/m²' },
-    { key: 'ambient_temperature', label: 'Air Temp', min: 15, max: 45, step: 0.5, unit: '°C' },
-    { key: 'module_temperature', label: 'Panel Temp', min: 15, max: 75, step: 0.5, unit: '°C' },
-    { key: 'cloud_cover', label: 'Cloud Cover', min: 0, max: 100, step: 1, unit: '%' },
-    { key: 'relative_humidity', label: 'Humidity', min: 10, max: 100, step: 1, unit: '%' },
-    { key: 'wind_speed', label: 'Wind Speed', min: 0, max: 35, step: 0.5, unit: ' km/h' },
+    { key: 'ambientTemperature', label: 'Air Temp', min: 15, max: 45, step: 0.5, unit: '°C' },
+    { key: 'moduleTemperature', label: 'Panel Temp', min: 15, max: 75, step: 0.5, unit: '°C' },
+    { key: 'cloudCover', label: 'Cloud Cover', min: 0, max: 100, step: 1, unit: '%' },
+    { key: 'relativeHumidity', label: 'Humidity', min: 10, max: 100, step: 1, unit: '%' },
+    { key: 'windSpeed', label: 'Wind Speed', min: 0, max: 35, step: 0.5, unit: ' km/h' },
     { key: 'hour', label: 'Hour', min: 5, max: 19, step: 1, unit: ':00' },
   ];
 
-  const allPreds = result?.all_algorithms || {};
-  const maxAlgoVal = Math.max(100, ...Object.values(allPreds));
+  const models = result?.models || [];
+  const maxAlgoVal = Math.max(100, ...models.map((m) => m.perInverterKw));
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
@@ -246,8 +251,8 @@ export default function SimulatorPage() {
                 }}
               >
                 {ALGORITHMS.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
+                  <option key={a.id} value={a.id}>
+                    {a.name}
                   </option>
                 ))}
               </select>
@@ -259,8 +264,8 @@ export default function SimulatorPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
           <SolarVisualTwin
             features={features}
-            powerKw={result ? result.expected_ac_power_per_inverter : 0}
-            totalKw={result ? result.total_station_ac_power : 0}
+            powerKw={result ? result.perInverterKw : 0}
+            totalKw={result ? result.stationTotalKw : 0}
             inverterCount={inverterCount}
           />
 
@@ -273,7 +278,7 @@ export default function SimulatorPage() {
                 className="font-mono"
                 style={{ fontSize: '28px', fontWeight: 800, color: colors.amber, marginTop: '6px' }}
               >
-                {result ? result.expected_ac_power_per_inverter.toLocaleString() : '—'}{' '}
+                {result ? result.perInverterKw.toLocaleString() : '—'}{' '}
                 <span style={{ fontSize: '14px', fontWeight: 600 }}>kW</span>
               </div>
             </div>
@@ -286,7 +291,7 @@ export default function SimulatorPage() {
                 className="font-mono"
                 style={{ fontSize: '28px', fontWeight: 800, color: colors.sky, marginTop: '6px' }}
               >
-                {result ? result.total_station_ac_power.toLocaleString() : '—'}{' '}
+                {result ? result.stationTotalKw.toLocaleString() : '—'}{' '}
                 <span style={{ fontSize: '14px', fontWeight: 600 }}>kW</span>
               </div>
             </div>
@@ -297,14 +302,14 @@ export default function SimulatorPage() {
               Model Comparison
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {ALGORITHMS.map((algoName) => {
-                const val = allPreds[algoName] ?? 0;
+              {models.map((model) => {
+                const val = model.perInverterKw ?? 0;
                 const widthPct = Math.min(100, (val / maxAlgoVal) * 100);
-                const selected = algoName === algorithm;
+                const selected = model.algorithm === algorithm;
                 return (
                   <div
-                    key={algoName}
-                    onClick={() => setAlgorithm(algoName)}
+                    key={model.algorithm}
+                    onClick={() => setAlgorithm(model.algorithm)}
                     style={{ cursor: 'pointer' }}
                   >
                     <div
@@ -317,7 +322,7 @@ export default function SimulatorPage() {
                         marginBottom: '4px',
                       }}
                     >
-                      <span>{algoName}</span>
+                      <span>{model.name}</span>
                       <span className="font-mono">{val} kW</span>
                     </div>
                     <div

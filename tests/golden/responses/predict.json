@@ -1,0 +1,19 @@
+{
+  "success": true,
+  "algorithm_used": "Gradient Boosting",
+  "expected_ac_power_per_inverter": 844.79,
+  "total_station_ac_power": 3379.16,
+  "inverter_count": 4,
+  "all_algorithms": {
+    "Gradient Boosting": 844.79,
+    "XGBoost": 828.76,
+    "Random Forest": 804.33,
+    "Linear Regression": 887.64
+  },
+  "engineered_features": {
+    "MODULE_TEMPERATURE": 52.0,
+    "TEMP_DIFF": 20.5,
+    "HOUR_SIN": 0.0,
+    "HOUR_COS": -1.0
+  }
+}

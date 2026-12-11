@@ -1,0 +1,138 @@
+@use 'sass:map';
+
+$sc-color-tokens: (
+  green-900: #173F35,
+  green-700: #2B5D4C,
+  green-500: #2B5D4C,
+  green-300: #6F9A83,
+  mint: #BED4C6,
+  'gold': #E7D48C,
+  text-primary: #173F35,
+  text-secondary: #5C6E64,
+  bg-app: #F3F6F4,
+  bg-surface: #FFFFFF,
+  input-border: #DFE7E1,
+  nav-active: #DDEFE4,
+  band-urgent: #173F35,
+  band-soon: #2B5D4C,
+  band-monitor: #5C6E64,
+  band-ok: #BED4C6,
+  chart-1: #2B5D4C,
+  chart-2: #5C6E64,
+  chart-3: #2B5D4C,
+  chart-4: #E7D48C,
+  chart-grid: #DFE7E1,
+  chart-axis: #5C6E64
+);
+
+:root {
+  --sc-green-900: #{map.get($sc-color-tokens, green-900)};
+  --sc-green-700: #{map.get($sc-color-tokens, green-700)};
+  --sc-green-500: #{map.get($sc-color-tokens, green-500)};
+  --sc-green-300: #{map.get($sc-color-tokens, green-300)};
+  --sc-mint: #{map.get($sc-color-tokens, mint)};
+  --sc-gold: #{map.get($sc-color-tokens, 'gold')};
+  --sc-text-primary: #{map.get($sc-color-tokens, text-primary)};
+  --sc-text-secondary: #{map.get($sc-color-tokens, text-secondary)};
+  --sc-bg-app: #{map.get($sc-color-tokens, bg-app)};
+  --sc-bg-surface: #{map.get($sc-color-tokens, bg-surface)};
+  --sc-input-border: #{map.get($sc-color-tokens, input-border)};
+  --sc-nav-active: #{map.get($sc-color-tokens, nav-active)};
+  --sc-band-urgent: #{map.get($sc-color-tokens, band-urgent)};
+  --sc-band-soon: #{map.get($sc-color-tokens, band-soon)};
+  --sc-band-monitor: #{map.get($sc-color-tokens, band-monitor)};
+  --sc-band-ok: #{map.get($sc-color-tokens, band-ok)};
+  --sc-chart-1: #{map.get($sc-color-tokens, chart-1)};
+  --sc-chart-2: #{map.get($sc-color-tokens, chart-2)};
+  --sc-chart-3: #{map.get($sc-color-tokens, chart-3)};
+  --sc-chart-4: #{map.get($sc-color-tokens, chart-4)};
+  --sc-chart-grid: #{map.get($sc-color-tokens, chart-grid)};
+  --sc-chart-axis: #{map.get($sc-color-tokens, chart-axis)};
+}
+
+$sc-font-family: Inter, system-ui, sans-serif;
+$sc-font-weight-regular: 400;
+$sc-font-weight-medium: 500;
+$sc-font-weight-semibold: 600;
+$sc-font-size-body-sm: 12px;
+
+$sc-type-scale: (
+  display-lg: (48px, 600, 69.6px),
+  display: (30px, 600, normal),
+  heading-xl: (32px, 600, normal),
+  heading-lg: (32px, 600, normal),
+  heading: (20px, 600, normal),
+  heading-sm: (18px, 600, normal),
+  body-lg: (17px, 400, 24.65px),
+  body: (14px, 400, 20.3px),
+  body-sm: (12px, 400, normal),
+  body-xs: (11px, 400, 15.95px),
+  label: (13px, 500, normal),
+  button: (14px, 600, normal),
+  eyebrow: (12px, 600, normal),
+  wordmark-auth: (20px, 600, normal),
+  wordmark: (18px, 600, normal)
+);
+
+$sc-space-1: 4px;
+$sc-space-2: 8px;
+$sc-space-2-5: 10px;
+$sc-space-3: 12px;
+$sc-space-4: 16px;
+$sc-space-4-5: 18px;
+$sc-space-6: 24px;
+$sc-space-7: 28px;
+$sc-space-8: 32px;
+$sc-space-12: 48px;
+$sc-space-14: 56px;
+$sc-space-16: 64px;
+$sc-space-scale: (
+  '1': 4px,
+  '2': 8px,
+  '2-5': 10px,
+  '3': 12px,
+  '4': 16px,
+  '4-5': 18px,
+  '6': 24px,
+  '7': 28px,
+  '8': 32px,
+  '12': 48px,
+  '14': 56px,
+  '16': 64px
+);
+
+$sc-radius-cell: 5px;
+$sc-radius-control: 8px;
+$sc-radius-card: 12px;
+$sc-radius-primary-button: 12px;
+$sc-radius-small-button: 8px;
+$sc-radius-scale: (cell: 5px, control: 8px, card: 12px, primary-button: 12px, small-button: 8px);
+
+$sc-breakpoint-mobile: 768px;
+$sc-breakpoint-tablet: 1024px;
+$sc-content-max-width: 1144px;
+$sc-auth-brand-panel-width: 640px;
+$sc-auth-form-panel-width: 800px;
+$sc-auth-form-width: 420px;
+$sc-auth-vertical-padding: 56px;
+$sc-header-height-app: 72px;
+$sc-header-height-auth: 80px;
+$sc-sidebar-width: 232px;
+$sc-page-padding: 32px;
+$sc-auth-horizontal-padding: 48px;
+$sc-spacing-page-content: 24px;
+$sc-spacing-metric-row: 16px;
+$sc-spacing-field: 18px;
+$sc-spacing-label-control: 8px;
+$sc-spacing-form-internal: 24px;
+$sc-spacing-card-internal-min: 8px;
+$sc-spacing-card-internal-max: 16px;
+$sc-spacing-sidebar-items: 8px;
+$sc-spacing-auth-form-internal: 24px;
+$sc-sidebar-item-height: 48px;
+$sc-sidebar-eyebrow-size: 10px;
+$sc-sidebar-label-size: 13px;
+$sc-header-padding-app: 32px;
+$sc-auth-solar-cell-width: 82px;
+$sc-auth-solar-cell-height: 56px;
+$sc-auth-solar-cell-gap: 6px;
