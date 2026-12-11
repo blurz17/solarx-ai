@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
@@ -72,6 +73,45 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
         member.WorkspaceId.Should().Be(workspace.Id);
         member.UserId.Should().Be(user.Id);
         member.Role.Should().Be(WorkspaceRole.Owner);
+    }
+
+    [Fact]
+    public async Task Register_SeedsDemoDataAndCurrentWorkspaceReturnsSummary()
+    {
+        var registerResponse = await RegisterAsync("workspace@solarclean.demo", "SolarX-Demo-2026", "Workspace User");
+        registerResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        var registration = await registerResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var workspaceId = registration.GetProperty("workspaceId").GetGuid();
+
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/v2/auth/login",
+            new { email = "workspace@solarclean.demo", password = "SolarX-Demo-2026", rememberMe = false });
+        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var login = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer", login.GetProperty("accessToken").GetString());
+
+        var workspaceResponse = await _client.GetAsync("/api/v2/workspaces/current");
+        workspaceResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var workspace = await workspaceResponse.Content.ReadFromJsonAsync<JsonElement>();
+        workspace.EnumerateObject().Select(property => property.Name)
+            .Should().BeEquivalentTo("id", "name", "isDemo", "plan", "panelCount", "plantCount", "createdAt");
+        workspace.GetProperty("id").GetString().Should().Be(workspaceId.ToString());
+        workspace.GetProperty("name").GetString().Should().Be("Workspace User's farm");
+        workspace.GetProperty("isDemo").GetBoolean().Should().BeTrue();
+        workspace.GetProperty("plan").GetString().Should().Be("demo");
+        workspace.GetProperty("panelCount").GetInt32().Should().BeGreaterThan(0);
+        workspace.GetProperty("plantCount").GetInt32().Should().BeGreaterThan(0);
+        workspace.GetProperty("createdAt").GetString().Should().NotBeNullOrWhiteSpace();
+
+        await using var dbContext = CreateDbContext();
+        var plantIds = await dbContext.Plants
+            .Where(plant => plant.WorkspaceId == workspaceId)
+            .Select(plant => plant.Id)
+            .ToListAsync();
+        plantIds.Should().NotBeEmpty();
+        (await dbContext.Readings.CountAsync(reading => plantIds.Contains(reading.PlantId)))
+            .Should().BeGreaterThan(0);
     }
 
     [Fact]

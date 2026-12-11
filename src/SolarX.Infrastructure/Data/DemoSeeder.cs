@@ -88,7 +88,8 @@ public sealed class DemoSeeder(
                 PlantId = plantId,
                 InverterId = inverterId,
                 SourceKey = reading.SourceKey,
-                Timestamp = new DateTimeOffset(reading.Time),
+                Timestamp = new DateTimeOffset(
+                    DateTime.SpecifyKind(reading.Time, DateTimeKind.Utc), TimeSpan.Zero),
                 AcPowerKw = reading.AcPower,
                 Irradiation = reading.Irradiation,
                 AmbientTemperature = reading.AmbientTemperature,

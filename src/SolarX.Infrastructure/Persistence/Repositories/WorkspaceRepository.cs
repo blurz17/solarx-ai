@@ -15,7 +15,9 @@ public sealed class WorkspaceRepository(SolarXDbContext dbContext) : IWorkspaceR
     public Task<WorkspaceMember?> FindFirstMembershipAsync(
         Guid userId,
         CancellationToken cancellationToken = default) =>
-        dbContext.WorkspaceMembers.FirstOrDefaultAsync(
-            member => member.UserId == userId,
-            cancellationToken);
+        dbContext.WorkspaceMembers
+            .Include(member => member.Workspace)
+            .FirstOrDefaultAsync(
+                member => member.UserId == userId,
+                cancellationToken);
 }
