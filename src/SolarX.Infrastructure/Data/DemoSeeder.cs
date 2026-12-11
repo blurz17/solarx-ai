@@ -1,10 +1,9 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using SolarX.Application.Abstractions;
-using SolarX.Domain.Audit;
+using SolarX.Application.Datasets;
+using SolarX.Domain.Prediction;
 using SolarX.Domain.Datasets;
-using SolarX.Domain.Identity;
-using SolarX.Domain.Plants;
-using SolarX.Domain.Readings;
 using SolarX.Infrastructure.Persistence;
 
 namespace SolarX.Infrastructure.Data;
@@ -16,7 +15,10 @@ namespace SolarX.Infrastructure.Data;
 public sealed class DemoSeeder(
     SolarXDbContext dbContext,
     IDemoDatasetReader demoDatasetReader,
-    IClock clock) : IDemoSeeder
+    IFileStore fileStore,
+    DatasetProcessingQueue queue,
+    IClock clock,
+    ILogger<DemoSeeder> logger) : IDemoSeeder
 {
     public async Task SeedAsync(
         Guid workspaceId,
@@ -30,79 +32,51 @@ public sealed class DemoSeeder(
             return;
         }
 
-        var readings = await demoDatasetReader.ReadAsync(cancellationToken);
-        var now = clock.UtcNow;
-
-        var plantMap = new Dictionary<string, Guid>();
-        var inverterMap = new Dictionary<(string PlantId, string SourceKey), Guid>();
-
-        foreach (var reading in readings)
+        var datasetId = Guid.NewGuid();
+        string blobPath;
+        string checksum;
+        long byteSize;
+        await using (var source = await demoDatasetReader.OpenStreamAsync(cancellationToken))
         {
-            if (!plantMap.TryGetValue(reading.PlantId, out var plantId))
-            {
-                plantId = Guid.NewGuid();
-                plantMap[reading.PlantId] = plantId;
-
-                await dbContext.Plants.AddAsync(new Plant
-                {
-                    Id = plantId,
-                    WorkspaceId = workspaceId,
-                    Name = $"Plant {reading.PlantId}",
-                    // Plant slugs are globally unique, so each workspace needs its own suffix.
-                    Slug = $"plant-{reading.PlantId}-{Guid.NewGuid().ToString("N")[..8]}",
-                    IsDemo = true,
-                    CreatedAt = now,
-                    CreatedByUserId = createdByUserId,
-                }, cancellationToken);
-            }
-
-            var inverterKey = (reading.PlantId, reading.SourceKey);
-            if (!inverterMap.TryGetValue(inverterKey, out var inverterId))
-            {
-                inverterId = Guid.NewGuid();
-                inverterMap[inverterKey] = inverterId;
-
-                await dbContext.Inverters.AddAsync(new Inverter
-                {
-                    Id = inverterId,
-                    PlantId = plantId,
-                    SourceKey = reading.SourceKey,
-                    Name = $"Inverter {reading.SourceKey}",
-                    CreatedAt = now,
-                    CreatedByUserId = createdByUserId,
-                }, cancellationToken);
-
-                await dbContext.Panels.AddAsync(new Panel
-                {
-                    Id = Guid.NewGuid(),
-                    InverterId = inverterId,
-                    Name = $"Panel {reading.SourceKey}",
-                    PanelCount = 1,
-                    CreatedAt = now,
-                    CreatedByUserId = createdByUserId,
-                }, cancellationToken);
-            }
-
-            await dbContext.Readings.AddAsync(new Reading
-            {
-                Id = Guid.NewGuid(),
-                PlantId = plantId,
-                InverterId = inverterId,
-                SourceKey = reading.SourceKey,
-                Timestamp = new DateTimeOffset(
-                    DateTime.SpecifyKind(reading.Time, DateTimeKind.Utc), TimeSpan.Zero),
-                AcPowerKw = reading.AcPower,
-                Irradiation = reading.Irradiation,
-                AmbientTemperature = reading.AmbientTemperature,
-                ModuleTemperature = reading.ModuleTemperature,
-                RelativeHumidity = reading.RelativeHumidity,
-                CloudCover = reading.CloudCover,
-                WindSpeed = reading.WindSpeed,
-                CreatedAt = now,
-                CreatedByUserId = createdByUserId,
-            }, cancellationToken);
+            byteSize = source.CanSeek ? source.Length : 0;
+            (blobPath, checksum) = await fileStore.StoreAsync(
+                workspaceId, datasetId, source, cancellationToken);
         }
 
+        // The worker is responsible for validation, readings, soiling, audit and prediction.
+        // Count CSV records for the initial dataset summary; validation will set accepted rows.
+        await using var countStream = await fileStore.OpenReadAsync(workspaceId, datasetId, cancellationToken);
+        var rowCount = 0;
+        if (countStream is not null)
+        {
+            using var reader = new StreamReader(countStream);
+            _ = await reader.ReadLineAsync(cancellationToken); // Header.
+            while (await reader.ReadLineAsync(cancellationToken) is not null)
+            {
+                rowCount++;
+            }
+        }
+
+        var now = clock.UtcNow;
+        var dataset = new Dataset
+        {
+            Id = datasetId,
+            WorkspaceId = workspaceId,
+            Name = "Demo dataset",
+            Algorithm = ModelCatalog.DefaultAlgorithmId,
+            Status = "queued",
+            Checksum = checksum,
+            BlobPath = blobPath,
+            RowCount = rowCount,
+            ByteSize = byteSize,
+            Progress = 0,
+            CreatedAt = now,
+            CreatedByUserId = createdByUserId,
+        };
+        dbContext.Datasets.Add(dataset);
         await dbContext.SaveChangesAsync(cancellationToken);
+        await queue.EnqueueAsync(datasetId, cancellationToken);
+        logger.LogInformation("Queued demo dataset {DatasetId} with {RowCount} rows for workspace {WorkspaceId}.",
+            datasetId, rowCount, workspaceId);
     }
 }

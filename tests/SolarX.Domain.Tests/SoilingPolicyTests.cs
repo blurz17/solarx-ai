@@ -28,7 +28,7 @@ public sealed class SoilingPolicyTests
         result.ActualKwh.Should().Be(900);
         result.Pr.Should().BeApproximately(0.9, 1e-9);
         result.SoilingRatio.Should().BeApproximately(0.1, 1e-9); // clamp01(1 - 0.9)
-        result.Confidence.Should().BeApproximately(10.0 / 96.0, 1e-6); // ~0.1042
+        result.Confidence.Should().BeApproximately(10.0 / 48.0, 1e-6); // ~0.2083
         result.Suspect.Should().BeFalse();
     }
 

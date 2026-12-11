@@ -4,8 +4,13 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using SolarX.Application.Abstractions;
 using SolarX.Domain.Identity;
+using SolarX.Domain.Weather;
 using SolarX.Infrastructure.Persistence;
 
 namespace SolarX.Api.IntegrationTests;
@@ -20,7 +25,11 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
     public async Task InitializeAsync()
     {
         _database = await PostgresTestDatabase.CreateAsync(server);
-        _factory = new AuthApiFactory(_database.ConnectionString);
+        _factory = new AuthApiFactory(_database.ConnectionString, builder => builder.ConfigureServices(services =>
+        {
+            services.RemoveAll<IAiInferenceClient>();
+            services.AddSingleton<IAiInferenceClient>(new FakeInferenceClient());
+        }));
         _client = _factory.CreateClient();
     }
 
@@ -83,6 +92,8 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
         var registration = await registerResponse.Content.ReadFromJsonAsync<JsonElement>();
         var workspaceId = registration.GetProperty("workspaceId").GetGuid();
 
+        await WaitForProcessedDatasetAsync(workspaceId);
+
         var loginResponse = await _client.PostAsJsonAsync(
             "/api/v2/auth/login",
             new { email = "workspace@solarclean.demo", password = "SolarX-Demo-2026", rememberMe = false });
@@ -130,6 +141,11 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
             second.GetProperty("workspaceId").GetGuid(),
         };
 
+        foreach (var workspaceId in workspaceIds)
+        {
+            await WaitForProcessedDatasetAsync(workspaceId);
+        }
+
         await using var dbContext = CreateDbContext();
         foreach (var workspaceId in workspaceIds)
         {
@@ -141,6 +157,55 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
             (await dbContext.Readings.CountAsync(reading => plantIds.Contains(reading.PlantId)))
                 .Should().BeGreaterThan(0);
         }
+    }
+
+    [Fact]
+    public async Task Register_QueuesDemoDataset_AndMaterializesAnalytics()
+    {
+        var registerResponse = await RegisterAsync("analytics-seed@solarclean.demo", "SolarX-Demo-2026", "Analytics Seed");
+        registerResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        var registration = await registerResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var workspaceId = registration.GetProperty("workspaceId").GetGuid();
+        var userId = registration.GetProperty("userId").GetGuid();
+
+        var loginResponse = await _client.PostAsJsonAsync(
+            "/api/v2/auth/login",
+            new { email = "analytics-seed@solarclean.demo", password = "SolarX-Demo-2026", rememberMe = false });
+        loginResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var login = await loginResponse.Content.ReadFromJsonAsync<JsonElement>();
+        _client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer", login.GetProperty("accessToken").GetString());
+
+        await WaitForProcessedDatasetAsync(workspaceId);
+
+        await using var dbContext = CreateDbContext();
+        var soilingRows = await dbContext.DailyPanelSoilings
+            .Where(row => row.WorkspaceId == workspaceId)
+            .ToListAsync();
+        soilingRows.Should().NotBeEmpty();
+        soilingRows.Should().Contain(row => row.SoilingRatio > 0);
+
+        var kpisResponse = await _client.GetAsync("/api/v2/analytics/kpis?from=2020-06-01&to=2020-06-30");
+        kpisResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var kpis = await kpisResponse.Content.ReadFromJsonAsync<JsonElement>();
+        kpis.GetProperty("totalPanels").GetInt32().Should().BeGreaterThan(0);
+        (kpis.GetProperty("averageSoilingRatio").GetDouble()
+            + kpis.GetProperty("energyLostKwh").GetDouble()).Should().BeGreaterThan(0);
+
+        var trendResponse = await _client.GetAsync("/api/v2/analytics/soiling-trend?from=2020-06-01&to=2020-06-30");
+        trendResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var trend = await trendResponse.Content.ReadFromJsonAsync<JsonElement>();
+        trend.GetProperty("points").GetArrayLength().Should().BeGreaterThan(0);
+        trend.GetProperty("points").EnumerateArray()
+            .Any(point => point.GetProperty("confidence").GetDouble() >= 0.5
+                && point.GetProperty("averageSoilingRatio").GetDouble() > 0)
+            .Should().BeTrue();
+
+        var dataset = await dbContext.Datasets.SingleAsync(item => item.WorkspaceId == workspaceId);
+        dataset.Status.Should().Be("processed");
+        dataset.Algorithm.Should().Be("gradient-boosting");
+        (await dbContext.Predictions.CountAsync(prediction => prediction.UserId == userId
+            && prediction.WorkspaceId == workspaceId)).Should().BeGreaterThan(0);
     }
 
     [Fact]
@@ -216,5 +281,49 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
             .Options;
 
         return new SolarXDbContext(options);
+    }
+
+    private async Task WaitForProcessedDatasetAsync(Guid workspaceId)
+    {
+        var timeout = DateTime.UtcNow.AddSeconds(90);
+        while (DateTime.UtcNow < timeout)
+        {
+            await using var dbContext = CreateDbContext();
+            var status = await dbContext.Datasets
+                .Where(dataset => dataset.WorkspaceId == workspaceId)
+                .Select(dataset => dataset.Status)
+                .SingleOrDefaultAsync();
+            if (status is "processed" or "failed" or "invalid")
+            {
+                status.Should().Be("processed");
+                return;
+            }
+
+            await Task.Delay(250);
+        }
+
+        throw new TimeoutException($"Demo dataset for workspace {workspaceId} was not processed within 90 seconds.");
+    }
+
+    private sealed class FakeInferenceClient : IAiInferenceClient
+    {
+        public Task<AiInferenceResult> InferAsync(
+            AiInferenceRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            var predictions = Enumerable.Repeat(700.0, request.Rows.Count).ToArray();
+            IReadOnlyDictionary<string, IReadOnlyList<double>> allAlgorithms =
+                new Dictionary<string, IReadOnlyList<double>>
+                {
+                    ["Gradient Boosting"] = predictions,
+                    ["XGBoost"] = predictions,
+                    ["Random Forest"] = predictions,
+                    ["Linear Regression"] = predictions,
+                };
+            return Task.FromResult(new AiInferenceResult(predictions, allAlgorithms));
+        }
+
+        public Task<IReadOnlyList<string>> GetLoadedAlgorithmsAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<string>>(["Gradient Boosting", "XGBoost", "Random Forest", "Linear Regression"]);
     }
 }

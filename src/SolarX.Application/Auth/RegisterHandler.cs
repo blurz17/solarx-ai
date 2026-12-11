@@ -96,7 +96,7 @@ public sealed class RegisterHandler(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Demo dataset seeding failed for workspace {WorkspaceId}; registration continues with an empty workspace.", workspace.Id);
+            logger.LogError(ex, "Demo dataset seeding failed for workspace {WorkspaceId}; registration continues without demo data.", workspace.Id);
         }
 
         var summary = new AuthUserSummary(

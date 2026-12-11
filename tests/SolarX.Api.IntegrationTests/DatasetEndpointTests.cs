@@ -96,6 +96,59 @@ public sealed class DatasetEndpointTests(PostgresServerFixture server) : IAsyncL
     }
 
     [Fact]
+    public async Task Upload_SamePlantCsvTwice_ProcessesBothDatasets()
+    {
+        var firstDatasetId = await UploadValidDataset("first-upload.csv");
+        using var secondClient = _factory.CreateClient();
+        var register = await secondClient.PostAsJsonAsync(
+            "/api/v2/auth/register",
+            new { email = "second-uploader@solarclean.demo", password = "SolarX-Demo-2026", displayName = "Second Uploader" });
+        register.StatusCode.Should().Be(HttpStatusCode.Created);
+        var login = await secondClient.PostAsJsonAsync(
+            "/api/v2/auth/login",
+            new { email = "second-uploader@solarclean.demo", password = "SolarX-Demo-2026", rememberMe = false });
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        var token = await login.Content.ReadFromJsonAsync<JsonElement>();
+        secondClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue(
+            "Bearer", token.GetProperty("accessToken").GetString());
+        var secondDatasetId = await UploadValidDataset(secondClient, "second-upload.csv");
+
+        foreach (var datasetId in new[] { firstDatasetId, secondDatasetId })
+        {
+            var validationDeadline = DateTime.UtcNow.AddSeconds(30);
+            string? status = null;
+            while (DateTime.UtcNow < validationDeadline)
+            {
+                await using var validationDb = CreateDbContext();
+                status = await validationDb.Datasets.AsNoTracking()
+                    .Where(item => item.Id == datasetId)
+                    .Select(item => item.Status)
+                    .SingleAsync();
+                if (status is "validated" or "invalid" or "failed") break;
+                await Task.Delay(250);
+            }
+            status.Should().Be("validated");
+
+            var client = datasetId == firstDatasetId ? _client : secondClient;
+            var processResponse = await client.PostAsync($"/api/v2/datasets/{datasetId}/process", null);
+            processResponse.StatusCode.Should().Be(HttpStatusCode.Accepted);
+
+            var deadline = DateTime.UtcNow.AddSeconds(60);
+            Dataset? dataset = null;
+            while (DateTime.UtcNow < deadline)
+            {
+                await using var dbContext = CreateDbContext();
+                dataset = await dbContext.Datasets.AsNoTracking().SingleAsync(item => item.Id == datasetId);
+                if (dataset.Status is "processed" or "failed" or "invalid") break;
+                await Task.Delay(250);
+            }
+
+            dataset.Should().NotBeNull();
+            dataset!.Status.Should().Be("processed", dataset.ErrorMessage);
+        }
+    }
+
+    [Fact]
     public async Task Upload_MissingRequiredColumn_EventuallyInvalid()
     {
         // Missing IRRADIATION (required).
@@ -261,8 +314,11 @@ public sealed class DatasetEndpointTests(PostgresServerFixture server) : IAsyncL
         listResponse.StatusCode.Should().Be(HttpStatusCode.OK);
 
         var listBody = await listResponse.Content.ReadFromJsonAsync<JsonElement>();
-        listBody.GetProperty("items").EnumerateArray().Count().Should().Be(2);
-        listBody.GetProperty("totalCount").GetInt32().Should().Be(2);
+        var listedNames = listBody.GetProperty("items").EnumerateArray()
+            .Select(item => item.GetProperty("originalFilename").GetString())
+            .ToArray();
+        listedNames.Should().Contain("list-a.csv").And.Contain("list-b.csv");
+        listBody.GetProperty("totalCount").GetInt32().Should().Be(3); // Includes the registration demo dataset.
     }
 
     [Fact]
@@ -309,6 +365,9 @@ public sealed class DatasetEndpointTests(PostgresServerFixture server) : IAsyncL
     }
 
     private async Task<Guid> UploadValidDataset(string fileName)
+        => await UploadValidDataset(_client, fileName);
+
+    private static async Task<Guid> UploadValidDataset(HttpClient client, string fileName)
     {
         var csv = BuildValidCsv(150);
         var content = new MultipartFormDataContent();
@@ -317,7 +376,7 @@ public sealed class DatasetEndpointTests(PostgresServerFixture server) : IAsyncL
             Headers = { ContentType = new MediaTypeHeaderValue("text/csv") }
         }, "file", fileName);
 
-        var response = await _client.PostAsync("/api/v2/datasets", content);
+        var response = await client.PostAsync("/api/v2/datasets", content);
         response.StatusCode.Should().Be(HttpStatusCode.Accepted);
         return (await response.Content.ReadFromJsonAsync<JsonElement>())
             .GetProperty("datasetId").GetGuid();

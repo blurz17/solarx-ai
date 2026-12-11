@@ -12,21 +12,26 @@ public sealed class LocalDemoDatasetReader(
 {
     public async Task<IReadOnlyList<AuditReading>> ReadAsync(CancellationToken cancellationToken = default)
     {
+        await using var stream = await OpenStreamAsync(cancellationToken);
+        return await csvAuditReader.ReadAsync(stream, cancellationToken);
+    }
+
+    public Task<Stream> OpenStreamAsync(CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
         var path = ResolvePath(options.Value.DemoDatasetPath);
         if (!File.Exists(path))
         {
             throw new FileNotFoundException($"Demo test dataset not found at {path}", path);
         }
 
-        await using var stream = new FileStream(
+        return Task.FromResult<Stream>(new FileStream(
             path,
             FileMode.Open,
             FileAccess.Read,
             FileShare.Read,
             bufferSize: 64 * 1024,
-            useAsync: true);
-
-        return await csvAuditReader.ReadAsync(stream, cancellationToken);
+            useAsync: true));
     }
 
     private string ResolvePath(string configuredPath)

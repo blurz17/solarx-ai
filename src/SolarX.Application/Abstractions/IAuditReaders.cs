@@ -9,5 +9,7 @@ public interface ICsvAuditReader
 
 public interface IDemoDatasetReader
 {
+    Task<Stream> OpenStreamAsync(CancellationToken cancellationToken = default);
+
     Task<IReadOnlyList<AuditReading>> ReadAsync(CancellationToken cancellationToken = default);
 }

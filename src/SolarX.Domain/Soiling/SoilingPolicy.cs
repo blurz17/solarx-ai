@@ -36,7 +36,7 @@ namespace SolarX.Domain.Soiling;
 public static class SoilingPolicy
 {
     public const double DaytimeIrradiationThreshold = LossPolicy.StandbyIrradiationThreshold; // 0.05 kW/m²
-    public const int DaytimeReadingsPerDay = 96;                                              // 15-minute cadence
+    public const int DaytimeReadingsPerDay = 48;                                              // 30-minute cadence in bundled/uploaded data
     public const double MinConfidenceForKpi = 0.5;
 
     /// <summary>

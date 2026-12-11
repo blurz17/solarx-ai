@@ -95,6 +95,10 @@ public sealed class DatasetProcessingWorker(
         if (dataset.Status == "queued" || dataset.Status == "validating")
         {
             await ValidateDatasetAsync(services, dbContext, dataset, cancellationToken);
+            if (dataset.Status == "validated" && dataset.Name == "Demo dataset")
+            {
+                await ProcessReadingsAndPredictionsAsync(services, dbContext, dataset, cancellationToken);
+            }
         }
         else if (dataset.Status == "processing")
         {
@@ -229,7 +233,7 @@ public sealed class DatasetProcessingWorker(
                     Id = plantId,
                     WorkspaceId = dataset.WorkspaceId,
                     Name = $"Plant {reading.PlantId}",
-                    Slug = $"plant-{reading.PlantId}",
+                    Slug = $"plant-{reading.PlantId}-{Guid.NewGuid().ToString("N")[..8]}",
                     IsDemo = false,
                     CreatedAt = now,
                     CreatedByUserId = dataset.CreatedByUserId,
