@@ -138,7 +138,8 @@ describe('SettingsPage', () => {
     expect(fixture.nativeElement.textContent).toContain('Your current password is incorrect.');
     const current = fixture.nativeElement.querySelector('#current-password') as HTMLInputElement;
     expect(current.getAttribute('aria-invalid')).toBe('true');
-    expect(current.getAttribute('aria-describedby')).toBe('current-password-server-error');
+    expect(current.getAttribute('aria-describedby')).toContain('current-password-server-error');
+    expect(fixture.nativeElement.querySelector(`#${current.getAttribute('aria-describedby')?.split(' ')[0]}`)).toBeTruthy();
     expect(fixture.nativeElement.querySelector('#current-password-server-error')).toBeTruthy();
     (fixture.nativeElement.querySelector('#confirm-password') as HTMLInputElement).form?.requestSubmit();
     http.expectOne(item => item.url.endsWith('/auth/change-password')).flush({ title: 'validation_failed', status: 400, errors: { newPassword: ['Password policy failed.'] } }, { status: 400, statusText: 'Bad Request' }); fixture.detectChanges();

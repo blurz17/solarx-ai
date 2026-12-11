@@ -80,6 +80,8 @@ describe('DatasetsListPage', () => {
     const trigger = fixture.nativeElement.querySelector('.actions button') as HTMLButtonElement;
     trigger.focus(); fixture.componentInstance.requestDelete(fixture.componentInstance.result()!.items[0]); fixture.detectChanges(); await Promise.resolve();
     const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    expect(fixture.nativeElement.querySelector('.table-scroll')?.closest('[inert]')).toBeTruthy();
+    expect(dialog.closest('[inert]')).toBeNull();
     const buttons = dialog.querySelectorAll('button');
     expect(document.activeElement).toBe(buttons[0]);
     buttons[0].focus(); const backwards = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }); dialog.dispatchEvent(backwards);

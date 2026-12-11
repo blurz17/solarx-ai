@@ -22,7 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     </header>
     <div class="layout">
       <div class="overlay" [class.visible]="drawerOpen()" aria-hidden="true"></div>
-      <aside #sidebar id="app-navigation" class="sidebar" [class.open]="drawerOpen()" [attr.inert]="isMobile() && !drawerOpen() ? '' : null" [attr.aria-hidden]="isMobile() && !drawerOpen() ? 'true' : null" [attr.role]="isMobile() ? 'dialog' : null" [attr.aria-modal]="isMobile() && drawerOpen() ? 'true' : null" aria-label="Main navigation">
+      <aside #sidebar id="app-navigation" class="sidebar" [class.open]="drawerOpen()" [attr.inert]="isMobile() && !drawerOpen() ? '' : null" [attr.aria-hidden]="isMobile() && !drawerOpen() ? 'true' : null" [attr.role]="isMobile() ? 'dialog' : null" [attr.aria-modal]="isMobile() && drawerOpen() ? 'true' : null" aria-label="Main navigation" tabindex="-1" (keydown)="trapDrawerFocus($event)">
         <p class="eyebrow">MONITOR &amp; MANAGE</p>
         <nav>
           @for (item of navItems; track item.path) { <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeDrawer()">{{ item.label }}</a> }
@@ -63,7 +63,7 @@ export class AppShellComponent {
   closeDrawer(restoreFocus = true): void { if (!this.drawerOpen()) return; this.drawerOpen.set(false); if (this.returnFocus) { this.returnFocus = false; if (restoreFocus) queueMicrotask(() => this.menuTrigger()?.nativeElement.focus()); } }
   protected trapDrawerFocus(event: KeyboardEvent): void {
     if (event.key !== 'Tab') return;
-    const items = [...(this.sidebar()?.nativeElement.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') ?? [])].filter(item => item.offsetParent !== null);
+    const items = [...(this.sidebar()?.nativeElement.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') ?? [])].filter(item => !item.hidden && item.getAttribute('aria-hidden') !== 'true');
     if (!items.length) { event.preventDefault(); return; }
     const first = items[0], last = items[items.length - 1];
     if (!this.sidebar()?.nativeElement.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }

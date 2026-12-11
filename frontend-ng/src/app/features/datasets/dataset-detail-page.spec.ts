@@ -41,11 +41,16 @@ describe('DatasetDetailPage', () => {
     expect(fixture.nativeElement.textContent).not.toContain('Process dataset');
   });
 
-  it('requires confirmation before delete and returns to list after 204', () => {
+  it('requires confirmation before delete and returns to list after 204', async () => {
     const { fixture, http, router } = setup('processed');
     fixture.componentInstance.openDelete();
     fixture.detectChanges();
+    await Promise.resolve();
     expect(fixture.nativeElement.textContent).toContain('Keep dataset');
+    expect(fixture.nativeElement.querySelector('.heading').closest('[inert]')).toBeTruthy();
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    expect(dialog.closest('[inert]')).toBeNull();
+    expect(dialog.contains(document.activeElement)).toBe(true);
     (fixture.nativeElement.querySelector('.confirmation .primary') as HTMLButtonElement).click();
     fixture.detectChanges();
     http.expectOne('http://solarx.test/api/v2/datasets/a').flush(null, { status: 204, statusText: 'No Content' });

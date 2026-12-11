@@ -130,7 +130,7 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [ ] **F7** Settings: profile card, change-password card, workspace card; notification preferences omitted (D8), preview links omitted (D7) (`plans/16-phase-7-settings.md`).
 - [ ] **F8** Cleaning recommendations: ranked list, band filters, acknowledge dialog, history — built from the API contract (no Figma design exists) (`plans/17-phase-8-cleaning.md`).
 - [ ] **F9** Engine screens: predictions simulator, single loss assessment, forecast (hourly curve, daily cards, fallback banner) (`plans/18-phase-9-engine.md`).
-- [ ] **F10** Responsive & accessibility pass: 1440 / 834 / 390 breakpoints on every screen, keyboard nav, focus states, contrast, ARIA (`plans/19-phase-10-responsive-a11y.md`).
+- [x] **F10** Responsive & accessibility pass: implementation and automated verification accepted with documented user waivers for remaining manual responsive, axe, keyboard-walkthrough, touch-target, and screen-reader checks; see `plans/19-phase-10-responsive-a11y.md` (waived checks are not claimed as passed).
 - [ ] **F11** Hardening: route titles, 404, error handling, unit-test sweep, production build, docs sync (`plans/20-phase-11-hardening.md`).
 
 ## Cancelled by the user's decisions (10 Dec 2026) — do not rebuild

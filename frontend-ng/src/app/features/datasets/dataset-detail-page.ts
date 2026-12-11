@@ -9,6 +9,7 @@ import { UploadWizardStore } from './upload-wizard-store';
   providers: [PollingService, UploadWizardStore],
   template: `
     @if (store.dataset(); as dataset) {
+      <div [attr.inert]="confirmDelete() ? '' : null">
       <header class="heading"><p class="eyebrow">DATASET</p><h1>{{ dataset.originalFilename }}</h1><p><span class="status-chip">{{ dataset.status }}</span> · {{ dataset.counts.rowsTotal }} rows · {{ dataset.counts.rowsAccepted }} accepted · {{ dataset.counts.rowsRejected }} rejected</p></header>
       @if (store.slow()) { <p class="notice" role="status">This is taking longer than expected. The server may still be working; refresh this page to check again.</p> }
       @if (store.error(); as error) { <p class="notice" role="alert">{{ error.detail || error.code }}</p> }
@@ -21,7 +22,6 @@ import { UploadWizardStore } from './upload-wizard-store';
       @if (store.preview(); as preview) { <section class="card"><h2>Preview (first 20 rows requested)</h2><p class="help">Values below are shown as returned by the server.</p><div class="table-scroll"><table><caption>Dataset preview, up to 20 rows</caption><thead><tr>@for (column of preview.columns; track $index) { <th scope="col">{{ column }}</th> }</tr></thead><tbody>@for (row of preview.rows; track $index) { <tr>@for (value of row; track $index) { <td>{{ displayValue(value) }}</td> }</tr> }</tbody></table></div></section> }
       @if (dataset.status === 'validated') { <section class="card"><h2>Process dataset</h2><p>Validation passed. Processing will generate dataset predictions and audit results.</p><button class="primary" type="button" (click)="store.process(dataset.id)">Process dataset</button></section> }
       @if (dataset.status === 'invalid') { <section class="card"><h2>Dataset did not pass validation</h2><p>Review the server checks above. Processing is unavailable until validation passes.</p></section> }
-      <div [attr.inert]="confirmDelete() ? '' : null">
       @if (dataset.status === 'processing') { <section class="card"><h2>Processing dataset</h2><progress max="1" [value]="dataset.progress" aria-label="Dataset processing progress"></progress><span>{{ (dataset.progress * 100) | number:'1.0-0' }}%</span></section> }
       @if (dataset.status === 'validating') { <section class="card"><h2>Validating dataset</h2><progress max="1" [value]="dataset.progress" aria-label="Dataset validation progress"></progress><span>{{ (dataset.progress * 100) | number:'1.0-0' }}%</span></section> }
       @if (dataset.status === 'failed') { <section class="card"><h2>Processing failed</h2><p role="alert">{{ dataset.errorMessage || 'The server did not provide an error message.' }}</p><button class="primary" type="button" (click)="store.retry(dataset.id)">Try again</button></section> }

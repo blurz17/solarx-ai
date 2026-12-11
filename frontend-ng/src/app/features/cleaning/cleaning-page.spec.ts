@@ -63,6 +63,9 @@ describe('CleaningPage', () => {
     const trigger = fixture.nativeElement.querySelector('.table-wrap td button') as HTMLButtonElement;
     trigger.focus(); trigger.click(); fixture.detectChanges(); await Promise.resolve();
     const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    expect(fixture.nativeElement.querySelector('nav[aria-label="Cleaning pages"]').closest('[inert]')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.table-wrap').hasAttribute('inert')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.backdrop').hasAttribute('inert')).toBe(false);
     const first = dialog.querySelector('input') as HTMLInputElement;
     expect(dialog.contains(document.activeElement)).toBe(true);
     first.focus(); const backwards = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }); dialog.dispatchEvent(backwards);

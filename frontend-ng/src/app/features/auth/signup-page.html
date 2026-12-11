@@ -1,6 +1,100 @@
-@if(created()){<section class="success"><h1>Account created</h1><p>Your account is ready. Continue to explore your workspace.</p><sc-button [loading]="pending()" (clicked)="continue()">Continue to dashboard</sc-button></section>}@else{<h1>Create your account</h1><p class="intro">A clearer view of your solar performance starts here.</p>@if(errorMessage()){<sc-alert [message]="errorMessage()"/>}<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-<sc-input label="Full name" [error]="error('displayName')" errorId="signup-name-error"><input formControlName="displayName" placeholder="Mai Ebrahim" autocomplete="name" [attr.aria-invalid]="error('displayName') ? 'true' : null" [attr.aria-describedby]="error('displayName') ? 'signup-name-error' : null" /></sc-input>
-<sc-input label="Email address" [error]="error('email')" errorId="signup-email-error"><input type="email" formControlName="email" placeholder="you@company.com" autocomplete="email" [attr.aria-invalid]="error('email') ? 'true' : null" [attr.aria-describedby]="error('email') ? 'signup-email-error' : null" /></sc-input>
-<sc-input label="Password" [error]="error('password')" errorId="signup-password-error"><div class="password"><input [type]="showPassword()?'text':'password'" formControlName="password" autocomplete="new-password" [attr.aria-invalid]="error('password') ? 'true' : null" [attr.aria-describedby]="error('password') ? 'signup-password-error signup-password-help' : 'signup-password-help'"/><button type="button" (click)="showPassword.set(!showPassword())">{{showPassword()?'Hide':'Show'}}</button></div><span id="signup-password-help" class="helper">Password requirements will follow your organization's configured policy.</span></sc-input>
-<sc-input label="Confirm password" [error]="error('confirmPassword')" errorId="signup-confirm-error"><div class="password"><input [type]="showConfirm()?'text':'password'" formControlName="confirmPassword" placeholder="Re-enter your password" autocomplete="new-password" [attr.aria-invalid]="error('confirmPassword') ? 'true' : null" [attr.aria-describedby]="error('confirmPassword') ? 'signup-confirm-error' : null"/><button type="button" (click)="showConfirm.set(!showConfirm())">{{showConfirm()?'Hide':'Show'}}</button></div></sc-input>
-<div class="terms"><sc-toggle [checked]="form.controls.termsAccepted.value" (changed)="form.controls.termsAccepted.setValue($event)">I agree to the Terms and Conditions</sc-toggle>@if(error('termsAccepted')){<small>Terms and Conditions must be accepted.</small>}</div><sc-button type="submit" [loading]="pending()">{{pending()?'Please wait. Submission is temporarily disabled.':'Create Account'}}</sc-button></form><p class="footer">Already have an account? <a routerLink="/login">Log in</a></p>}
+@if (created()) {
+  <section class="success">
+    <h1>Account created</h1>
+    <p>Your account is ready. Continue to explore your workspace.</p>
+    <sc-button [loading]="pending()" (clicked)="continue()">Continue to dashboard</sc-button>
+  </section>
+} @else {
+  <h1>Create your account</h1>
+  <p class="intro">A clearer view of your solar performance starts here.</p>
+  @if (errorMessage()) {
+    <sc-alert [message]="errorMessage()" />
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <sc-input
+      label="Full name"
+      labelId="signup-name-label"
+      [error]="error('displayName')"
+      errorId="signup-name-error"
+      ><input
+        aria-labelledby="signup-name-label"
+        formControlName="displayName"
+        placeholder="Mai Ebrahim"
+        autocomplete="name"
+        [attr.aria-invalid]="error('displayName') ? 'true' : null"
+        [attr.aria-describedby]="error('displayName') ? 'signup-name-error' : null"
+    /></sc-input>
+    <sc-input
+      label="Email address"
+      labelId="signup-email-label"
+      [error]="error('email')"
+      errorId="signup-email-error"
+      ><input
+        aria-labelledby="signup-email-label"
+        type="email"
+        formControlName="email"
+        placeholder="you@company.com"
+        autocomplete="email"
+        [attr.aria-invalid]="error('email') ? 'true' : null"
+        [attr.aria-describedby]="error('email') ? 'signup-email-error' : null"
+    /></sc-input>
+    <sc-input
+      label="Password"
+      labelId="signup-password-label"
+      [error]="error('password')"
+      errorId="signup-password-error"
+      ><div class="password">
+        <input
+          aria-labelledby="signup-password-label"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="error('password') ? 'true' : null"
+          [attr.aria-describedby]="
+            error('password')
+              ? 'signup-password-error signup-password-help'
+              : 'signup-password-help'
+          "
+        /><button type="button" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? 'Hide' : 'Show' }}
+        </button>
+      </div>
+      <span id="signup-password-help" class="helper"
+        >Password requirements will follow your organization's configured policy.</span
+      ></sc-input
+    >
+    <sc-input
+      label="Confirm password"
+      labelId="signup-confirm-label"
+      [error]="error('confirmPassword')"
+      errorId="signup-confirm-error"
+      ><div class="password">
+        <input
+          aria-labelledby="signup-confirm-label"
+          [type]="showConfirm() ? 'text' : 'password'"
+          formControlName="confirmPassword"
+          placeholder="Re-enter your password"
+          autocomplete="new-password"
+          [attr.aria-invalid]="error('confirmPassword') ? 'true' : null"
+          [attr.aria-describedby]="error('confirmPassword') ? 'signup-confirm-error' : null"
+        /><button type="button" (click)="showConfirm.set(!showConfirm())">
+          {{ showConfirm() ? 'Hide' : 'Show' }}
+        </button>
+      </div></sc-input
+    >
+    <div class="terms">
+      <sc-toggle
+        [checked]="form.controls.termsAccepted.value"
+        (changed)="form.controls.termsAccepted.setValue($event)"
+        >I agree to the Terms and Conditions</sc-toggle
+      >
+      @if (error('termsAccepted')) {
+        <small>Terms and Conditions must be accepted.</small>
+      }
+    </div>
+    <sc-button type="submit" [loading]="pending()">{{
+      pending() ? 'Please wait. Submission is temporarily disabled.' : 'Create Account'
+    }}</sc-button>
+  </form>
+  <p class="footer">Already have an account? <a routerLink="/login">Log in</a></p>
+}
