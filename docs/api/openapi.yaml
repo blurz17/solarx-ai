@@ -712,10 +712,7 @@ paths:
           in: query
           schema:
             $ref: '#/components/schemas/AlgorithmId'
-        - name: plantId
-          in: query
-          schema:
-            $ref: '#/components/parameters/PlantIdFilter'
+        - $ref: '#/components/parameters/PlantIdFilter'
       responses:
         '200':
           description: Dataset audit

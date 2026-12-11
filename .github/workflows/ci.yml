@@ -89,6 +89,20 @@ jobs:
   golden:
     name: Golden fixtures
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
 
@@ -111,12 +125,7 @@ jobs:
             python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001 \
             > ai-service.log 2>&1 &
 
-      - name: Start API
-        env:
-          AiService__BaseUrl: http://127.0.0.1:8001/
-        run: dotnet run --project src/SolarX.Api --configuration Release --urls http://127.0.0.1:8000 > api.log 2>&1 &
-
-      - name: Wait for the stack
+      - name: Wait for Python inference service
         run: |
           python_ready=0
           for attempt in $(seq 1 120); do
@@ -129,6 +138,14 @@ jobs:
             exit 1
           fi
 
+      - name: Start API
+        env:
+          AiService__BaseUrl: http://127.0.0.1:8001/
+          ASPNETCORE_ENVIRONMENT: Development
+        run: dotnet run --project src/SolarX.Api --configuration Release --urls http://127.0.0.1:8000 > api.log 2>&1 &
+
+      - name: Wait for ASP.NET Core API
+        run: |
           api_ready=0
           for attempt in $(seq 1 150); do
             if curl -fsS http://127.0.0.1:8000/health/ready > /dev/null; then api_ready=1; break; fi
