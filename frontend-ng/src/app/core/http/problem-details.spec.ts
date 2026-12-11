@@ -59,6 +59,10 @@ describe('parseProblemDetails', () => {
     expect(parseProblemDetails(response(429, {}, { 'Retry-After': '17' })).retryAfterSeconds).toBe(17);
   });
 
+  it('uses the 429 detail countdown when a proxy strips the Retry-After header', () => {
+    expect(parseProblemDetails(response(429, { detail: 'Too many attempts. Try again in 883 seconds.' })).retryAfterSeconds).toBe(883);
+  });
+
   it('clamps a negative Retry-After value to zero', () => {
     expect(parseProblemDetails(response(429, {}, { 'Retry-After': '-4' })).retryAfterSeconds).toBe(0);
   });

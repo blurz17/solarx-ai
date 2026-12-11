@@ -98,7 +98,7 @@ export function parseProblemDetails(error: unknown): ApiError {
     : isRecord(error) && isRecord(error['error']) ? error['error'] : isRecord(error) ? error : {};
   const title = typeof body.title === 'string' && body.title.trim() ? body.title : undefined;
   const detail = typeof body.detail === 'string' ? body.detail : null;
-  const retryAfter = status === 429 ? retryAfterSeconds(error) : undefined;
+  const retryAfter = status === 429 ? retryAfterSeconds(error) ?? retryAfterDetail(detail) : undefined;
 
   return new ApiError({
     code: title ?? STATUS_CODES[status] ?? (status >= 500 ? 'server_error' : 'unknown_error'),
@@ -107,4 +107,9 @@ export function parseProblemDetails(error: unknown): ApiError {
     fieldErrors: parseFieldErrors(body.errors),
     ...(retryAfter === undefined ? {} : { retryAfterSeconds: retryAfter }),
   });
+}
+
+function retryAfterDetail(detail: string | null): number | undefined {
+  const match = detail?.match(/try again in\s+(\d+)\s+seconds?/i);
+  return match ? Number(match[1]) : undefined;
 }

@@ -23,6 +23,7 @@ describe('AuthStore', () => {
 
   it('starts anonymous when no persisted session exists', () => {
     const store = TestBed.inject(AuthStore);
+    store.finishRestore();
     expect(store.sessionStatus()).toBe('anonymous');
     expect(store.isAuthenticated()).toBe(false);
     expect(store.accessToken()).toBeNull();
@@ -46,6 +47,7 @@ describe('AuthStore', () => {
 
   it('clears signals and removes the persisted storage key', () => {
     const store = TestBed.inject(AuthStore);
+    store.finishRestore();
     store.setSession(session);
     store.clearSession();
 
@@ -64,6 +66,8 @@ describe('AuthStore', () => {
     }));
 
     const store = TestBed.inject(AuthStore);
+    expect(store.sessionStatus()).toBe('restoring');
+    store.updateUser(session.user);
     expect(store.sessionStatus()).toBe('authenticated');
     expect(store.user()).toEqual(session.user);
   });
@@ -71,6 +75,7 @@ describe('AuthStore', () => {
   it('removes malformed persisted data and becomes anonymous', () => {
     localStorage.setItem('sc.session', '{not json');
     const store = TestBed.inject(AuthStore);
+    store.finishRestore();
     expect(store.sessionStatus()).toBe('anonymous');
     expect(localStorage.getItem('sc.session')).toBeNull();
   });
@@ -78,6 +83,7 @@ describe('AuthStore', () => {
   it('does not trust an incomplete persisted session', () => {
     localStorage.setItem('sc.session', JSON.stringify({ accessToken: 'partial' }));
     const store = TestBed.inject(AuthStore);
+    store.finishRestore();
     expect(store.sessionStatus()).toBe('anonymous');
     expect(localStorage.getItem('sc.session')).toBeNull();
   });

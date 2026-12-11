@@ -84,6 +84,7 @@ export class AuthStore {
 
   updateUser(user: AuthUser): void {
     this.userState.set(user);
+    this.sessionStatusState.set('authenticated');
     const accessToken = this.accessTokenState();
     const refreshToken = this.refreshTokenState();
     if (accessToken && refreshToken) this.persist({ accessToken, refreshToken, user });
@@ -112,14 +113,13 @@ export class AuthStore {
         this.accessTokenState.set(session.accessToken);
         this.refreshTokenState.set(session.refreshToken);
         this.userState.set(session.user);
-        this.sessionStatusState.set('authenticated');
         return;
       }
       globalThis.localStorage?.removeItem(STORAGE_KEY);
     } catch {
       // Storage can be unavailable in private or restricted browsing contexts.
     }
-    this.sessionStatusState.set('anonymous');
+    this.sessionStatusState.set('restoring');
   }
 
   private persist(session: PersistedSession): void {

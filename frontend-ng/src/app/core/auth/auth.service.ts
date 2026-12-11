@@ -20,14 +20,15 @@ export class AuthService {
   }
 
   private async restoreSession(): Promise<boolean> {
-    if (!this.store.refreshToken()) { this.store.finishRestore(); return false; }
+    const refreshToken = this.store.refreshToken();
+    if (!refreshToken) { this.store.finishRestore(); return false; }
     try {
       const user = await firstValueFrom(this.me());
       this.store.updateUser(user);
       return true;
     } catch {
       try {
-        const session = await firstValueFrom(this.refresh(this.store.refreshToken()!));
+        const session = await firstValueFrom(this.refresh(refreshToken));
         this.store.setSession(session);
         return true;
       } catch {
