@@ -1,0 +1,79 @@
+// Colors and dimensions are mirrored as CSS custom properties for component styles.
+:root {
+  --sc-green-900: #173F35;
+  --sc-green-700: #2B5D4C;
+  --sc-green-500: #4D8B70;
+  --sc-green-300: #6F9A83;
+  --sc-mint: #BED4C6;
+  --sc-gold: #E7D48C;
+
+  --sc-text-primary: #173F35;
+  --sc-text-secondary: #718279;
+  --sc-bg-app: #F3F6F4;
+  --sc-bg-surface: #FFFFFF;
+  --sc-input-border: #DFE7E1;
+  --sc-nav-active: #DDEFE4;
+
+  --sc-band-urgent: #173F35;
+  --sc-band-soon: #4D8B70;
+  --sc-band-monitor: #6F9A83;
+  --sc-band-ok: #BED4C6;
+
+  --sc-chart-1: #4D8B70;
+  --sc-chart-2: #6F9A83;
+  --sc-chart-3: #2B5D4C;
+  --sc-chart-4: #E7D48C;
+  --sc-chart-grid: #DFE7E1;
+  --sc-chart-axis: #718279;
+}
+
+$sc-font-family: Inter, system-ui, sans-serif;
+$sc-font-weight-regular: 400;
+$sc-font-weight-medium: 500;
+$sc-font-weight-semibold: 600;
+
+$sc-type-scale: (
+  display-lg: (48px, 600, 69.6px),
+  display: (30px, 600, normal),
+  heading-xl: (32px, 600, normal),
+  heading-lg: (32px, 600, normal),
+  heading: (20px, 600, normal),
+  heading-sm: (18px, 600, normal),
+  body-lg: (17px, 400, 24.65px),
+  body: (14px, 400, 20.3px),
+  body-sm: (12px, 400, normal),
+  body-xs: (11px, 400, 15.95px),
+  label: (13px, 500, normal),
+  button: (14px, 600, normal),
+  eyebrow: (12px, 600, normal),
+  wordmark-auth: (20px, 600, normal),
+  wordmark: (18px, 600, normal)
+);
+
+$sc-space-1: 4px;
+$sc-space-2: 8px;
+$sc-space-2-5: 10px;
+$sc-space-3: 12px;
+$sc-space-4: 16px;
+$sc-space-4-5: 18px;
+$sc-space-6: 24px;
+$sc-space-7: 28px;
+$sc-space-8: 32px;
+$sc-space-12: 48px;
+$sc-space-14: 56px;
+$sc-space-16: 64px;
+
+$sc-radius-cell: 5px;
+$sc-radius-control: 8px;
+$sc-radius-card: 12px;
+$sc-radius-primary-button: 12px;
+$sc-radius-small-button: 8px;
+
+$sc-breakpoint-mobile: 768px;
+$sc-breakpoint-tablet: 1024px;
+$sc-content-max-width: 1144px;
+$sc-header-height-app: 72px;
+$sc-header-height-auth: 80px;
+$sc-sidebar-width: 232px;
+$sc-page-padding: 32px;
+$sc-auth-horizontal-padding: 48px;
