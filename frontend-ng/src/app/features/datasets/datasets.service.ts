@@ -1,6 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { ApiClient } from '../../core/http/api-client';
-import { DatasetAccepted, DatasetDetail, DatasetList, DatasetPreview, AuditResponse } from './dataset-model';
+import { AuditResponse, DatasetAccepted, DatasetDetail, DatasetList, DatasetPreview, DatasetProcessResult, DatasetReprocessRequest } from './dataset-model';
 
 @Injectable({ providedIn: 'root' })
 export class DatasetsService {
@@ -18,9 +18,10 @@ export class DatasetsService {
 
   detail(id: string) { return this.api.get<DatasetDetail>(`/datasets/${encodeURIComponent(id)}`); }
   preview(id: string, rows = 20) { return this.api.get<DatasetPreview>(`/datasets/${encodeURIComponent(id)}/preview`, { params: { rows } }); }
-  process(id: string) { return this.api.post<DatasetAccepted>(`/datasets/${encodeURIComponent(id)}/process`, {}); }
+  process(id: string) { return this.api.post<DatasetProcessResult>(`/datasets/${encodeURIComponent(id)}/process`, {}); }
   reprocess(id: string, algorithm?: string) {
-    return this.api.post<DatasetAccepted>(`/datasets/${encodeURIComponent(id)}/reprocess`, algorithm ? { algorithm } : {});
+    const body: DatasetReprocessRequest = { algorithm: algorithm ?? null };
+    return this.api.post<DatasetProcessResult>(`/datasets/${encodeURIComponent(id)}/reprocess`, body);
   }
   delete(id: string) { return this.api.del<void>(`/datasets/${encodeURIComponent(id)}`); }
   audit(id: string, algorithm?: string, plantId?: string) {

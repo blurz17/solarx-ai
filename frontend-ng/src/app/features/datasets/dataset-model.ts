@@ -23,13 +23,57 @@ export interface DatasetDetail {
 }
 
 export interface DatasetAccepted { datasetId: string; status: 'queued' | 'processing'; }
+export interface DatasetReprocessRequest { algorithm: string | null; }
+export interface DatasetProcessResult { datasetId: string; status: string; }
 export interface DatasetListItem { id: string; originalFilename: string; status: DatasetStatus; createdAt: string; processedAt?: string | null; }
 export interface DatasetList { items: DatasetListItem[]; totalCount: number; }
 export interface DatasetPreview { columns: string[]; rows: unknown[][]; }
 export interface AuditResponse {
   algorithm: string;
   availablePlants: string[];
-  summary: Record<string, number>;
-  inverters: Record<string, unknown>[];
-  dailyTrend: Record<string, unknown>[];
+  summary: FleetSummary;
+  inverters: InverterAudit[];
+  dailyTrend: DailyTrend[];
 }
+
+export interface FleetSummary {
+  activeReadings: number;
+  inverterCount: number;
+  averageActualKw: number;
+  averageExpectedKw: number;
+  averageLossKw: number;
+  fleetPerformanceRatio: number;
+  daytimeOutageReadings: number;
+  healthyInverters: number;
+  warningInverters: number;
+  criticalInverters: number;
+}
+
+export interface InverterAudit {
+  plantId: string;
+  sourceKey: string;
+  readings: number;
+  actualKw: number;
+  expectedKw: number;
+  lossKw: number;
+  performanceRatio: number;
+  outageCount: number;
+  status: string;
+  statusLabel: string;
+  recommendation: string;
+}
+
+export interface DailyTrend {
+  date: string;
+  actualKw: number;
+  expectedKw: number;
+  lossKw: number;
+  performanceRatio: number;
+}
+
+export const DATASET_ALGORITHMS = [
+  { id: 'gradient-boosting', label: 'Gradient Boosting' },
+  { id: 'xgboost', label: 'XGBoost' },
+  { id: 'random-forest', label: 'Random Forest' },
+  { id: 'linear-regression', label: 'Linear Regression' },
+] as const;

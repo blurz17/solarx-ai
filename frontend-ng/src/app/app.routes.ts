@@ -14,8 +14,8 @@ export const routes: Routes = [
     path: '', component: AppShellComponent, canActivate: [authGuard], children: [
       { path: 'dashboard', data: { title: 'Dashboard' }, loadComponent: () => import('./features/dashboard/dashboard-page').then(m => m.DashboardPageComponent) },
       { path: 'upload', data: { title: 'Upload dataset' }, loadComponent: () => import('./features/datasets/upload-page').then(m => m.UploadPage) },
-      { path: 'datasets', data: { title: 'Datasets' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
-      { path: 'datasets/:id/audit', data: { title: 'Dataset audit' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'datasets', data: { title: 'Datasets' }, loadComponent: () => import('./features/datasets/datasets-list-page').then(m => m.DatasetsListPage) },
+      { path: 'datasets/:id/audit', data: { title: 'Dataset audit' }, loadComponent: () => import('./features/datasets/dataset-audit-page').then(m => m.DatasetAuditPage) },
       { path: 'datasets/:id', data: { title: 'Dataset details' }, loadComponent: () => import('./features/datasets/dataset-detail-page').then(m => m.DatasetDetailPage) },
       { path: 'models', data: { title: 'Model evaluation' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
       { path: 'settings', data: { title: 'Settings' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },

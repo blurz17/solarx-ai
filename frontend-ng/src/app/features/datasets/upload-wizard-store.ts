@@ -18,6 +18,7 @@ export class UploadWizardStore {
   private readonly poller = inject(PollingService<DatasetDetail>);
   private readonly router = inject(Router);
   private uploadSubscription?: Subscription;
+  private previewSubscription?: Subscription;
   private readonly stateValue = signal<WizardState>('choose');
   private readonly fileValue = signal<File | null>(null);
   private readonly datasetValue = signal<DatasetDetail | null>(null);
@@ -45,6 +46,7 @@ export class UploadWizardStore {
     this.move('uploading');
     this.uploadSubscription = this.datasets.upload(file).pipe(finalize(() => { this.uploadSubscription = undefined; })).subscribe({
       next: response => {
+        this.stateValue.set('validating');
         // Server accepted: retain identity in the URL; cancelling now only cancels client polling.
         void this.router.navigate(['/datasets', response.datasetId]);
       },
@@ -62,7 +64,12 @@ export class UploadWizardStore {
   }
 
   loadDataset(id: string): void {
+    this.poller.cancel();
+    this.previewSubscription?.unsubscribe();
+    this.previewValue.set(null);
     this.datasetValue.set(null);
+    this.errorValue.set(null);
+    this.stateValue.set('validating');
     this.poller.poll(`/datasets/${encodeURIComponent(id)}`, {
       interval: 2000, capMs: 300000,
       isTerminal: detail => ['validated', 'invalid', 'processed', 'failed'].includes(detail.status),
@@ -71,7 +78,8 @@ export class UploadWizardStore {
         const next: WizardState = detail.status === 'validated' ? 'validated' : detail.status === 'invalid' ? 'invalid' : detail.status === 'failed' ? 'failed' : detail.status === 'processed' ? 'processed' : detail.status === 'processing' ? 'processing' : 'validating';
         this.stateValue.set(next);
         if (detail.status === 'validated' || detail.status === 'invalid') {
-          this.datasets.preview(id, 20).subscribe({ next: preview => this.previewValue.set(preview), error: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)) });
+          this.previewSubscription?.unsubscribe();
+          this.previewSubscription = this.datasets.preview(id, 20).subscribe({ next: preview => this.previewValue.set(preview), error: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)) });
         }
       },
       onError: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)),
@@ -80,16 +88,19 @@ export class UploadWizardStore {
 
   process(id: string): void {
     if (this.state() !== 'validated') return;
+    this.errorValue.set(null);
     this.datasets.process(id).subscribe({ next: () => this.pollProcessing(id), error: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)) });
   }
 
   retry(id: string): void {
-    if (this.state() !== 'failed') return;
+    if (this.state() !== 'failed' && this.state() !== 'processed') return;
+    this.errorValue.set(null);
     this.datasets.reprocess(id).subscribe({ next: () => { this.stateValue.set('processing'); this.pollProcessing(id); }, error: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)) });
   }
 
   private pollProcessing(id: string): void {
     this.stateValue.set('processing');
+    this.datasetValue.update(dataset => dataset ? { ...dataset, status: 'processing', errorMessage: null } : dataset);
     this.poller.poll(`/datasets/${encodeURIComponent(id)}`, {
       interval: 2000, capMs: 300000, isTerminal: detail => ['processed', 'failed'].includes(detail.status),
       onValue: detail => {
@@ -102,6 +113,13 @@ export class UploadWizardStore {
         }
       },
       onError: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)),
+    });
+  }
+
+  delete(id: string): void {
+    this.datasets.delete(id).subscribe({
+      next: () => void this.router.navigate(['/datasets']),
+      error: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)),
     });
   }
 

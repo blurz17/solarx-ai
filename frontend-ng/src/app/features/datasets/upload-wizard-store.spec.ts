@@ -61,6 +61,28 @@ describe('UploadWizardStore', () => {
     expect(datasets.preview).toHaveBeenCalledWith('d1', 20);
   });
 
+  it('clears stale detail and error data before loading a different dataset', () => {
+    const { store, callbacks, poller } = setup();
+    store.loadDataset('d1');
+    callbacks[0](detail('invalid'));
+    expect(store.dataset()?.status).toBe('invalid');
+    store.loadDataset('d2');
+    expect(store.dataset()).toBeNull();
+    expect(store.error()).toBeNull();
+    expect(poller.cancel).toHaveBeenCalled();
+  });
+
+  it('clears a stale processing error when the user retries', () => {
+    const { store, callbacks, datasets } = setup();
+    store.loadDataset('d1');
+    callbacks[0](detail('failed'));
+    store.retry('d1');
+    expect(store.error()).toBeNull();
+    expect(store.state()).toBe('processing');
+    expect(store.dataset()?.status).toBe('processing');
+    expect(datasets.reprocess).toHaveBeenCalledOnce();
+  });
+
   it('processes validated data, redirects when processed, and exposes failed for reprocess', () => {
     const { store, callbacks, router } = setup();
     store.loadDataset('d1');

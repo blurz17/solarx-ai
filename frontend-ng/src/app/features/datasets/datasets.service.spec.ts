@@ -40,7 +40,7 @@ describe('DatasetsService', () => {
     http.expectOne('http://solarx.test/api/v2/datasets/d1/audit?algorithm=xgboost&plantId=plant-a').flush({});
   });
 
-  it('sends process and reprocess requests, including an empty JSON object by default', () => {
+  it('sends process and reprocess requests using the typed optional algorithm body', () => {
     const { service, http } = setup();
     service.process('d1').subscribe();
     const process = http.expectOne('http://solarx.test/api/v2/datasets/d1/process');
@@ -48,7 +48,7 @@ describe('DatasetsService', () => {
     process.flush({ datasetId: 'd1', status: 'processing' }, { status: 202, statusText: 'Accepted' });
     service.reprocess('d1').subscribe();
     const retry = http.expectOne('http://solarx.test/api/v2/datasets/d1/reprocess');
-    expect(retry.request.body).toEqual({});
+    expect(retry.request.body).toEqual({ algorithm: null });
     retry.flush({ datasetId: 'd1', status: 'processing' }, { status: 202, statusText: 'Accepted' });
   });
 

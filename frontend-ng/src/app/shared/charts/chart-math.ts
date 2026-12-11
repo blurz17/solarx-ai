@@ -88,10 +88,10 @@ function toX(value: ChartPoint['x']): number {
   return typeof value === 'number' ? value : Date.parse(value);
 }
 
-export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, padding = { top: 16, right: 16, bottom: 30, left: 44 }): { path: string; coordinates: Point2D[]; xScale: LinearScale; yScale: LinearScale } {
+export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, padding = { top: 16, right: 16, bottom: 30, left: 44 }, yDomain?: [number, number], xDomain?: [number, number]): { path: string; coordinates: Point2D[]; xScale: LinearScale; yScale: LinearScale } {
   const xValues = points.map(point => toX(point.x));
-  const xScale = scaleLinear(xValues, [padding.left, width - padding.right]);
-  const yScale = scaleLinear(points.map(point => point.y), [height - padding.bottom, padding.top], 0.08);
+  const xScale = xDomain ? makeScale(xDomain, [padding.left, width - padding.right]) : scaleLinear(xValues, [padding.left, width - padding.right]);
+  const yScale = yDomain ? makeScale(yDomain, [height - padding.bottom, padding.top]) : scaleLinear(points.map(point => point.y), [height - padding.bottom, padding.top], 0.08);
   return { path: linePath(points, xScale, yScale), coordinates: points.map(point => ({ x: xScale.map(toX(point.x)), y: yScale.map(point.y) })), xScale, yScale };
 }
 

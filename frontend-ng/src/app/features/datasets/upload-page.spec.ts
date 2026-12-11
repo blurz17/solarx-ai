@@ -7,6 +7,24 @@ import { API_BASE_URL } from '../../core/http/api-config';
 import { UploadPage } from './upload-page';
 
 describe('UploadPage', () => {
+  it.each([
+    [413, 'File is larger than 20 MB.'],
+    [415, 'Only .csv files are supported.'],
+    [0, 'Upload failed. Please try again.'],
+    [503, 'The server is unavailable. Please try again later.'],
+  ])('maps HTTP status %i to the required upload copy', (status, copy) => {
+    TestBed.configureTestingModule({ imports: [UploadPage], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: API_BASE_URL, useValue: 'http://solarx.test' }] });
+    const component = TestBed.createComponent(UploadPage).componentInstance;
+    expect(component.uploadError(status, null, {})).toBe(copy);
+  });
+
+  it('renders actual 400 field errors and falls back to actual server detail', () => {
+    TestBed.configureTestingModule({ imports: [UploadPage], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: API_BASE_URL, useValue: 'http://solarx.test' }] });
+    const component = TestBed.createComponent(UploadPage).componentInstance;
+    expect(component.uploadError(400, 'Server detail', { file: ['A non-empty CSV file is required.'] })).toBe('A non-empty CSV file is required.');
+    expect(component.uploadError(400, 'Invalid plant id.', {})).toBe('Invalid plant id.');
+  });
+
   it('pre-checks size and extension with the required copy', () => {
     TestBed.configureTestingModule({ imports: [UploadPage], providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), { provide: API_BASE_URL, useValue: 'http://solarx.test' }] });
     const fixture = TestBed.createComponent(UploadPage);
