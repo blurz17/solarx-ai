@@ -97,6 +97,28 @@ describe('auth pages', () => {
     expect(fixture.nativeElement.textContent).toContain('Policy failed.');
   });
 
+  it('associates signup and forgot-password rendered errors without dangling references', async () => {
+    const signup = await setup(SignupPage); const signupPage = signup.componentInstance as SignupPage;
+    signupPage.form.markAllAsTouched(); signup.detectChanges();
+    for (const name of ['displayName', 'email', 'password', 'confirmPassword']) {
+      const input = signup.nativeElement.querySelector(`[formControlName="${name}"]`) as HTMLInputElement;
+      expect(input.getAttribute('aria-invalid')).toBe('true');
+      const ids = input.getAttribute('aria-describedby')?.split(/\s+/) ?? [];
+      expect(ids.length).toBeGreaterThan(0);
+      for (const id of ids) expect(signup.nativeElement.querySelector(`#${id}`)).toBeTruthy();
+    }
+    signupPage.form.controls.email.setValue('valid@example.test'); signupPage.form.controls.email.updateValueAndValidity(); signup.detectChanges();
+    expect(signup.nativeElement.querySelector('[formControlName="email"]')?.hasAttribute('aria-describedby')).toBe(false);
+
+    TestBed.resetTestingModule();
+    const forgot = await setup(ForgotPasswordPage); const forgotPage = forgot.componentInstance as ForgotPasswordPage;
+    forgotPage.form.markAllAsTouched(); forgotPage.form.controls.confirmPassword.setValue('different'); forgot.detectChanges();
+    const confirm = forgot.nativeElement.querySelector('[formControlName="confirmPassword"]') as HTMLInputElement;
+    expect(confirm.getAttribute('aria-invalid')).toBe('true');
+    expect(confirm.getAttribute('aria-describedby')).toBe('forgot-confirm-error');
+    expect(forgot.nativeElement.querySelector('#forgot-confirm-error')?.textContent).toContain('Passwords must match.');
+  });
+
   it('forgot-password shows D9 unknown-email copy and clears session after success', async () => {
     const fixture = await setup(ForgotPasswordPage); const page = fixture.componentInstance as ForgotPasswordPage;
     page.form.setValue({ email: 'missing@example.test', newPassword: 'secret', confirmPassword: 'secret' });

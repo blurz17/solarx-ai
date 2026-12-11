@@ -40,6 +40,18 @@ describe('SimulatorPage', () => {
     expect(unavailable.nativeElement.textContent).toContain('No result has been generated yet.');
   });
 
+  it('associates nested weather and inverter errors with rendered simulator controls', () => {
+    const store = { prediction: () => null, loss: () => null, loading: () => false, error: () => error(400, null, { 'weather.irradiation': ['Must be between 0 and 1.5.'], inverterCount: ['Must be positive.'] }) };
+    const page = fixture(SimulatorPage, store); page.detectChanges();
+    for (const expected of ['Must be between 0 and 1.5.', 'Must be positive.']) {
+      const associated = [...page.nativeElement.querySelectorAll('input[aria-describedby]')].find((input: HTMLInputElement) => {
+        const id = input.getAttribute('aria-describedby'); return page.nativeElement.querySelector(`#${id}`)?.textContent.includes(expected);
+      }) as HTMLInputElement | undefined;
+      expect(associated).toBeTruthy();
+      expect(associated?.getAttribute('aria-invalid')).toBe('true');
+    }
+  });
+
   it('renders only the real prediction response values and model rows', () => {
     const result = { algorithm: 'gradient-boosting', perInverterKw: 18.42, stationTotalKw: 36.84, inverterCount: 2, models: [{ algorithm: 'xgboost', name: 'XGBoost', perInverterKw: 17.1 }], derived: { moduleTemperature: 45.2, tempDiff: 13.7, hourSin: 0, hourCos: -1 } };
     const page = fixture(SimulatorPage, { prediction: () => result, loss: () => null, loading: () => false, error: () => null, predict: vi.fn() }); page.detectChanges();
@@ -60,6 +72,17 @@ describe('LossAssessmentPage', () => {
     TestBed.resetTestingModule();
     const unavailable = fixture(LossAssessmentPage, { prediction: () => null, loss: () => null, loading: () => false, error: () => error(503, null) }); unavailable.detectChanges();
     expect(unavailable.nativeElement.textContent).toContain('The prediction service is unavailable.');
+  });
+
+  it('associates nested weather and actual-power errors with loss assessment controls', () => {
+    const page = fixture(LossAssessmentPage, { prediction: () => null, loss: () => null, loading: () => false, error: () => error(400, null, { actualAcPowerKw: ['Must be non-negative.'], 'weather.hour': ['Must be between 0 and 23.'] }) }); page.detectChanges();
+    for (const expected of ['Must be non-negative.', 'Must be between 0 and 23.']) {
+      const associated = [...page.nativeElement.querySelectorAll('input[aria-describedby]')].find((input: HTMLInputElement) => {
+        const id = input.getAttribute('aria-describedby'); return page.nativeElement.querySelector(`#${id}`)?.textContent.includes(expected);
+      }) as HTMLInputElement | undefined;
+      expect(associated).toBeTruthy();
+      expect(associated?.getAttribute('aria-invalid')).toBe('true');
+    }
   });
 
   it.each([

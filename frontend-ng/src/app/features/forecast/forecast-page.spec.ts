@@ -47,6 +47,9 @@ describe('ForecastPage', () => {
     invalid.detectChanges();
     expect(invalid.nativeElement.textContent).toContain('Latitude must be within range.');
     expect(invalid.nativeElement.textContent).toContain('No result has been generated yet.');
+    const latitude = invalid.nativeElement.querySelector('[formControlName="latitude"]') as HTMLInputElement;
+    expect(latitude.getAttribute('aria-invalid')).toBe('true');
+    expect(invalid.nativeElement.querySelector(`#${latitude.getAttribute('aria-describedby')}`)?.textContent).toContain('Latitude must be within range.');
   });
 
   it('renders daily API values, empty daily series message, chronological time points and exact source-driven banner', () => {

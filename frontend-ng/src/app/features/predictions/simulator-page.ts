@@ -10,11 +10,11 @@ import { EngineStore } from './engine-store';
   template: `
     <sc-page-heading title="Power simulator" subtitle="Estimate AC power from weather conditions." />
     <div class="layout"><section class="card"><h2>Simulation inputs</h2><form [formGroup]="form" (ngSubmit)="submit()">
-      <div class="grid">@for (field of weatherFields; track field.key) { <label>{{ field.label }} <span>({{ field.unit }})</span><input type="number" [formControlName]="field.key" [min]="field.min" [max]="field.max" [step]="field.step" [attr.aria-invalid]="fieldError(field.key) ? 'true' : null" />@if (fieldError(field.key); as error) { <small role="alert">{{ error }}</small> }</label> }</div>
-      @if (fieldError('weather'); as error) { <p class="field-error" role="alert">{{ error }}</p> }
-      <label>Algorithm<select formControlName="algorithm"><option value="">Server/workspace default</option>@for (id of algorithms; track id) { <option [value]="id">{{ id }}</option> }</select></label>
-      @if (fieldError('algorithm'); as error) { <p class="field-error" role="alert">{{ error }}</p> }
-      <label>Inverter count<input type="number" min="1" max="500" step="1" formControlName="inverterCount" [attr.aria-invalid]="fieldError('inverterCount') ? 'true' : null" />@if (fieldError('inverterCount'); as error) { <small role="alert">{{ error }}</small> }</label>
+      <div class="grid">@for (field of weatherFields; track field.key) { <label>{{ field.label }} <span>({{ field.unit }})</span><input type="number" [formControlName]="field.key" [min]="field.min" [max]="field.max" [step]="field.step" [attr.aria-invalid]="fieldError(field.key) ? 'true' : null" [attr.aria-describedby]="fieldError(field.key) ? 'simulator-error-'+field.key : null" />@if (fieldError(field.key); as error) { <small [id]="'simulator-error-'+field.key" role="alert">{{ error }}</small> }</label> }</div>
+      @if (fieldError('weather'); as error) { <p id="simulator-weather-error" class="field-error" role="alert">{{ error }}</p> }
+      <label>Algorithm<select formControlName="algorithm" [attr.aria-invalid]="fieldError('algorithm') ? 'true' : null" [attr.aria-describedby]="fieldError('algorithm') ? 'simulator-algorithm-error' : null"><option value="">Server/workspace default</option>@for (id of algorithms; track id) { <option [value]="id">{{ id }}</option> }</select></label>
+      @if (fieldError('algorithm'); as error) { <p id="simulator-algorithm-error" class="field-error" role="alert">{{ error }}</p> }
+      <label>Inverter count<input type="number" min="1" max="500" step="1" formControlName="inverterCount" [attr.aria-invalid]="fieldError('inverterCount') ? 'true' : null" [attr.aria-describedby]="fieldError('inverterCount') ? 'simulator-inverters-error' : null" />@if (fieldError('inverterCount'); as error) { <small id="simulator-inverters-error" role="alert">{{ error }}</small> }</label>
       @if (generalError(); as message) { <p class="notice" role="alert">{{ message }}</p> }
       <button class="primary" type="submit" [disabled]="store.loading()">{{ store.loading() ? 'Calculating…' : 'Estimate power' }}</button>
     </form></section>

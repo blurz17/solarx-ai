@@ -22,7 +22,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     </header>
     <div class="layout">
       <div class="overlay" [class.visible]="drawerOpen()" aria-hidden="true"></div>
-      <aside #sidebar id="app-navigation" class="sidebar" [class.open]="drawerOpen()" [attr.inert]="isMobile() && !drawerOpen() ? '' : null" [attr.aria-hidden]="isMobile() && !drawerOpen() ? 'true' : null" aria-label="Main navigation">
+      <aside #sidebar id="app-navigation" class="sidebar" [class.open]="drawerOpen()" [attr.inert]="isMobile() && !drawerOpen() ? '' : null" [attr.aria-hidden]="isMobile() && !drawerOpen() ? 'true' : null" [attr.role]="isMobile() ? 'dialog' : null" [attr.aria-modal]="isMobile() && drawerOpen() ? 'true' : null" aria-label="Main navigation">
         <p class="eyebrow">MONITOR &amp; MANAGE</p>
         <nav>
           @for (item of navItems; track item.path) { <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeDrawer()">{{ item.label }}</a> }
@@ -66,7 +66,8 @@ export class AppShellComponent {
     const items = [...(this.sidebar()?.nativeElement.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') ?? [])].filter(item => item.offsetParent !== null);
     if (!items.length) { event.preventDefault(); return; }
     const first = items[0], last = items[items.length - 1];
-    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    if (!this.sidebar()?.nativeElement.contains(document.activeElement)) { event.preventDefault(); (event.shiftKey ? last : first).focus(); }
+    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
     else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
   }
 

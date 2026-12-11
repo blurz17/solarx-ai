@@ -12,11 +12,11 @@ const STATUS_CODES: readonly LossStatus[] = ['HEALTHY', 'WARNING', 'CRITICAL', '
   template: `
     <sc-page-heading title="Loss assessment" subtitle="Compare actual AC output with weather-adjusted expected power." />
     <div class="layout"><section class="card"><h2>Assessment inputs</h2><form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Actual AC power (kW)<input type="number" min="0" step="0.01" formControlName="actualAcPowerKw" [attr.aria-invalid]="fieldError('actualAcPowerKw') ? 'true' : null" />@if (fieldError('actualAcPowerKw'); as error) { <small role="alert">{{ error }}</small> }</label>
-      <div class="grid">@for (field of weatherFields; track field.key) { <label>{{ field.label }} <span>({{ field.unit }})</span><input type="number" [formControlName]="field.key" [min]="field.min" [max]="field.max" [step]="field.step" [attr.aria-invalid]="fieldError(field.key) ? 'true' : null" />@if (fieldError(field.key); as error) { <small role="alert">{{ error }}</small> }</label> }</div>
-      @if (fieldError('weather'); as error) { <p class="field-error" role="alert">{{ error }}</p> }
-      <label>Algorithm<select formControlName="algorithm"><option value="">Server/workspace default</option>@for (id of algorithms; track id) { <option [value]="id">{{ id }}</option> }</select></label>
-      @if (fieldError('algorithm'); as error) { <p class="field-error" role="alert">{{ error }}</p> }
+      <label>Actual AC power (kW)<input type="number" min="0" step="0.01" formControlName="actualAcPowerKw" [attr.aria-invalid]="fieldError('actualAcPowerKw') ? 'true' : null" [attr.aria-describedby]="fieldError('actualAcPowerKw') ? 'loss-actual-error' : null" />@if (fieldError('actualAcPowerKw'); as error) { <small id="loss-actual-error" role="alert">{{ error }}</small> }</label>
+      <div class="grid">@for (field of weatherFields; track field.key) { <label>{{ field.label }} <span>({{ field.unit }})</span><input type="number" [formControlName]="field.key" [min]="field.min" [max]="field.max" [step]="field.step" [attr.aria-invalid]="fieldError(field.key) ? 'true' : null" [attr.aria-describedby]="fieldError(field.key) ? 'loss-error-'+field.key : null" />@if (fieldError(field.key); as error) { <small [id]="'loss-error-'+field.key" role="alert">{{ error }}</small> }</label> }</div>
+      @if (fieldError('weather'); as error) { <p id="loss-weather-error" class="field-error" role="alert">{{ error }}</p> }
+      <label>Algorithm<select formControlName="algorithm" [attr.aria-invalid]="fieldError('algorithm') ? 'true' : null" [attr.aria-describedby]="fieldError('algorithm') ? 'loss-algorithm-error' : null"><option value="">Server/workspace default</option>@for (id of algorithms; track id) { <option [value]="id">{{ id }}</option> }</select></label>
+      @if (fieldError('algorithm'); as error) { <p id="loss-algorithm-error" class="field-error" role="alert">{{ error }}</p> }
       @if (generalError(); as message) { <p class="notice" role="alert">{{ message }}</p> }
       <button class="primary" type="submit" [disabled]="store.loading()">{{ store.loading() ? 'Assessing…' : 'Assess loss' }}</button>
     </form></section>
