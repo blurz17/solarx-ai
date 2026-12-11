@@ -2,7 +2,11 @@
 node_modules/
 frontend/node_modules/
 frontend/dist/
+frontend-ng/node_modules/
+frontend-ng/dist/
+.angular/
 .vite/
+screen_shots/
 
 # .NET
 bin/

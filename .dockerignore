@@ -1,0 +1,33 @@
+# Git & IDE
+.git
+.github
+.vs
+.vscode
+
+# Frontends (deployed separately on Vercel)
+frontend
+frontend-ng
+**/node_modules
+**/dist
+
+# Notebooks, docs & screenshots (not needed at container runtime)
+notebooks
+docs
+plans
+postman
+solar screens
+screen_shots
+tests
+
+# Large training CSVs (keep only data/processed/test.csv for DemoSeeder & Demo Audit)
+data/raw
+data/processed/solar_panel_dataset.csv
+data/processed/train.csv
+data/processed/val.csv
+data/processed/*_clean.csv
+
+# Build outputs & global.json (let mcr.microsoft.com/dotnet/sdk:10.0 use its built-in 10.0 SDK)
+**/bin
+**/obj
+global.json
+*.log
