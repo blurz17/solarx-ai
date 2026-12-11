@@ -1,11 +1,12 @@
 import { Routes } from '@angular/router';
 import { authGuard, inverseAuthGuard } from './core/auth/auth-guard';
+import { AuthShellComponent } from './shared/layout/auth-shell';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'login' },
-  { path: 'login', canActivate: [inverseAuthGuard], children: [] },
-  { path: 'signup', canActivate: [inverseAuthGuard], children: [] },
-  { path: 'forgot-password', canActivate: [inverseAuthGuard], children: [] },
+  { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+  { path: 'login', component: AuthShellComponent, canActivate: [inverseAuthGuard], children: [{ path: '', loadComponent: () => import('./features/auth/login-page').then(m => m.LoginPage) }] },
+  { path: 'signup', component: AuthShellComponent, canActivate: [inverseAuthGuard], children: [{ path: '', loadComponent: () => import('./features/auth/signup-page').then(m => m.SignupPage) }] },
+  { path: 'forgot-password', component: AuthShellComponent, canActivate: [inverseAuthGuard], children: [{ path: '', loadComponent: () => import('./features/auth/forgot-password-page').then(m => m.ForgotPasswordPage) }] },
   { path: 'dashboard', canActivate: [authGuard], children: [] },
   { path: 'upload', canActivate: [authGuard], children: [] },
   { path: 'datasets', canActivate: [authGuard], children: [] },

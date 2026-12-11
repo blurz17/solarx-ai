@@ -1,0 +1,8 @@
+<h1>Welcome back</h1><p class="intro">Sign in to your solar workspace.</p>
+@if (errorMessage()) { <sc-alert [message]="errorMessage()" [sub]="errorSub()"><a routerLink="/forgot-password">Forgot password?</a>@if (retry()) { <span>Try again in {{ retry() }} seconds.</span> }</sc-alert> }
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <label>Email address<input type="email" formControlName="email" placeholder="you@company.com" autocomplete="email" [class.invalid]="fieldError('email')" />@if(fieldError('email')){<small>{{fieldError('email')}}</small>}</label>
+  <label>Password<div class="password"><input [type]="showPassword()?'text':'password'" formControlName="password" placeholder="Enter your password" autocomplete="current-password" [class.invalid]="fieldError('password')" /><button type="button" (click)="showPassword.set(!showPassword())">{{showPassword()?'Hide':'Show'}}</button></div>@if(fieldError('password')){<small>{{fieldError('password')}}</small>}</label>
+  <div class="options"><label class="check"><input type="checkbox" formControlName="rememberMe" /> Remember me</label><a routerLink="/forgot-password">Forgot password?</a></div>
+  <sc-button [loading]="pending()"><button type="submit" [disabled]="pending()">{{pending()?'Please wait. Submission is temporarily disabled.':'Log In'}}</button></sc-button>
+</form><p class="footer">New to SolarClean AI? <a routerLink="/signup">Create an account</a></p>

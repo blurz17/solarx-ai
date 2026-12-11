@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, isDevMode } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
@@ -9,5 +9,4 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class AppComponent {
-  protected readonly showTokenPreview = isDevMode();
 }

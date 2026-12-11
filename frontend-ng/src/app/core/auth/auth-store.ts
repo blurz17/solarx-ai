@@ -82,6 +82,17 @@ export class AuthStore {
     });
   }
 
+  updateUser(user: AuthUser): void {
+    this.userState.set(user);
+    const accessToken = this.accessTokenState();
+    const refreshToken = this.refreshTokenState();
+    if (accessToken && refreshToken) this.persist({ accessToken, refreshToken, user });
+  }
+
+  finishRestore(): void {
+    if (this.sessionStatusState() === 'restoring') this.sessionStatusState.set('anonymous');
+  }
+
   clearSession(): void {
     this.accessTokenState.set(null);
     this.refreshTokenState.set(null);
