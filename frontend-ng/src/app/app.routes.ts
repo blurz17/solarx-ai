@@ -17,7 +17,7 @@ export const routes: Routes = [
       { path: 'datasets', data: { title: 'Datasets' }, loadComponent: () => import('./features/datasets/datasets-list-page').then(m => m.DatasetsListPage) },
       { path: 'datasets/:id/audit', data: { title: 'Dataset audit' }, loadComponent: () => import('./features/datasets/dataset-audit-page').then(m => m.DatasetAuditPage) },
       { path: 'datasets/:id', data: { title: 'Dataset details' }, loadComponent: () => import('./features/datasets/dataset-detail-page').then(m => m.DatasetDetailPage) },
-      { path: 'models', data: { title: 'Model evaluation' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'models', data: { title: 'Model evaluation' }, loadComponent: () => import('./features/models/models-page').then(m => m.ModelsPage) },
       { path: 'settings', data: { title: 'Settings' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
       { path: 'cleaning', data: { title: 'Cleaning recommendations' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
       { path: 'cleaning/history', data: { title: 'Cleaning history' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
