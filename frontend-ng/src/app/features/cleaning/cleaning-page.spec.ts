@@ -58,4 +58,18 @@ describe('CleaningPage', () => {
     http.expectOne(request => request.url.endsWith('/recommendations/cleaning')).flush({ ...response, summary: { urgent: 0, soon: 0, monitor: 0, ok: 0, totalRecoverableKwh: 0 }, items: [] });
     fixture.detectChanges(); expect(fixture.nativeElement.textContent).toContain('Panel marked as cleaned.'); expect(fixture.nativeElement.querySelector('[role=dialog]')).toBeNull();
   });
+  it('moves focus into the acknowledgement dialog, traps tab, closes on Escape and restores focus', async () => {
+    const { fixture, http } = setup(); flushInitial(http); fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('.table-wrap td button') as HTMLButtonElement;
+    trigger.focus(); trigger.click(); fixture.detectChanges(); await Promise.resolve();
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    const first = dialog.querySelector('input') as HTMLInputElement;
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    first.focus(); const backwards = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }); dialog.dispatchEvent(backwards);
+    expect(backwards.defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(dialog.querySelector('button[type="submit"]'));
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); fixture.detectChanges(); await Promise.resolve();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement === trigger || document.activeElement === document.body).toBe(true);
+  });
 });

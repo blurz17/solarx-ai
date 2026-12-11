@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { PollingService } from '../../core/http/polling.service';
@@ -26,8 +26,8 @@ import { UploadWizardStore } from './upload-wizard-store';
       @if (dataset.status === 'failed') { <section class="card"><h2>Processing failed</h2><p role="alert">{{ dataset.errorMessage || 'The server did not provide an error message.' }}</p><button class="primary" type="button" (click)="store.retry(dataset.id)">Try again</button></section> }
       @if (dataset.status === 'processed') { <section class="card"><button class="secondary" type="button" (click)="store.retry(dataset.id)">Reprocess dataset</button></section> }
       @if (store.error(); as mutationError) { <p class="notice" role="alert">{{ mutationError.detail || mutationError.code }}</p> }
-      @if (confirmDelete()) { <section class="card confirmation" role="group" aria-label="Confirm dataset deletion"><p>Delete {{ dataset.originalFilename }}? This removes the dataset from your list.</p><button class="primary" type="button" (click)="store.delete(dataset.id); confirmDelete.set(false)">Confirm delete</button><button class="secondary" type="button" (click)="confirmDelete.set(false)">Keep dataset</button></section> }
-      @if (!confirmDelete()) { <button class="secondary" type="button" (click)="confirmDelete.set(true)">Delete dataset</button> }
+      @if (confirmDelete()) { <div class="backdrop"><section #deleteDialog class="card confirmation" role="dialog" aria-modal="true" aria-labelledby="delete-title" tabindex="-1" (keydown)="trapDeleteFocus($event)"><h2 id="delete-title">Delete dataset</h2><p>Delete {{ dataset.originalFilename }}? This removes the dataset from your list.</p><button class="primary" type="button" [disabled]="store.deleting()" (click)="confirmDatasetDelete(dataset.id)">Confirm delete</button><button class="secondary" type="button" [disabled]="store.deleting()" (click)="closeDelete()">Keep dataset</button></section></div> }
+      @if (!confirmDelete()) { <button #deleteTrigger class="secondary" type="button" (click)="openDelete()">Delete dataset</button> }
       @if (dataset.status === 'processed') { <section class="card"><h2>Dataset processed</h2><a [routerLink]="['/datasets', dataset.id, 'audit']">View audit</a></section> }
     } @else { <section class="card"><h1>Loading dataset</h1>@if (store.error(); as error) { <p role="alert">{{ error.detail || error.code }}</p> }</section> }
   `,
@@ -37,8 +37,14 @@ import { UploadWizardStore } from './upload-wizard-store';
 export class DatasetDetailPage implements OnInit {
   readonly store = inject(UploadWizardStore);
   readonly confirmDelete = signal(false);
+  private readonly deleteDialog = viewChild<ElementRef<HTMLElement>>('deleteDialog');
+  private readonly deleteTrigger = viewChild<ElementRef<HTMLElement>>('deleteTrigger');
   private readonly route = inject(ActivatedRoute);
   ngOnInit(): void { const id = this.route.snapshot.paramMap.get('id'); if (id) this.load(id); }
+  openDelete(): void { this.confirmDelete.set(true); queueMicrotask(() => this.deleteDialog()?.nativeElement.querySelector<HTMLElement>('button:not(:disabled)')?.focus()); }
+  confirmDatasetDelete(id: string): void { this.store.delete(id); this.confirmDelete.set(false); }
+  closeDelete(): void { if (!this.store.deleting()) { this.confirmDelete.set(false); queueMicrotask(() => this.deleteTrigger()?.nativeElement.focus()); } }
+  trapDeleteFocus(event: KeyboardEvent): void { if (event.key === 'Escape') { event.preventDefault(); this.closeDelete(); return; } if (event.key !== 'Tab') return; const controls = [...(this.deleteDialog()?.nativeElement.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? [])]; if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); } else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0].focus(); } }
   load(id: string): void { this.store.loadDataset(id); }
   displayValue(value: unknown): string { return value === null || value === undefined ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value); }
 }

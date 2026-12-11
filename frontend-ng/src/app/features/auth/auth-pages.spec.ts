@@ -32,6 +32,15 @@ describe('auth pages', () => {
     expect(auth.login).not.toHaveBeenCalled();
   });
 
+  it('associates displayed login validation messages with invalid controls', async () => {
+    const fixture = await setup(LoginPage); const page = fixture.componentInstance as LoginPage;
+    page.form.markAllAsTouched(); fixture.detectChanges();
+    const email = fixture.nativeElement.querySelector('input[formControlName="email"]') as HTMLInputElement;
+    expect(email.getAttribute('aria-invalid')).toBe('true');
+    const errorId = email.getAttribute('aria-describedby');
+    expect(errorId).toBeTruthy(); expect(fixture.nativeElement.querySelector(`#${errorId}`)?.textContent).toContain('Email is required');
+  });
+
   it('login maps credentials, validation, network and lockout responses', async () => {
     const fixture = await setup(LoginPage); const page = fixture.componentInstance as LoginPage;
     page.form.setValue({ email: 'bad@example.test', password: 'bad', rememberMe: false });

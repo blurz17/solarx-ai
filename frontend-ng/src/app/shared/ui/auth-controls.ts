@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
-@Component({ selector: 'sc-input', standalone: true, template: `<div class="label"><span>{{label()}}</span><ng-content /><ng-content select="[input-trailing]" /></div>@if(error()){<small>{{error()}}</small>}`,
+@Component({ selector: 'sc-input', standalone: true, template: `<div class="label"><span>{{label()}}</span><ng-content /><ng-content select="[input-trailing]" /></div>@if(error()){<small [id]="errorId()">{{error()}}</small>}`,
   styles: [`.label{display:grid;gap:6px;color:var(--sc-text-primary);font-size:13px;font-weight:500}small{color:var(--sc-green-700);font-size:12px}`], changeDetection: ChangeDetectionStrategy.OnPush })
-export class ScInputComponent { readonly label = input.required<string>(); readonly error = input(''); }
+export class ScInputComponent { readonly label = input.required<string>(); readonly error = input(''); readonly errorId = input(''); }
 
 @Component({ selector: 'sc-toggle', standalone: true, template: `<label><input type="checkbox" [checked]="checked()" [disabled]="disabled()" (change)="changed.emit($any($event.target).checked)"/><span class="box" aria-hidden="true">@if(checked()){✓}</span><span><ng-content /></span></label>`,
   styles: [`label{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}input{position:absolute;opacity:0;width:1px;height:1px}.box{display:grid;place-items:center;width:16px;height:16px;border:1px solid var(--sc-input-border);border-radius:3px;color:white;font-size:12px}input:checked+.box{background:var(--sc-green-900);border-color:var(--sc-green-900)}input:focus-visible+.box{outline:2px solid var(--sc-green-500);outline-offset:2px}input:disabled+.box{opacity:.6}`], changeDetection: ChangeDetectionStrategy.OnPush })

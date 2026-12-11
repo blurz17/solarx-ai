@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, effect, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { DecimalPipe, PercentPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
@@ -31,7 +31,7 @@ import { CleaningStore } from './cleaning-store';
       }
     }
     @if (store.success()) { <p class="notice" role="status">Panel marked as cleaned.</p> }
-    @if (selected(); as panel) { <div class="backdrop"><section class="dialog card" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><h2 id="dialog-title">Mark panel as cleaned</h2><p><code>{{ panel.panelId }}</code> · {{ panel.plantName }}</p><form (submit)="submitAcknowledge($event)"><label for="cleaned-date">Cleaned date</label><input id="cleaned-date" type="date" [value]="cleanedAt()" (input)="cleanedAt.set($any($event.target).value)" name="cleanedAt" required [disabled]="store.saving()" /><label for="cleaning-note">Note (optional)</label><textarea id="cleaning-note" name="note" maxlength="500" [value]="note()" (input)="note.set($any($event.target).value)" [disabled]="store.saving()"></textarea>
+    @if (selected(); as panel) { <div class="backdrop"><section #dialogElement class="dialog card" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1" (keydown)="trapDialogFocus($event)"><h2 id="dialog-title">Mark panel as cleaned</h2><p><code>{{ panel.panelId }}</code> · {{ panel.plantName }}</p><form (submit)="submitAcknowledge($event)"><label for="cleaned-date">Cleaned date</label><input id="cleaned-date" type="date" [value]="cleanedAt()" (input)="cleanedAt.set($any($event.target).value)" name="cleanedAt" required [disabled]="store.saving()" /><label for="cleaning-note">Note (optional)</label><textarea id="cleaning-note" name="note" maxlength="500" [value]="note()" (input)="note.set($any($event.target).value)" [disabled]="store.saving()"></textarea>
       @if (store.acknowledgeError(); as error) { <p class="notice" role="alert">{{ error.detail || error.code }}</p> }
       <div class="actions"><button class="secondary" type="button" (click)="cancelAcknowledge()" [disabled]="store.saving()">Cancel</button><button class="primary" type="submit" [disabled]="store.saving() || !cleanedAt()">{{ store.saving() ? 'Saving…' : 'Confirm cleaning' }}</button></div></form></section></div> }
   `,
@@ -43,11 +43,14 @@ export class CleaningPage implements OnInit {
   protected readonly selected = signal<CleaningRecommendation | null>(null);
   protected readonly cleanedAt = signal(this.today());
   protected readonly note = signal('');
-  constructor() { effect(() => { if (this.store.success() && this.selected()) this.selected.set(null); }); }
+  private readonly dialogElement = viewChild<ElementRef<HTMLElement>>('dialogElement');
+  private invoker: HTMLElement | null = null;
+  constructor() { effect(() => { if (this.store.success() && this.selected()) { this.selected.set(null); queueMicrotask(() => this.invoker?.focus()); } if (this.selected()) queueMicrotask(() => this.dialogElement()?.nativeElement.querySelector<HTMLElement>('input,button:not(:disabled)')?.focus()); }); }
   ngOnInit(): void { this.store.load(); }
   protected changeSort(value: CleaningSort): void { this.store.setSort(value); }
-  protected openAcknowledge(panel: CleaningRecommendation): void { this.selected.set(panel); this.cleanedAt.set(this.today()); this.note.set(''); }
-  protected cancelAcknowledge(): void { if (!this.store.saving()) this.selected.set(null); }
+  openAcknowledge(panel: CleaningRecommendation): void { this.invoker = document.activeElement as HTMLElement; this.selected.set(panel); this.cleanedAt.set(this.today()); this.note.set(''); }
+  protected cancelAcknowledge(): void { if (!this.store.saving()) { this.selected.set(null); queueMicrotask(() => this.invoker?.focus()); } }
+  protected trapDialogFocus(event: KeyboardEvent): void { if (event.key === 'Escape') { event.preventDefault(); this.cancelAcknowledge(); return; } if (event.key !== 'Tab') return; const root = this.dialogElement()?.nativeElement; const controls = [...(root?.querySelectorAll<HTMLElement>('input:not(:disabled),textarea:not(:disabled),button:not(:disabled)') ?? [])]; if (!controls.length) { event.preventDefault(); return; } if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); } else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0].focus(); } }
   protected submitAcknowledge(event: Event): void { event.preventDefault(); const panel = this.selected(); if (!panel) return; this.store.acknowledge(panel.panelId, { cleanedAt: this.cleanedAt(), ...(this.note() ? { note: this.note() } : {}) }); }
   protected trendLabel(value: number): string { return value > 0 ? 'Increasing' : value < 0 ? 'Decreasing' : 'No change'; }
   protected trendGlyph(value: number): string { return value > 0 ? '↑' : value < 0 ? '↓' : '→'; }

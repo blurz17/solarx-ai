@@ -73,6 +73,21 @@ describe('DatasetsListPage', () => {
     expect(fixture.nativeElement.textContent).toContain('No datasets yet');
   });
 
+  it('uses a modal confirmation with focus trapping, Escape cancellation and focus restoration', async () => {
+    const { fixture, http } = setup();
+    http.expectOne('http://solarx.test/api/v2/datasets?page=1&pageSize=20').flush({ items: [{ id: 'a', originalFilename: 'field.csv', status: 'failed', createdAt: '2026-02-01T10:00:00Z', processedAt: null }], totalCount: 1 });
+    fixture.detectChanges();
+    const trigger = fixture.nativeElement.querySelector('.actions button') as HTMLButtonElement;
+    trigger.focus(); fixture.componentInstance.requestDelete(fixture.componentInstance.result()!.items[0]); fixture.detectChanges(); await Promise.resolve();
+    const dialog = fixture.nativeElement.querySelector('[role="dialog"]') as HTMLElement;
+    const buttons = dialog.querySelectorAll('button');
+    expect(document.activeElement).toBe(buttons[0]);
+    buttons[0].focus(); const backwards = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }); dialog.dispatchEvent(backwards);
+    expect(backwards.defaultPrevented).toBe(true); expect(document.activeElement).toBe(buttons[1]);
+    dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); fixture.detectChanges(); await Promise.resolve();
+    expect(fixture.nativeElement.querySelector('[role="dialog"]')).toBeNull(); expect(document.activeElement).toBe(trigger);
+  });
+
   it('reprocesses only an eligible row and refreshes after acceptance', () => {
     const { fixture, http } = setup();
     http.expectOne('http://solarx.test/api/v2/datasets?page=1&pageSize=20').flush({ items: [{ id: 'a', originalFilename: 'field.csv', status: 'processed', createdAt: '2026-02-01T10:00:00Z', processedAt: '2026-02-01T10:02:00Z' }], totalCount: 1 });

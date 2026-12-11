@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ApiError, parseProblemDetails } from '../../core/http/problem-details';
@@ -17,7 +17,7 @@ import { DatasetsService } from './datasets.service';
         @for (item of data.items; track item.id) { <tr><td><a [routerLink]="['/datasets', item.id]">{{ item.originalFilename }}</a></td><td><span class="status">{{ item.status }}</span></td><td>{{ formatDate(item.createdAt) }}</td><td>{{ item.processedAt ? formatDate(item.processedAt) : '—' }}</td><td class="actions"><a [routerLink]="['/datasets', item.id]">Open</a>@if (canReprocess(item)) { <button type="button" class="text-button" (click)="requestReprocess(item)">Reprocess</button> }<button type="button" class="text-button" (click)="requestDelete(item)">Delete</button></td></tr> }
       </tbody></table></div>
       <nav class="pagination" aria-label="Dataset list pages"><button class="secondary" type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(page() - 1)">Previous</button><span>Page {{ page() }}</span><button class="secondary" type="button" [disabled]="page() * pageSize >= data.totalCount || loading()" (click)="changePage(page() + 1)">Next</button></nav>
-      @if (confirming(); as item) { <div class="confirm" role="group" aria-label="Confirm dataset mutation"><p>{{ mutation() === 'delete' ? 'Delete' : 'Reprocess' }} {{ item.originalFilename }}?</p><button class="primary" type="button" (click)="confirmMutation()">Confirm {{ mutation() }}</button><button class="secondary" type="button" (click)="cancelMutation()">Cancel</button></div> }
+      @if (confirming(); as item) { <div #confirmDialog class="confirm" role="dialog" aria-modal="true" aria-labelledby="confirm-title" tabindex="-1" (keydown)="trapConfirmFocus($event)"><h2 id="confirm-title">Confirm {{ mutation() }}</h2><p>{{ mutation() === 'delete' ? 'Delete' : 'Reprocess' }} {{ item.originalFilename }}?</p><button class="primary" type="button" [disabled]="mutating()" (click)="confirmMutation()">Confirm {{ mutation() }}</button><button class="secondary" type="button" [disabled]="mutating()" (click)="cancelMutation()">Cancel</button></div> }
       </section> }
     }
     @if (mutationError(); as issue) { <p class="message" role="alert">{{ issue.detail || issue.code }}</p> }
@@ -35,6 +35,9 @@ export class DatasetsListPage implements OnInit {
   readonly mutation = signal<'delete' | 'reprocess'>('delete');
   readonly page = signal(1);
   readonly pageSize = 20;
+  readonly mutating = signal(false);
+  private readonly confirmDialog = viewChild<ElementRef<HTMLElement>>('confirmDialog');
+  private invoker: HTMLElement | null = null;
 
   ngOnInit(): void { this.load(); }
   load(): void {
@@ -44,12 +47,14 @@ export class DatasetsListPage implements OnInit {
   changePage(page: number): void { this.page.set(page); this.load(); }
   formatDate(value: string): string { const time = Date.parse(value); return Number.isNaN(time) ? value : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(time); }
   canReprocess(item: DatasetListItem): boolean { return item.status === 'failed' || item.status === 'processed'; }
-  requestDelete(item: DatasetListItem): void { this.confirming.set(item); this.mutation.set('delete'); this.mutationError.set(null); }
-  requestReprocess(item: DatasetListItem): void { this.confirming.set(item); this.mutation.set('reprocess'); this.mutationError.set(null); }
-  cancelMutation(): void { this.confirming.set(null); }
+  requestDelete(item: DatasetListItem): void { this.invoker = document.activeElement as HTMLElement; this.confirming.set(item); this.mutation.set('delete'); this.mutationError.set(null); queueMicrotask(() => this.confirmDialog()?.nativeElement.querySelector<HTMLElement>('button:not(:disabled)')?.focus()); }
+  requestReprocess(item: DatasetListItem): void { this.invoker = document.activeElement as HTMLElement; this.confirming.set(item); this.mutation.set('reprocess'); this.mutationError.set(null); queueMicrotask(() => this.confirmDialog()?.nativeElement.querySelector<HTMLElement>('button:not(:disabled)')?.focus()); }
+  cancelMutation(): void { if (this.mutating()) return; this.confirming.set(null); queueMicrotask(() => this.invoker?.focus()); }
+  trapConfirmFocus(event: KeyboardEvent): void { if (event.key === 'Escape') { event.preventDefault(); this.cancelMutation(); return; } if (event.key !== 'Tab') return; const root = this.confirmDialog()?.nativeElement; const controls = [...(root?.querySelectorAll<HTMLElement>('button:not(:disabled)') ?? [])]; if (!controls.length) { event.preventDefault(); return; } if (event.shiftKey && document.activeElement === controls[0]) { event.preventDefault(); controls.at(-1)?.focus(); } else if (!event.shiftKey && document.activeElement === controls.at(-1)) { event.preventDefault(); controls[0].focus(); } }
   confirmMutation(): void {
-    const item = this.confirming(); if (!item) return;
+    const item = this.confirming(); if (!item || this.mutating()) return;
+    this.mutating.set(true);
     const operation: Observable<void | DatasetProcessResult> = this.mutation() === 'delete' ? this.datasets.delete(item.id) : this.datasets.reprocess(item.id);
-    operation.subscribe({ next: () => { this.confirming.set(null); this.load(); }, error: (err: unknown) => this.mutationError.set(err instanceof ApiError ? err : parseProblemDetails(err)) });
+    operation.subscribe({ next: () => { this.mutating.set(false); this.confirming.set(null); queueMicrotask(() => this.invoker?.focus()); this.load(); }, error: (err: unknown) => { this.mutating.set(false); this.mutationError.set(err instanceof ApiError ? err : parseProblemDetails(err)); } });
   }
 }

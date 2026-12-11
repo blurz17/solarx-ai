@@ -16,14 +16,14 @@ A green-only system. **There is no red anywhere in the file** — error states u
   // Brand greens
   --sc-green-900: #173F35;   // brand story bg, primary buttons, headings, field labels
   --sc-green-700: #2B5D4C;   // solar-cell dark variant
-  --sc-green-500: #4D8B70;   // links, focus & error borders, "Show" toggle text, accents
+   --sc-green-500: #2B5D4C;   // links, focus & error borders, "Show" toggle text, accents (darkened for 4.5:1 on white)
   --sc-green-300: #6F9A83;   // secondary strokes/dividers (most-used color in the file)
   --sc-mint:      #BED4C6;   // body text on dark backgrounds
   --sc-gold:      #E7D48C;   // eyebrow labels on dark bg, logo rising-sun
 
   // Neutrals
   --sc-text-primary:   #173F35;
-  --sc-text-secondary: #718279;  // tagline, placeholders, helper text
+   --sc-text-secondary: #5C6E64;  // tagline, placeholders, helper text (darkened for 4.5:1 on app/surface/active-nav backgrounds)
   --sc-bg-app:         #F3F6F4;  // app canvas (dashboard etc.)
   --sc-bg-surface:     #FFFFFF;  // cards, header, sidebar, inputs
   --sc-input-border:   #DFE7E1;  // default input/card border
@@ -31,17 +31,17 @@ A green-only system. **There is no red anywhere in the file** — error states u
 
   // Status bands (Cleaning screen; derived from the green ramp — no Figma source)
   --sc-band-urgent:  #173F35;
-  --sc-band-soon:    #4D8B70;
-  --sc-band-monitor: #6F9A83;
+   --sc-band-soon:    #2B5D4C;
+   --sc-band-monitor: #5C6E64;
   --sc-band-ok:      #BED4C6;
 
   // Chart palette (maps to the green ramp + gold accent)
-  --sc-chart-1: #4D8B70;
-  --sc-chart-2: #6F9A83;
+   --sc-chart-1: #2B5D4C;
+   --sc-chart-2: #5C6E64;
   --sc-chart-3: #2B5D4C;
   --sc-chart-4: #E7D48C;
   --sc-chart-grid: #DFE7E1;
-  --sc-chart-axis: #718279;
+   --sc-chart-axis: #5C6E64;
 }
 ```
 
@@ -50,6 +50,7 @@ Usage notes:
 - `#E7D48C` gold appears only on the dark `#173F35` background (eyebrows, logo sun) and as a chart accent.
 - Focus and error share `--sc-green-500` — the Figma "Incorrect credentials" state paints the input stroke `#4D8B70`. Focus ring and error ring are therefore the same color; error is distinguished by helper text below the field, not by color alone.
 - `--sc-nav-active: #DDEFE4` comes from the dashboard sidebar's active item ("Nav · Dashboard", bg `#DDEFE4`, radius 8).
+- F10-08 contrast audit (sRGB relative luminance, WCAG 2.x): changed green-500 to `#2B5D4C` and secondary/chart-axis text to `#5C6E64`. Ratios: green-500 `#2B5D4C` on white 7.57:1, app canvas 6.96:1, active nav 6.33:1; secondary `#5C6E64` on white 5.43:1, app canvas 4.99:1, active nav 4.53:1. White on green-900 is 11.4:1; white on green-700 is 7.6:1. Gold on green-900 is 7.7:1; mint on green-900 is 7.3:1. Green-300 and mint are decorative fills only, not small foreground text. Dark shell secondary text is not used; it uses mint/white pairs as specified above.
 
 ## 2. Typography — Inter, all of it
 

@@ -43,7 +43,7 @@ describe('DatasetDetailPage', () => {
 
   it('requires confirmation before delete and returns to list after 204', () => {
     const { fixture, http, router } = setup('processed');
-    fixture.componentInstance.confirmDelete.set(true);
+    fixture.componentInstance.openDelete();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Keep dataset');
     (fixture.nativeElement.querySelector('.confirmation .primary') as HTMLButtonElement).click();

@@ -23,6 +23,16 @@ body {
   outline-offset: 2px;
 }
 
+/* A consistent minimum hit area for controls and links across all screens. */
+button, input, select, textarea, a:not(.skip-link), [role="button"] {
+  scroll-margin: 8px;
+}
+button, input, select, textarea, a:not(.skip-link) {
+  min-height: 44px;
+}
+button { min-width: 44px; }
+a:not(.skip-link) { display: inline-flex; align-items: center; }
+
 ::selection {
   background: var(--sc-nav-active);
   color: var(--sc-text-primary);

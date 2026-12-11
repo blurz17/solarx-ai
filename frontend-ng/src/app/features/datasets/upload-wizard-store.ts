@@ -24,6 +24,8 @@ export class UploadWizardStore {
   private readonly datasetValue = signal<DatasetDetail | null>(null);
   private readonly previewValue = signal<{ columns: string[]; rows: unknown[][] } | null>(null);
   private readonly errorValue = signal<ApiError | null>(null);
+  private readonly deletingValue = signal(false);
+  readonly deleting = this.deletingValue.asReadonly();
   readonly state = this.stateValue.asReadonly();
   readonly file = this.fileValue.asReadonly();
   readonly dataset = this.datasetValue.asReadonly();
@@ -117,9 +119,10 @@ export class UploadWizardStore {
   }
 
   delete(id: string): void {
+    this.deletingValue.set(true);
     this.datasets.delete(id).subscribe({
       next: () => void this.router.navigate(['/datasets']),
-      error: error => this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)),
+      error: error => { this.deletingValue.set(false); this.errorValue.set(error instanceof ApiError ? error : parseProblemDetails(error)); },
     });
   }
 

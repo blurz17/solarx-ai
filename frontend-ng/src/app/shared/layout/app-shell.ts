@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, inject, signal, viewChild } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 import { AuthStore } from '../../core/auth/auth-store';
@@ -11,26 +11,27 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
+    <a class="skip-link" href="#app-main">Skip to main content</a>
     <header class="topbar">
       <a class="brand" routerLink="/dashboard" aria-label="SolarClean AI home"><img src="/logo.svg" alt="" /><strong>SolarClean AI</strong></a>
       <div class="right">
         @if (workspace.workspace(); as current) { <div class="workspace"><span>WORKSPACE</span><strong>{{ current.name.toUpperCase() }}</strong></div> }
         <a class="user" routerLink="/settings">{{ auth.user()?.displayName }} <span>· Settings</span></a>
-        <button class="menu-button" type="button" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()" aria-controls="app-navigation">☰ Menu</button>
+      <button #menuTrigger class="menu-button" type="button" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()" aria-controls="app-navigation">☰ Menu</button>
       </div>
     </header>
     <div class="layout">
-      <button class="overlay" type="button" aria-label="Close navigation menu" [class.visible]="drawerOpen()" (click)="closeDrawer()"></button>
-      <aside id="app-navigation" class="sidebar" [class.open]="drawerOpen()" aria-label="Main navigation">
+      <div class="overlay" [class.visible]="drawerOpen()" aria-hidden="true"></div>
+      <aside #sidebar id="app-navigation" class="sidebar" [class.open]="drawerOpen()" [attr.inert]="isMobile() && !drawerOpen() ? '' : null" [attr.aria-hidden]="isMobile() && !drawerOpen() ? 'true' : null" aria-label="Main navigation">
         <p class="eyebrow">MONITOR &amp; MANAGE</p>
         <nav>
           @for (item of navItems; track item.path) { <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeDrawer()">{{ item.label }}</a> }
         </nav>
         <button class="logout" type="button" (click)="logout()">← Log out</button>
       </aside>
-      <main class="main"><div class="content"><router-outlet /></div></main>
+      <main id="app-main" class="main" tabindex="-1" [attr.inert]="isMobile() && drawerOpen() ? '' : null"><div class="content"><router-outlet /></div></main>
     </div>`,
-  styles: [`:host{display:block;min-height:100vh;background:var(--sc-bg-app)}.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:var(--sc-bg-surface);border-bottom:1px solid var(--sc-input-border)}.brand{display:flex;align-items:center;gap:10px;color:var(--sc-green-900);text-decoration:none}.brand img{width:32px;height:32px}.brand strong{font-size:18px;font-weight:600}.right{display:flex;align-items:center;gap:28px}.workspace{display:grid;gap:2px}.workspace span,.eyebrow{font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--sc-text-secondary)}.workspace strong{font-size:11px;font-weight:500;color:var(--sc-green-900)}.user{color:var(--sc-green-900);font-size:13px;font-weight:500;text-decoration:none}.user span{color:var(--sc-text-secondary)}.menu-button{display:none;min-height:44px;border:0;background:transparent;color:var(--sc-green-900);font:500 13px Inter,sans-serif}.layout{min-height:calc(100vh - 72px);display:flex}.sidebar{width:232px;flex:0 0 232px;display:flex;flex-direction:column;padding:28px 16px 20px;background:var(--sc-bg-surface);border-right:1px solid var(--sc-input-border)}.eyebrow{margin:0 0 18px 8px}nav{display:grid;gap:8px}nav a,.logout{height:48px;display:flex;align-items:center;padding:0 12px;border-radius:8px;color:var(--sc-green-900);font:500 13px Inter,sans-serif;text-decoration:none}nav a.active{background:var(--sc-nav-active)}nav a:hover,.logout:hover{background:var(--sc-nav-active)}.logout{width:100%;margin-top:auto;border:0;background:transparent;text-align:left;cursor:pointer}.main{flex:1;min-width:0;padding:32px}.content{max-width:1144px;margin:0 auto}.overlay{display:none}@media(max-width:1023px){.topbar{padding:0 24px}.right{gap:16px}.menu-button{display:block}.sidebar{position:fixed;z-index:20;inset:72px auto 0 0;transform:translateX(-100%);transition:transform .18s ease}.sidebar.open{transform:translateX(0)}.overlay{position:fixed;z-index:19;inset:72px 0 0;border:0;background:rgb(23 63 53 / 24%)}.overlay.visible{display:block}.main{padding:28px 24px}}@media(max-width:767px){.topbar{padding:0 16px}.right{gap:12px}.workspace,.user{display:none}.main{padding:24px 16px}}`],
+  styles: [`:host{display:block;min-height:100vh;background:var(--sc-bg-app)}.skip-link{position:fixed;z-index:50;top:8px;left:8px;transform:translateY(-150%);padding:12px 16px;background:var(--sc-bg-surface);color:var(--sc-green-900);border:2px solid var(--sc-green-500);border-radius:8px}.skip-link:focus{transform:translateY(0)}.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:var(--sc-bg-surface);border-bottom:1px solid var(--sc-input-border)}.brand{display:flex;align-items:center;gap:10px;color:var(--sc-green-900);text-decoration:none}.brand img{width:32px;height:32px}.brand strong{font-size:18px;font-weight:600}.right{display:flex;align-items:center;gap:28px}.workspace{display:grid;gap:2px}.workspace span,.eyebrow{font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--sc-text-secondary)}.workspace strong{font-size:11px;font-weight:500;color:var(--sc-green-900)}.user{color:var(--sc-green-900);font-size:13px;font-weight:500;text-decoration:none}.user span{color:var(--sc-text-secondary)}.menu-button{display:none;min-height:44px;border:0;background:transparent;color:var(--sc-green-900);font:500 13px Inter,sans-serif}.layout{min-height:calc(100vh - 72px);display:flex}.sidebar{width:232px;flex:0 0 232px;display:flex;flex-direction:column;padding:28px 16px 20px;background:var(--sc-bg-surface);border-right:1px solid var(--sc-input-border)}.eyebrow{margin:0 0 18px 8px}nav{display:grid;gap:8px}nav a,.logout{min-height:48px;display:flex;align-items:center;padding:0 12px;border-radius:8px;color:var(--sc-green-900);font:500 13px Inter,sans-serif;text-decoration:none}nav a.active{background:var(--sc-nav-active)}nav a:hover,.logout:hover{background:var(--sc-nav-active)}.logout{width:100%;margin-top:auto;border:0;background:transparent;text-align:left;cursor:pointer}.main{flex:1;min-width:0;padding:32px}.content{max-width:1144px;margin:0 auto}.overlay{display:none}@media(max-width:1023px){.topbar{padding:0 24px}.right{gap:16px}.menu-button{display:block}.sidebar{position:fixed;z-index:20;inset:72px auto 0 0;transform:translateX(-100%);transition:transform .18s ease}.sidebar.open{transform:translateX(0)}.overlay{position:fixed;z-index:19;inset:72px 0 0;border:0;background:rgb(23 63 53 / 24%)}.overlay.visible{display:block}.main{padding:28px 24px}}@media(max-width:767px){.topbar{padding:0 16px}.right{gap:12px}.workspace,.user{display:none}.main{padding:24px 16px}}`],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppShellComponent {
@@ -39,6 +40,10 @@ export class AppShellComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   protected readonly drawerOpen = signal(false);
+  protected readonly isMobile = () => window.matchMedia('(max-width: 1023px)').matches;
+  private readonly menuTrigger = viewChild<ElementRef<HTMLButtonElement>>('menuTrigger');
+  private readonly sidebar = viewChild<ElementRef<HTMLElement>>('sidebar');
+  private returnFocus = false;
   protected readonly navItems = [
     { path: '/dashboard', label: 'Dashboard' },
     { path: '/upload', label: 'Upload dataset' },
@@ -50,11 +55,20 @@ export class AppShellComponent {
 
   constructor() {
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .pipe(takeUntilDestroyed()).subscribe(() => this.closeDrawer());
+      .pipe(takeUntilDestroyed()).subscribe(() => this.closeDrawer(false));
   }
 
-  toggleDrawer(): void { this.drawerOpen.update(open => !open); }
-  closeDrawer(): void { this.drawerOpen.set(false); }
+  toggleDrawer(): void { if (this.drawerOpen()) this.closeDrawer(); else this.openDrawer(); }
+  private openDrawer(): void { this.returnFocus = true; this.drawerOpen.set(true); queueMicrotask(() => this.sidebar()?.nativeElement.querySelector<HTMLElement>('a,button')?.focus()); }
+  closeDrawer(restoreFocus = true): void { if (!this.drawerOpen()) return; this.drawerOpen.set(false); if (this.returnFocus) { this.returnFocus = false; if (restoreFocus) queueMicrotask(() => this.menuTrigger()?.nativeElement.focus()); } }
+  protected trapDrawerFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    const items = [...(this.sidebar()?.nativeElement.querySelectorAll<HTMLElement>('a[href],button:not(:disabled)') ?? [])].filter(item => item.offsetParent !== null);
+    if (!items.length) { event.preventDefault(); return; }
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  }
 
   async logout(): Promise<void> {
     this.closeDrawer();
@@ -63,5 +77,8 @@ export class AppShellComponent {
   }
 
   @HostListener('document:keydown.escape')
-  onEscape(): void { this.closeDrawer(); }
+  onEscape(): void { if (this.isMobile() && this.drawerOpen()) this.closeDrawer(); }
+
+  @HostListener('document:keydown', ['$event'])
+  onDocumentKeydown(event: KeyboardEvent): void { if (this.isMobile() && this.drawerOpen()) this.trapDrawerFocus(event); }
 }
