@@ -10,15 +10,15 @@
 
 ### Dashboard store & data
 
-- [ ] **F4-01** `features/dashboard/dashboard-store.ts`: parallel loads of the six endpoints via `rxResource`/`resource` (kpis, soiling-trend, distribution, quartiles, correlation, scatter); each with its own status/error signal; reload action. Query params: default 30-day range, `bins=20`, `maxPoints=1000` scatter. Spec: params asserted, one failure doesn't kill the others.
-- [ ] **F4-02** Wire shapes → TypeScript models in `dashboard-model.ts` (exact camelCase fields from 03-backend-gap-analysis §2.3). Types are hand-written mirrors of the C# records — no codegen in this plan.
-- [ ] **F4-03** Range control: default last-30-days; date-range picker (two native date inputs) clamped to 366 days, error alert on violation; granularity toggle day/week on the trend chart.
+- [x] **F4-01** `features/dashboard/dashboard-store.ts`: parallel loads of the six endpoints via `rxResource`/`resource` (kpis, soiling-trend, distribution, quartiles, correlation, scatter); each with its own status/error signal; reload action. Query params: default 30-day range, `bins=20`, `maxPoints=1000` scatter. Spec: params asserted, one failure doesn't kill the others.
+- [x] **F4-02** Wire shapes → TypeScript models in `dashboard-model.ts` (exact camelCase fields from 03-backend-gap-analysis §2.3). Types are hand-written mirrors of the C# records — no codegen in this plan.
+- [x] **F4-03** Range control: default last-30-days; date-range picker (two native date inputs) clamped to 366 days, error alert on violation; granularity toggle day/week on the trend chart.
 
 ### Charts (shared/charts — custom SVG, D-09)
 
-- [ ] **F4-04** Chart kernel: `scale-linear` + `scale-date` helpers, axis tick computation, path builders — pure functions in `shared/charts/chart-math.ts`. Specs: nice ticks, date ticks, min/max edge cases.
-- [ ] **F4-05** `sc-line-chart`: single series + optional band (p90); x date|hour; y label; hover tooltip (nearest point); token colors; empty state. Spec: geometry snapshots for fixed input.
-- [ ] **F4-06** `sc-histogram`: bars from `bins[]`; axis labels with unit; stats line optional. Spec: bar count = bins length; zero-count bins render zero-height.
+- [x] **F4-04** Chart kernel: `scale-linear` + `scale-date` helpers, axis tick computation, path builders — pure functions in `shared/charts/chart-math.ts`. Specs: nice ticks, date ticks, min/max edge cases.
+- [x] **F4-05** `sc-line-chart`: single series + optional band (p90); x date|hour; y label; hover tooltip (nearest point); token colors; empty state. Spec: geometry snapshots for fixed input.
+- [x] **F4-06** `sc-histogram`: bars from `bins[]`; axis labels with unit; stats line optional. Spec: bar count = bins length; zero-count bins render zero-height.
 - [ ] **F4-07** `sc-box-plot`: horizontal series per feature (min/q1/median/q3/max + outlier dots); shared scale across series. Spec: one series = one group; outlier positions.
 - [ ] **F4-08** `sc-heatmap`: n×n grid, diverging green ramp −1..+1, feature labels on both axes, cell tooltip. Spec: ramp math (−1, 0, +1 colors asserted).
 - [ ] **F4-09** `sc-scatter-plot`: points capped at ~2000 rendered nodes (deterministic slice), x/y axis labels, "sampled" note; tooltip (panelId, timestamp). Spec: cap behavior.

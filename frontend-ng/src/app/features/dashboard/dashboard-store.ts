@@ -1,0 +1,144 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { finalize } from 'rxjs';
+import { ApiClient } from '../../core/http/api-client';
+import { ApiError, parseProblemDetails } from '../../core/http/problem-details';
+import { WorkspacesService } from '../../core/workspaces/workspaces.service';
+import {
+  AnalyticsCorrelation, AnalyticsDistribution, AnalyticsKpis, AnalyticsQuartiles, AnalyticsRange,
+  AnalyticsScatter, DEFAULT_CORRELATION_FEATURES, DEFAULT_DISTRIBUTION_FEATURE,
+  DEFAULT_QUARTILE_FEATURES, DEFAULT_SCATTER_X, DEFAULT_SCATTER_Y, LoadStatus, SoilingTrend,
+} from './dashboard-model';
+
+const MAX_RANGE_DAYS = 366;
+const initialRange = (): AnalyticsRange => {
+  const to = new Date();
+  const from = new Date(to);
+  from.setDate(from.getDate() - 29);
+  return { from: toDateInput(from), to: toDateInput(to) };
+};
+
+function toDateInput(date: Date): string {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+interface LoadState<T> {
+  data: T | null;
+  status: LoadStatus;
+  error: ApiError | null;
+}
+
+function emptyState<T>(): LoadState<T> {
+  return { data: null, status: 'idle', error: null };
+}
+
+@Injectable({ providedIn: 'root' })
+export class DashboardStore {
+  private readonly api = inject(ApiClient);
+  private readonly workspaces = inject(WorkspacesService);
+  private readonly rangeState = signal<AnalyticsRange>(initialRange());
+  private readonly granularityState = signal<'day' | 'week'>('day');
+  private readonly distributionFeatureState = signal(DEFAULT_DISTRIBUTION_FEATURE);
+  private readonly quartileFeaturesState = signal([...DEFAULT_QUARTILE_FEATURES]);
+  private readonly correlationFeaturesState = signal([...DEFAULT_CORRELATION_FEATURES]);
+  private readonly scatterAxesState = signal({ x: DEFAULT_SCATTER_X, y: DEFAULT_SCATTER_Y });
+  private readonly rangeErrorState = signal<string | null>(null);
+
+  private readonly kpisState = signal(emptyState<AnalyticsKpis>());
+  private readonly trendState = signal(emptyState<SoilingTrend>());
+  private readonly distributionState = signal(emptyState<AnalyticsDistribution>());
+  private readonly quartilesState = signal(emptyState<AnalyticsQuartiles>());
+  private readonly correlationState = signal(emptyState<AnalyticsCorrelation>());
+  private readonly scatterState = signal(emptyState<AnalyticsScatter>());
+
+  readonly range = this.rangeState.asReadonly();
+  readonly rangeError = this.rangeErrorState.asReadonly();
+  readonly granularity = this.granularityState.asReadonly();
+  readonly distributionFeature = this.distributionFeatureState.asReadonly();
+  readonly quartileFeatures = this.quartileFeaturesState.asReadonly();
+  readonly correlationFeatures = this.correlationFeaturesState.asReadonly();
+  readonly scatterAxes = this.scatterAxesState.asReadonly();
+  readonly kpis = this.kpisState.asReadonly();
+  readonly trend = this.trendState.asReadonly();
+  readonly distribution = this.distributionState.asReadonly();
+  readonly quartiles = this.quartilesState.asReadonly();
+  readonly correlation = this.correlationState.asReadonly();
+  readonly scatter = this.scatterState.asReadonly();
+  readonly pendingCount = computed(() => [this.kpisState(), this.trendState(), this.distributionState(), this.quartilesState(), this.correlationState(), this.scatterState()].filter(value => value.status === 'loading').length);
+  readonly isEmptyWorkspace = computed(() => (this.workspaces.workspace()?.panelCount ?? 0) === 0);
+
+  constructor() {
+    this.reload();
+  }
+
+  setRange(from: string, to: string): void {
+    const start = Date.parse(`${from}T00:00:00Z`);
+    const end = Date.parse(`${to}T00:00:00Z`);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) {
+      this.rangeErrorState.set('Choose a valid date range with the start on or before the end.');
+      return;
+    }
+    if ((end - start) / 86_400_000 > MAX_RANGE_DAYS) {
+      this.rangeErrorState.set('The date range cannot exceed 366 days.');
+      return;
+    }
+    this.rangeErrorState.set(null);
+    this.rangeState.set({ from, to });
+    this.reload();
+  }
+
+  setGranularity(value: 'day' | 'week'): void {
+    this.granularityState.set(value);
+    this.loadTrend();
+  }
+
+  setDistributionFeature(value: string): void {
+    this.distributionFeatureState.set(value);
+    this.loadDistribution();
+  }
+
+  setQuartileFeatures(value: string[]): void {
+    this.quartileFeaturesState.set(value);
+    this.loadQuartiles();
+  }
+
+  setCorrelationFeatures(value: string[]): void {
+    this.correlationFeaturesState.set(value);
+    this.loadCorrelation();
+  }
+
+  setScatterAxes(x: string, y: string): void {
+    this.scatterAxesState.set({ x, y });
+    this.loadScatter();
+  }
+
+  reload(): void {
+    this.loadKpis();
+    this.loadTrend();
+    this.loadDistribution();
+    this.loadQuartiles();
+    this.loadCorrelation();
+    this.loadScatter();
+  }
+
+  private rangeParams(): Record<string, string> {
+    const { from, to } = this.rangeState();
+    return { from, to };
+  }
+
+  private load<T>(state: ReturnType<typeof signal<LoadState<T>>>, path: string, params: Record<string, string>): void {
+    state.set({ data: state().data, status: 'loading', error: null });
+    this.api.get<T>(path, { params }).pipe(finalize(() => {
+      if (state().status === 'loading') state.update(value => ({ ...value, status: value.data ? 'ready' : 'idle' }));
+    })).subscribe({
+      next: data => state.set({ data, status: 'ready', error: null }),
+      error: error => state.update(value => ({ ...value, status: 'error', error: error instanceof ApiError ? error : parseProblemDetails(error) })),
+    });
+  }
+
+  private loadKpis(): void { this.load(this.kpisState, '/analytics/kpis', this.rangeParams()); }
+  private loadTrend(): void { this.load(this.trendState, '/analytics/soiling-trend', { ...this.rangeParams(), granularity: this.granularityState() }); }
+  private loadDistribution(): void { this.load(this.distributionState, '/analytics/distribution', { ...this.rangeParams(), feature: this.distributionFeatureState(), bins: '20' }); }
+  private loadQuartiles(): void { this.load(this.quartilesState, '/analytics/quartiles', { ...this.rangeParams(), features: this.quartileFeaturesState().join(',') }); }
+  private loadCorrelation(): void { this.load(this.correlationState, '/analytics/correlation', { ...this.rangeParams(), features: this.correlationFeaturesState().join(',') }); }
+  private loadScatter(): void { this.load(this.scatterState, '/analytics/scatter', { ...this.rangeParams(), ...this.scatterAxesState(), maxPoints: '1000' }); }
+}
