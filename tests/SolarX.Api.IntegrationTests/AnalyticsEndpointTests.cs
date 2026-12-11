@@ -71,7 +71,7 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
             Id = Guid.NewGuid(),
             WorkspaceId = _workspaceId,
             Name = "Plant 4135001",
-            Slug = "plant-4135001",
+            Slug = $"plant-4135001-{Guid.NewGuid():N}",
             IsDemo = false,
             CreatedAt = now,
             CreatedByUserId = _userId,
