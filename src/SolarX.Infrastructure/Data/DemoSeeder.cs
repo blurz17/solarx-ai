@@ -48,7 +48,8 @@ public sealed class DemoSeeder(
                     Id = plantId,
                     WorkspaceId = workspaceId,
                     Name = $"Plant {reading.PlantId}",
-                    Slug = $"plant-{reading.PlantId}",
+                    // Plant slugs are globally unique, so each workspace needs its own suffix.
+                    Slug = $"plant-{reading.PlantId}-{Guid.NewGuid().ToString("N")[..8]}",
                     IsDemo = true,
                     CreatedAt = now,
                     CreatedByUserId = createdByUserId,

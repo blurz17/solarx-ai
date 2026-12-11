@@ -115,6 +115,35 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
     }
 
     [Fact]
+    public async Task Register_TwoAccounts_SeedsBothDemoWorkspaces()
+    {
+        var firstResponse = await RegisterAsync("first-seed@solarclean.demo", "SolarX-Demo-2026", "First Seed");
+        var secondResponse = await RegisterAsync("second-seed@solarclean.demo", "SolarX-Demo-2026", "Second Seed");
+
+        firstResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        secondResponse.StatusCode.Should().Be(HttpStatusCode.Created);
+        var first = await firstResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var second = await secondResponse.Content.ReadFromJsonAsync<JsonElement>();
+        var workspaceIds = new[]
+        {
+            first.GetProperty("workspaceId").GetGuid(),
+            second.GetProperty("workspaceId").GetGuid(),
+        };
+
+        await using var dbContext = CreateDbContext();
+        foreach (var workspaceId in workspaceIds)
+        {
+            var plantIds = await dbContext.Plants
+                .Where(plant => plant.WorkspaceId == workspaceId)
+                .Select(plant => plant.Id)
+                .ToListAsync();
+            plantIds.Should().NotBeEmpty();
+            (await dbContext.Readings.CountAsync(reading => plantIds.Contains(reading.PlantId)))
+                .Should().BeGreaterThan(0);
+        }
+    }
+
+    [Fact]
     public async Task Register_DuplicateEmailIgnoringCase_ReturnsEmailTaken()
     {
         await RegisterAsync("alex@solarclean.demo", "SolarX-Demo-2026", "Alex");
