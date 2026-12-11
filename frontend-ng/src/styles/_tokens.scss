@@ -1,30 +1,32 @@
-// Colors and dimensions are mirrored as CSS custom properties for component styles.
+$sc-color-tokens: (
+  green-900: #173F35,
+  green-700: #2B5D4C,
+  green-500: #4D8B70,
+  green-300: #6F9A83,
+  mint: #BED4C6,
+  'gold': #E7D48C,
+  text-primary: #173F35,
+  text-secondary: #718279,
+  bg-app: #F3F6F4,
+  bg-surface: #FFFFFF,
+  input-border: #DFE7E1,
+  nav-active: #DDEFE4,
+  band-urgent: #173F35,
+  band-soon: #4D8B70,
+  band-monitor: #6F9A83,
+  band-ok: #BED4C6,
+  chart-1: #4D8B70,
+  chart-2: #6F9A83,
+  chart-3: #2B5D4C,
+  chart-4: #E7D48C,
+  chart-grid: #DFE7E1,
+  chart-axis: #718279
+);
+
 :root {
-  --sc-green-900: #173F35;
-  --sc-green-700: #2B5D4C;
-  --sc-green-500: #4D8B70;
-  --sc-green-300: #6F9A83;
-  --sc-mint: #BED4C6;
-  --sc-gold: #E7D48C;
-
-  --sc-text-primary: #173F35;
-  --sc-text-secondary: #718279;
-  --sc-bg-app: #F3F6F4;
-  --sc-bg-surface: #FFFFFF;
-  --sc-input-border: #DFE7E1;
-  --sc-nav-active: #DDEFE4;
-
-  --sc-band-urgent: #173F35;
-  --sc-band-soon: #4D8B70;
-  --sc-band-monitor: #6F9A83;
-  --sc-band-ok: #BED4C6;
-
-  --sc-chart-1: #4D8B70;
-  --sc-chart-2: #6F9A83;
-  --sc-chart-3: #2B5D4C;
-  --sc-chart-4: #E7D48C;
-  --sc-chart-grid: #DFE7E1;
-  --sc-chart-axis: #718279;
+  @each $name, $value in $sc-color-tokens {
+    --sc-#{$name}: #{$value};
+  }
 }
 
 $sc-font-family: Inter, system-ui, sans-serif;
@@ -62,13 +64,27 @@ $sc-space-8: 32px;
 $sc-space-12: 48px;
 $sc-space-14: 56px;
 $sc-space-16: 64px;
-$sc-space-scale: (4px, 8px, 10px, 12px, 16px, 18px, 24px, 28px, 32px, 48px, 56px, 64px);
+$sc-space-scale: (
+  '1': 4px,
+  '2': 8px,
+  '2-5': 10px,
+  '3': 12px,
+  '4': 16px,
+  '4-5': 18px,
+  '6': 24px,
+  '7': 28px,
+  '8': 32px,
+  '12': 48px,
+  '14': 56px,
+  '16': 64px
+);
 
 $sc-radius-cell: 5px;
 $sc-radius-control: 8px;
 $sc-radius-card: 12px;
 $sc-radius-primary-button: 12px;
 $sc-radius-small-button: 8px;
+$sc-radius-scale: (cell: 5px, control: 8px, card: 12px, primary-button: 12px, small-button: 8px);
 
 $sc-breakpoint-mobile: 768px;
 $sc-breakpoint-tablet: 1024px;
@@ -82,3 +98,19 @@ $sc-header-height-auth: 80px;
 $sc-sidebar-width: 232px;
 $sc-page-padding: 32px;
 $sc-auth-horizontal-padding: 48px;
+$sc-spacing-page-content: 24px;
+$sc-spacing-metric-row: 16px;
+$sc-spacing-field: 18px;
+$sc-spacing-label-control: 8px;
+$sc-spacing-form-internal: 24px;
+$sc-spacing-card-internal-min: 8px;
+$sc-spacing-card-internal-max: 16px;
+$sc-spacing-sidebar-items: 8px;
+$sc-spacing-auth-form-internal: 24px;
+$sc-sidebar-item-height: 48px;
+$sc-sidebar-eyebrow-size: 10px;
+$sc-sidebar-label-size: 13px;
+$sc-header-padding-app: 32px;
+$sc-auth-solar-cell-width: 82px;
+$sc-auth-solar-cell-height: 56px;
+$sc-auth-solar-cell-gap: 6px;
