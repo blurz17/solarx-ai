@@ -21,10 +21,12 @@
 
 ### Forecast (`/forecast`)
 
-- [ ] **F9-06** `features/forecast/forecast-store.ts`: params form (latitude, longitude w/ defaults 12.97/77.59, days 1–7 default 3, inverterCount, algorithm) + forecast resource; hourly → chart data mapping (predictedStationTotalKw by hour).
-- [ ] **F9-07** Daily cards row: date, peakStationKw, totalEnergyKwh, peakHour, averageCloudCover, maxTemperatureC — one card per `daily[]` entry (horizontal scroll on mobile).
-- [ ] **F9-08** Hourly chart: `sc-line-chart` (x=hour, y=predictedStationTotalKw) with irradiation as a dashed overlay series (dual scale) — or single series if the dual scale fights the chart kernel; decide during build, note the choice in the PR.
-- [ ] **F9-09** Fallback banner: `source !== "open-meteo"` → info alert "Live weather unavailable — showing a clear-sky estimate."
-- [ ] **F9-10** Engine specs: simulator happy + validation mapping; loss status badge mapping; forecast fallback banner condition.
+- [x] **F9-06** Typed forecast models/service and signal store; form with API-bounded latitude, longitude, days, inverterCount, supported algorithm selection, optional server default; chart mapping uses chronological returned `time` values.
+- [x] **F9-07** Daily cards render each returned entry with date, peakStationKw, totalEnergyKwh, peakHour, averageCloudCover, maxTemperatureC; horizontal scrolling supports narrow screens and an empty series has an explicit message.
+- [x] **F9-08** Hourly chart uses one `sc-line-chart` series for `predictedStationTotalKw` in kW, ordered by returned ISO `time` and with a truthful accessible label. Irradiation is intentionally not overlaid because it has a different unit and scale.
+- [x] **F9-09** Response-driven fallback banner appears only when the returned `source !== "open-meteo"`, with the exact required copy.
+- [x] **F9-10** Engine regression specs cover simulator request/result and nested validation mapping, loss status code/label mapping, and forecast query parameters, validation/errors, result mapping, empty data, chronology, and source banner conditions.
+
+**Chart decision:** use a single station-power series; do not overlay irradiation because W/m² and kW are different units/scales and the chart is intentionally single-axis.
 
 **Phase exit:** the reference app's three live tools fully reproduced in the new shell.

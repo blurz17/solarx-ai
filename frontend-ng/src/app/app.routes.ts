@@ -23,7 +23,7 @@ export const routes: Routes = [
       { path: 'cleaning/history', data: { title: 'Cleaning history' }, loadComponent: () => import('./features/cleaning/cleaning-history-page').then(m => m.CleaningHistoryPage) },
       { path: 'predictions', data: { title: 'Power simulator' }, loadComponent: () => import('./features/predictions/simulator-page').then(m => m.SimulatorPage) },
       { path: 'loss-assessment', data: { title: 'Loss assessment' }, loadComponent: () => import('./features/predictions/loss-assessment-page').then(m => m.LossAssessmentPage) },
-      { path: 'forecast', data: { title: 'Forecast' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'forecast', data: { title: 'Forecast' }, loadComponent: () => import('./features/forecast/forecast-page').then(m => m.ForecastPage) },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       { path: '**', data: { title: 'Not found' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
     ],
