@@ -1,0 +1,66 @@
+import { ChangeDetectionStrategy, Component, HostListener, inject, signal } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
+import { filter } from 'rxjs';
+import { AuthStore } from '../../core/auth/auth-store';
+import { AuthService } from '../../core/auth/auth.service';
+import { WorkspacesService } from '../../core/workspaces/workspaces.service';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+@Component({
+  selector: 'sc-app-shell',
+  standalone: true,
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
+  template: `
+    <header class="topbar">
+      <a class="brand" routerLink="/dashboard" aria-label="SolarClean AI home"><img src="/logo.svg" alt="" /><strong>SolarClean AI</strong></a>
+      <div class="right">
+        @if (workspace.workspace(); as current) { <div class="workspace"><span>WORKSPACE</span><strong>{{ current.name.toUpperCase() }}</strong></div> }
+        <a class="user" routerLink="/settings">{{ auth.user()?.displayName }} <span>· Settings</span></a>
+        <button class="menu-button" type="button" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()" aria-controls="app-navigation">☰ Menu</button>
+      </div>
+    </header>
+    <div class="layout">
+      <button class="overlay" type="button" aria-label="Close navigation menu" [class.visible]="drawerOpen()" (click)="closeDrawer()"></button>
+      <aside id="app-navigation" class="sidebar" [class.open]="drawerOpen()" aria-label="Main navigation">
+        <p class="eyebrow">MONITOR &amp; MANAGE</p>
+        <nav>
+          @for (item of navItems; track item.path) { <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeDrawer()">{{ item.label }}</a> }
+        </nav>
+        <button class="logout" type="button" (click)="logout()">← Log out</button>
+      </aside>
+      <main class="main"><div class="content"><router-outlet /></div></main>
+    </div>`,
+  styles: [`:host{display:block;min-height:100vh;background:var(--sc-bg-app)}.topbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 32px;background:var(--sc-bg-surface);border-bottom:1px solid var(--sc-input-border)}.brand{display:flex;align-items:center;gap:10px;color:var(--sc-green-900);text-decoration:none}.brand img{width:32px;height:32px}.brand strong{font-size:18px;font-weight:600}.right{display:flex;align-items:center;gap:28px}.workspace{display:grid;gap:2px}.workspace span,.eyebrow{font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--sc-text-secondary)}.workspace strong{font-size:11px;font-weight:500;color:var(--sc-green-900)}.user{color:var(--sc-green-900);font-size:13px;font-weight:500;text-decoration:none}.user span{color:var(--sc-text-secondary)}.menu-button{display:none;border:0;background:transparent;color:var(--sc-green-900);font:500 13px Inter,sans-serif}.layout{min-height:calc(100vh - 72px);display:flex}.sidebar{width:232px;flex:0 0 232px;display:flex;flex-direction:column;padding:28px 16px 20px;background:var(--sc-bg-surface);border-right:1px solid var(--sc-input-border)}.eyebrow{margin:0 0 18px 8px}nav{display:grid;gap:8px}nav a,.logout{height:48px;display:flex;align-items:center;padding:0 12px;border-radius:8px;color:var(--sc-green-900);font:500 13px Inter,sans-serif;text-decoration:none}nav a.active{background:var(--sc-nav-active)}nav a:hover,.logout:hover{background:var(--sc-nav-active)}.logout{width:100%;margin-top:auto;border:0;background:transparent;text-align:left;cursor:pointer}.main{flex:1;min-width:0;padding:32px}.content{max-width:1144px;margin:0 auto}.overlay{display:none}@media(max-width:1023px){.topbar{padding:0 24px}.right{gap:16px}.menu-button{display:block}.sidebar{position:fixed;z-index:20;inset:72px auto 0 0;transform:translateX(-100%);transition:transform .18s ease}.sidebar.open{transform:translateX(0)}.overlay{position:fixed;z-index:19;inset:72px 0 0;border:0;background:rgb(23 63 53 / 24%)}.overlay.visible{display:block}.main{padding:28px 24px}}@media(max-width:767px){.topbar{padding:0 16px}.right{gap:12px}.workspace,.user{display:none}.main{padding:24px 16px}}`],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class AppShellComponent {
+  protected readonly auth = inject(AuthStore);
+  protected readonly workspace = inject(WorkspacesService);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
+  protected readonly drawerOpen = signal(false);
+  protected readonly navItems = [
+    { path: '/dashboard', label: 'Dashboard' },
+    { path: '/upload', label: 'Upload dataset' },
+    { path: '/models', label: 'Model evaluation' },
+    { path: '/predictions', label: 'Predictions' },
+    { path: '/settings', label: 'Settings' },
+  ];
+
+  constructor() {
+    this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+      .pipe(takeUntilDestroyed()).subscribe(() => this.closeDrawer());
+  }
+
+  toggleDrawer(): void { this.drawerOpen.update(open => !open); }
+  closeDrawer(): void { this.drawerOpen.set(false); }
+
+  async logout(): Promise<void> {
+    this.closeDrawer();
+    await this.authService.logoutAndClear();
+    await this.router.navigateByUrl('/login');
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape(): void { this.closeDrawer(); }
+}

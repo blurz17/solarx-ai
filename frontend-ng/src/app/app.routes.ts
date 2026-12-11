@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, inverseAuthGuard, logoutGuard } from './core/auth/auth-guard';
 import { AuthShellComponent } from './shared/layout/auth-shell';
+import { AppShellComponent } from './shared/layout/app-shell';
 
 export const routes: Routes = [
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
@@ -8,17 +9,24 @@ export const routes: Routes = [
   { path: 'signup', component: AuthShellComponent, canActivate: [inverseAuthGuard], children: [{ path: '', loadComponent: () => import('./features/auth/signup-page').then(m => m.SignupPage) }] },
   { path: 'forgot-password', component: AuthShellComponent, canActivate: [inverseAuthGuard], children: [{ path: '', loadComponent: () => import('./features/auth/forgot-password-page').then(m => m.ForgotPasswordPage) }] },
   { path: 'logout', canActivate: [logoutGuard], children: [{ path: '', redirectTo: '/login', pathMatch: 'full' }] },
-  { path: 'dashboard', canActivate: [authGuard], children: [] },
-  { path: 'upload', canActivate: [authGuard], children: [] },
-  { path: 'datasets', canActivate: [authGuard], children: [] },
-  { path: 'datasets/:id', canActivate: [authGuard], children: [] },
-  { path: 'datasets/:id/audit', canActivate: [authGuard], children: [] },
-  { path: 'models', canActivate: [authGuard], children: [] },
-  { path: 'settings', canActivate: [authGuard], children: [] },
-  { path: 'cleaning', canActivate: [authGuard], children: [] },
-  { path: 'cleaning/history', canActivate: [authGuard], children: [] },
-  { path: 'predictions', canActivate: [authGuard], children: [] },
-  { path: 'loss-assessment', canActivate: [authGuard], children: [] },
-  { path: 'forecast', canActivate: [authGuard], children: [] },
+  { path: 'logout', canActivate: [logoutGuard], children: [{ path: '', redirectTo: '/login', pathMatch: 'full' }] },
+  {
+    path: '', component: AppShellComponent, canActivate: [authGuard], children: [
+      { path: 'dashboard', data: { title: 'Dashboard' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'upload', data: { title: 'Upload dataset' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'datasets', data: { title: 'Datasets' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'datasets/:id/audit', data: { title: 'Dataset audit' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'datasets/:id', data: { title: 'Dataset details' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'models', data: { title: 'Model evaluation' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'settings', data: { title: 'Settings' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'cleaning', data: { title: 'Cleaning recommendations' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'cleaning/history', data: { title: 'Cleaning history' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'predictions', data: { title: 'Power simulator' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'loss-assessment', data: { title: 'Loss assessment' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'forecast', data: { title: 'Forecast' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: '**', data: { title: 'Not found' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+    ],
+  },
   { path: '**', children: [] },
 ];
