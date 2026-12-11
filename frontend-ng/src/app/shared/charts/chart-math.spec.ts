@@ -1,4 +1,4 @@
-import { bandPath, chartGeometry, dateTicks, linePath, niceTicks, scaleDate, scaleLinear } from './chart-math';
+import { bandPath, boxPlotGeometry, chartGeometry, dateTicks, heatmapColor, linePath, niceTicks, scaleDate, scaleLinear, scatterSample } from './chart-math';
 
 describe('chart math', () => {
   it('creates pleasant numeric ticks including zero-crossing data', () => {
@@ -30,5 +30,27 @@ describe('chart math', () => {
     expect(bandPath([{ x: 0, lower: 2, upper: 8 }, { x: 1, lower: 3, upper: 9 }], x, y)).toBe('M0,20 L100,10 L100,70 L0,80 Z');
     expect(bandPath([], x, y)).toBe('');
     expect(chartGeometry([{ x: 0, y: 3 }], 300, 180).path).toBe('M164,83');
+  });
+
+  it('shares box plot geometry, including all-equal and outlier positions', () => {
+    expect(boxPlotGeometry([
+      { min: 0, q1: 2, median: 4, q3: 6, max: 8, outliers: [10] },
+      { min: 5, q1: 5, median: 5, q3: 5, max: 5, outliers: [] },
+    ], [0, 100])).toEqual([
+      { minX: 3.7037037037037033, q1X: 22.22222222222222, medianX: 40.74074074074075, q3X: 59.25925925925925, maxX: 77.77777777777779, outlierXs: [96.29629629629629] },
+      { minX: 50, q1X: 50, medianX: 50, q3X: 50, maxX: 50, outlierXs: [] },
+    ]);
+    expect(boxPlotGeometry([], [0, 100])).toEqual([]);
+    expect(boxPlotGeometry([{ min: 2, q1: 2, median: 2, q3: 2, max: 2, outliers: [] }], [0, 100])[0].medianX).toBe(50);
+  });
+
+  it('provides a deterministic scatter slice and clamps the correlation ramp', () => {
+    expect(scatterSample([0, 1, 2, 3, 4], 3)).toEqual([0, 2, 4]);
+    expect(scatterSample([0, 1], 2000)).toEqual([0, 1]);
+    expect(scatterSample([1, 2], 0)).toEqual([]);
+    expect(heatmapColor(-1)).toBe('#bed4c6');
+    expect(heatmapColor(0)).toBe('#f3f6f4');
+    expect(heatmapColor(1)).toBe('#173f35');
+    expect(heatmapColor(5)).toBe('#173f35');
   });
 });

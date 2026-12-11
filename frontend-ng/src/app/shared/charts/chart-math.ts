@@ -2,6 +2,7 @@ export interface Point2D { x: number; y: number }
 export interface ChartPoint { x: string | number; y: number }
 export interface ChartBandPoint { x: string | number; lower: number; upper: number }
 export interface LinearScale { domain: [number, number]; range: [number, number]; map(value: number): number }
+export interface BoxPlotGeometry { minX: number; q1X: number; medianX: number; q3X: number; maxX: number; outlierXs: number[] }
 
 export function scaleLinear(values: readonly number[], range: [number, number], padding = 0): LinearScale {
   if (!values.length) return makeScale([0, 1], range);
@@ -92,4 +93,40 @@ export function chartGeometry(points: readonly ChartPoint[], width: number, heig
   const xScale = scaleLinear(xValues, [padding.left, width - padding.right]);
   const yScale = scaleLinear(points.map(point => point.y), [height - padding.bottom, padding.top], 0.08);
   return { path: linePath(points, xScale, yScale), coordinates: points.map(point => ({ x: xScale.map(toX(point.x)), y: yScale.map(point.y) })), xScale, yScale };
+}
+
+export function boxPlotGeometry(series: { min: number; q1: number; median: number; q3: number; max: number; outliers: number[] }[], range: [number, number]): BoxPlotGeometry[] {
+  const values = series.flatMap(item => [item.min, item.q1, item.median, item.q3, item.max, ...item.outliers]);
+  const scale = values.length ? makeScale(domainWithPadding(values), range) : makeScale([0, 1], range);
+  return series.map(item => ({
+    minX: scale.map(item.min), q1X: scale.map(item.q1), medianX: scale.map(item.median),
+    q3X: scale.map(item.q3), maxX: scale.map(item.max), outlierXs: item.outliers.map(scale.map),
+  }));
+}
+
+function domainWithPadding(values: number[]): [number, number] {
+  let min = Math.min(...values);
+  let max = Math.max(...values);
+  if (min === max) { const delta = Math.abs(min) * 0.05 || 1; min -= delta; max += delta; }
+  const padding = (max - min) * 0.04;
+  return [min - padding, max + padding];
+}
+
+export function scatterSample<T>(points: readonly T[], maxPoints = 2000): readonly T[] {
+  if (maxPoints <= 0 || !points.length) return [];
+  if (points.length <= maxPoints) return points;
+  if (maxPoints === 1) return [points[0]];
+  return Array.from({ length: maxPoints }, (_, index) => points[Math.round(index * (points.length - 1) / (maxPoints - 1))]);
+}
+
+export function heatmapColor(value: number): string {
+  const clamped = Math.max(-1, Math.min(1, Number.isFinite(value) ? value : 0));
+  const low = [190, 212, 198];
+  const mid = [243, 246, 244];
+  const high = [23, 63, 53];
+  const from = mid;
+  const to = clamped < 0 ? low : high;
+  const amount = Math.abs(clamped);
+  const rgb = from.map((channel, index) => Math.round(channel + (to[index] - channel) * amount));
+  return `#${rgb.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
 }

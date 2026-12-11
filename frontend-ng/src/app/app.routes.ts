@@ -12,7 +12,7 @@ export const routes: Routes = [
   { path: 'logout', canActivate: [logoutGuard], children: [{ path: '', redirectTo: '/login', pathMatch: 'full' }] },
   {
     path: '', component: AppShellComponent, canActivate: [authGuard], children: [
-      { path: 'dashboard', data: { title: 'Dashboard' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
+      { path: 'dashboard', data: { title: 'Dashboard' }, loadComponent: () => import('./features/dashboard/dashboard-page').then(m => m.DashboardPageComponent) },
       { path: 'upload', data: { title: 'Upload dataset' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
       { path: 'datasets', data: { title: 'Datasets' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },
       { path: 'datasets/:id/audit', data: { title: 'Dataset audit' }, loadComponent: () => import('./features/stub-page').then(m => m.StubPageComponent) },

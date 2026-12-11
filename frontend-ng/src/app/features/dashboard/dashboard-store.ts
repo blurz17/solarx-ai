@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
-import { finalize } from 'rxjs';
+import { debounceTime, finalize, Subject } from 'rxjs';
 import { ApiClient } from '../../core/http/api-client';
 import { ApiError, parseProblemDetails } from '../../core/http/problem-details';
 import { WorkspacesService } from '../../core/workspaces/workspaces.service';
@@ -41,6 +41,7 @@ export class DashboardStore {
   private readonly quartileFeaturesState = signal([...DEFAULT_QUARTILE_FEATURES]);
   private readonly correlationFeaturesState = signal([...DEFAULT_CORRELATION_FEATURES]);
   private readonly scatterAxesState = signal({ x: DEFAULT_SCATTER_X, y: DEFAULT_SCATTER_Y });
+  private readonly scatterAxesChanges = new Subject<void>();
   private readonly rangeErrorState = signal<string | null>(null);
 
   private readonly kpisState = signal(emptyState<AnalyticsKpis>());
@@ -63,10 +64,17 @@ export class DashboardStore {
   readonly quartiles = this.quartilesState.asReadonly();
   readonly correlation = this.correlationState.asReadonly();
   readonly scatter = this.scatterState.asReadonly();
+  readonly scatterStatus = computed(() => this.scatterState().status);
+  readonly scatterError = computed(() => this.scatterState().error);
+  readonly quartilesStatus = computed(() => this.quartilesState().status);
+  readonly quartilesError = computed(() => this.quartilesState().error);
+  readonly correlationStatus = computed(() => this.correlationState().status);
+  readonly correlationError = computed(() => this.correlationState().error);
   readonly pendingCount = computed(() => [this.kpisState(), this.trendState(), this.distributionState(), this.quartilesState(), this.correlationState(), this.scatterState()].filter(value => value.status === 'loading').length);
   readonly isEmptyWorkspace = computed(() => (this.workspaces.workspace()?.panelCount ?? 0) === 0);
 
   constructor() {
+    this.scatterAxesChanges.pipe(debounceTime(300)).subscribe(() => this.loadScatter());
     this.reload();
   }
 
@@ -108,7 +116,7 @@ export class DashboardStore {
 
   setScatterAxes(x: string, y: string): void {
     this.scatterAxesState.set({ x, y });
-    this.loadScatter();
+    this.scatterAxesChanges.next();
   }
 
   reload(): void {

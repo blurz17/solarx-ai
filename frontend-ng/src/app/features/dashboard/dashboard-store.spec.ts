@@ -73,4 +73,22 @@ describe('DashboardStore', () => {
     store.setScatterAxes('irradiation', 'moduleTemperature');
     expect(requests.at(-1)?.options).toMatchObject({ params: { x: 'irradiation', y: 'moduleTemperature' } });
   });
+
+  it('debounces rapid scatter axis changes into one network request', () => {
+    vi.useFakeTimers();
+    try {
+      const store = TestBed.inject(DashboardStore);
+      store.setScatterAxes('moduleTemperature', 'ambientTemperature');
+      store.setScatterAxes('irradiation', 'ambientTemperature');
+      store.setScatterAxes('irradiation', 'moduleTemperature');
+      expect(api.get).toHaveBeenCalledTimes(6);
+      vi.advanceTimersByTime(299);
+      expect(api.get).toHaveBeenCalledTimes(6);
+      vi.advanceTimersByTime(1);
+      expect(api.get).toHaveBeenCalledTimes(7);
+      expect(requests.at(-1)?.options).toMatchObject({ params: { x: 'irradiation', y: 'moduleTemperature' } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
