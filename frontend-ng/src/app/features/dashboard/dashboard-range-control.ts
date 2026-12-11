@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { AnalyticsRange } from './dashboard-model';
 
 @Component({
@@ -24,17 +24,43 @@ import { AnalyticsRange } from './dashboard-model';
   `],
 })
 export class DashboardRangeControlComponent {
+  /** The last value seen in the DOM. Edits merge into THIS, not the committed range, so
+    *  intermediate (possibly invalid) pairs are validated against the user's on-screen
+    *  intent instead of a stale committed `range` — otherwise a two-step move to an
+    *  earlier window can never complete (each step is rejected against the old range). */
+  private lastDomRange: AnalyticsRange | undefined;
+
   readonly range = input.required<AnalyticsRange>();
   readonly granularity = input<'day' | 'week'>('day');
   readonly showGranularity = input(false);
   readonly rangeChange = output<AnalyticsRange>();
   readonly granularityChange = output<'day' | 'week'>();
 
+  constructor() {
+    // Sync from external changes (e.g. the store rejecting an edit re-renders the
+    // committed values), but NOT after a user edit: while the user is mid-edit the
+    // DOM may transiently hold an invalid pair, and merging edits into the DOM
+    // value (not the committed range) is what lets a two-step move to an earlier
+    // window complete instead of deadlocking against the old committed range.
+    effect(() => {
+      this.lastDomRange = { ...this.range() };
+    });
+  }
+
   fromChanged(event: Event): void {
-    this.rangeChange.emit({ ...this.range(), from: (event.target as HTMLInputElement).value });
+    this.emit({ ...this.currentDomRange(), from: (event.target as HTMLInputElement).value });
   }
 
   toChanged(event: Event): void {
-    this.rangeChange.emit({ ...this.range(), to: (event.target as HTMLInputElement).value });
+    this.emit({ ...this.currentDomRange(), to: (event.target as HTMLInputElement).value });
+  }
+
+  private currentDomRange(): AnalyticsRange {
+    return this.lastDomRange ?? this.range();
+  }
+
+  private emit(range: AnalyticsRange): void {
+    this.lastDomRange = range;
+    this.rangeChange.emit(range);
   }
 }
