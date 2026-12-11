@@ -71,7 +71,7 @@ echo .NET API is ready.
 
 :: ---- 3. Angular dev server ----
 echo [3/4] Angular dev server on http://localhost:4200 ...
-start "SolarX Angular" /D "%~dp0frontend-ng" cmd /k "ng serve --port 4200"
+start "SolarX Angular" /D "%~dp0frontend-ng" cmd /k "ng serve --port 4200 -o"
 
 echo Waiting for the Angular dev server ...
 powershell -NoProfile -ExecutionPolicy Bypass -Command "$deadline = (Get-Date).AddSeconds(180); while ((Get-Date) -lt $deadline) { try { $r = Invoke-WebRequest -Uri 'http://127.0.0.1:4200' -UseBasicParsing -TimeoutSec 2; if ($r.StatusCode -eq 200) { exit 0 } } catch { }; Start-Sleep -Milliseconds 500 }; exit 1"
