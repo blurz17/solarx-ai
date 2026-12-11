@@ -5,7 +5,6 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dotnet-build
 WORKDIR /build
 
 COPY Directory.Build.props ./
-COPY .config ./.config
 COPY src/SolarX.Domain/SolarX.Domain.csproj src/SolarX.Domain/
 COPY src/SolarX.Application/SolarX.Application.csproj src/SolarX.Application/
 COPY src/SolarX.Infrastructure/SolarX.Infrastructure.csproj src/SolarX.Infrastructure/
@@ -18,14 +17,7 @@ COPY src ./src
 RUN dotnet publish src/SolarX.Api/SolarX.Api.csproj \
       --configuration Release \
       --no-restore \
-      --output /out/api \
- && dotnet tool restore \
- && dotnet ef migrations bundle \
-      --project src/SolarX.Infrastructure/SolarX.Infrastructure.csproj \
-      --startup-project src/SolarX.Api/SolarX.Api.csproj \
-      --configuration Release \
-      --output /out/api/efbundle \
-      --force
+      --output /out/api
 
 # =============================================================================
 # Stage 2: Slim Runtime (Python 3.13 + ASP.NET Core 10 Runtime — 512 MB Tuned)
@@ -44,6 +36,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     DOTNET_gcServer=0 \
     DOTNET_GCHeapHardLimit=0x8000000 \
     ASPNETCORE_ENVIRONMENT=Production \
+    SOLARX_AUTO_MIGRATE=true \
     AiService__BaseUrl=http://127.0.0.1:8001/ \
     AiService__TimeoutSeconds=25
 
@@ -76,7 +69,7 @@ COPY data/processed/test.csv /app/data/processed/test.csv
 COPY --from=dotnet-build /out/api /app/api
 COPY docker/entrypoint.sh /app/entrypoint.sh
 
-RUN chmod +x /app/entrypoint.sh /app/api/efbundle \
+RUN chmod +x /app/entrypoint.sh \
  && mkdir -p /app/uploads
 
 EXPOSE 8000

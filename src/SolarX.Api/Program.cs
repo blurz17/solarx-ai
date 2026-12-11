@@ -77,6 +77,13 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+if (string.Equals(Environment.GetEnvironmentVariable("SOLARX_AUTO_MIGRATE"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    using var migrationScope = app.Services.CreateScope();
+    var dbContext = migrationScope.ServiceProvider.GetRequiredService<SolarX.Infrastructure.Persistence.SolarXDbContext>();
+    await Microsoft.EntityFrameworkCore.RelationalDatabaseFacadeExtensions.MigrateAsync(dbContext.Database);
+}
+
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseCors("frontend");
 app.UseAuthentication();
