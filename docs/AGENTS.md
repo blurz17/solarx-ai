@@ -5,9 +5,10 @@ This file is the contract for how code gets written here. It is not a tutorial.
 
 ## 1. What this repo is
 
-ASP.NET Core 10 Clean Architecture API + a Python inference service. The product frontend is Angular, built by a separate developer against this API; the React app in `frontend/` is the reference implementation of screens and flows and receives no new work (D6).
+ASP.NET Core 10 Clean Architecture API + a Python inference service. The product frontend is Angular 22 and lives in this repo under `frontend-ng/` (D6, revised 11 Dec 2026), planned and tracked in `plans/`; the React app in `frontend/` is the legacy reference implementation of screens and flows and receives no new work.
 
 ```
+frontend-ng/              Angular 22 app (product frontend): standalone, signals, zoneless, SCSS, prefix sc. Plans in plans/, tasks tracked as Phase F in docs/TODO.md.
 frontend/                 React 18 + Vite reference app only; no new work, no auth today
 src/SolarX.Api/           controllers, v2 contracts (records), middleware, Program.cs
 src/SolarX.Application/   handlers, validators, ports (abstractions), use-case logic
@@ -16,6 +17,7 @@ src/SolarX.Infrastructure/ AI client (HTTP), CSV reader, Open-Meteo client, cloc
 ai-service/               FastAPI + joblib models. Inference only. No public routes.
 tests/                    Domain, Application, Api.IntegrationTests, golden fixtures, parity harness
 docs/                     this plan
+plans/                    frontend implementation plan (00-README + phases F1–F11)
 ```
 
 Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the reference React app. SDK is pinned in `global.json` (10.0.403).
@@ -78,7 +80,7 @@ Ports: API 8000, Python 8001, Angular dev 4200. Vite 5173 is only for the refere
 
 - C#: file-scoped namespaces, primary constructors for controllers/handlers, `sealed` classes, `IReadOnlyList<T>` on the wire, `async`/`await` with `CancellationToken` threaded through.
 - No new NuGet package without a one-line justification in the PR body. EF Core provider choice is already decided in `docs/03-phase-2-persistence.md`.
-- Frontend: the product UI is Angular and lives outside this repo (D6). Do not add Angular or React features here. The React app is a read-only reference; if it must be touched for a demo, keep plain inline styles and the existing `colors` theme object.
+- Frontend: the product UI is Angular 22 in `frontend-ng/` (D6 revised 11 Dec 2026). Follow `plans/00-README.md` (ground rules) and the phase files for structure: standalone components, signals, OnPush, SCSS design tokens from `plans/01-design-system.md`, task IDs `F<phase>-<nn>` in commits and TODO ticks. The React app in `frontend/` is a read-only reference; if it must be touched for a demo, keep plain inline styles and the existing `colors` theme object. No new npm dependency without a one-line justification in the PR body.
 - Comments explain *why*, in English. No commented-out code. No `TODO` without a task ID (`// TODO(P4-02): ...`).
 
 ## 9. Secrets and config

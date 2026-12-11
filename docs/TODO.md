@@ -3,7 +3,9 @@
 One line per task. Tick it in the same commit as the code. If you stop mid-task, leave it unticked and append `— BLOCKED: <reason>`.
 Task IDs are stable; reference them in commits (`feat(auth): login endpoint [P1-04]`) and in code comments.
 
-Phase files: `01-phase-0-*` … `08-phase-7-*`. Read only the phase you are working on.
+> **Phase F (frontend) added 11 Dec 2026 — D6 revised:** the Angular product UI is now built in this repo under `frontend-ng/`. The full multi-phase plan and per-task detail live in `plans/` (`00-README.md` overview, `10`–`20-phase-*.md` TODO lists, `21-task-index.md`). The block below tracks the phases only at a summary level; tick the detailed tasks in the `plans/` phase files, in the same commit as the code.
+
+Phase files: `01-phase-0-*` … `08-phase-7-*`, plus `plans/10-phase-1-*` … `plans/20-phase-11-*` for the frontend. Read only the phase you are working on.
 
 **Scope (course submission):** phases 1–4 are built. Phase 5 and phase 6 are out of scope and marked below. Phase 7 is reduced to deployment and the Angular contract documentation.
 
@@ -114,6 +116,22 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [ ] **P7-12** Publish the API docs (Apidog + a hosted OpenAPI link) and hand `docs/api/frontend-endpoints.md` to the Angular developer.
 
 ---
+
+## Phase F — Angular frontend (in `frontend-ng/`, plan in `plans/`)
+
+> Added 11 Dec 2026 when D6 was revised (see `00-gap-analysis.md` §0). Detailed tasks: `plans/10-phase-1-foundations.md` … `plans/20-phase-11-hardening.md`; index: `plans/21-task-index.md`. Tasks below mirror the phase exit criteria — tick a phase here when its plan file is fully ticked.
+
+- [ ] **F1** Foundations: design tokens, API client + ProblemDetails parser, auth store, routing skeleton, lint (see `plans/10-phase-1-foundations.md`; includes F1-01, this docs revision itself).
+- [ ] **F2** Auth: login / sign up / forgot password with all designed states wired to real error codes; token refresh interceptor; guards (`plans/11-phase-2-auth.md`).
+- [ ] **F3** App shell: header with workspace chip, sidebar nav, logout, responsive drawer (`plans/12-phase-3-app-shell.md`).
+- [ ] **F4** Dashboard: KPI cards with deltas, soiling trend, distribution, quartiles, correlation, scatter — custom SVG charts, live analytics endpoints (`plans/13-phase-4-dashboard.md`).
+- [ ] **F5** Upload dataset: 3-step wizard (upload → validate → process) with the 10-state machine, checks table, preview, process polling, audit view (`plans/14-phase-5-upload.md`).
+- [ ] **F6** Model evaluation: workspace metrics, benchmark table with active/winner flags, active-model selector, feature importances (`plans/15-phase-6-models.md`).
+- [ ] **F7** Settings: profile card, change-password card, workspace card; notification preferences omitted (D8), preview links omitted (D7) (`plans/16-phase-7-settings.md`).
+- [ ] **F8** Cleaning recommendations: ranked list, band filters, acknowledge dialog, history — built from the API contract (no Figma design exists) (`plans/17-phase-8-cleaning.md`).
+- [ ] **F9** Engine screens: predictions simulator, single loss assessment, forecast (hourly curve, daily cards, fallback banner) (`plans/18-phase-9-engine.md`).
+- [ ] **F10** Responsive & accessibility pass: 1440 / 834 / 390 breakpoints on every screen, keyboard nav, focus states, contrast, ARIA (`plans/19-phase-10-responsive-a11y.md`).
+- [ ] **F11** Hardening: route titles, 404, error handling, unit-test sweep, production build, docs sync (`plans/20-phase-11-hardening.md`).
 
 ## Cancelled by the user's decisions (10 Dec 2026) — do not rebuild
 
