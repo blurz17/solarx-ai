@@ -115,8 +115,66 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
         })
         {
             var response = await _client.GetAsync(path);
-            var body = await response.Content.ReadAsStringAsync();
-            Console.WriteLine($"DEBUG {path} -> {response.StatusCode}: {body}");
+            response.StatusCode.Should().Be(HttpStatusCode.OK, $"{path} should return an empty analytics result");
+
+            if (path == "/api/v2/analytics/quartiles?features=irradiation")
+            {
+                var quartiles = await response.Content.ReadFromJsonAsync<JsonElement>();
+                var series = quartiles.GetProperty("series");
+                series.GetArrayLength().Should().Be(1);
+                var irradiation = series[0];
+                irradiation.GetProperty("feature").GetString().Should().Be("irradiation");
+                irradiation.GetProperty("min").GetDouble().Should().Be(0);
+                irradiation.GetProperty("q1").GetDouble().Should().Be(0);
+                irradiation.GetProperty("median").GetDouble().Should().Be(0);
+                irradiation.GetProperty("q3").GetDouble().Should().Be(0);
+                irradiation.GetProperty("max").GetDouble().Should().Be(0);
+                irradiation.GetProperty("outliers").GetArrayLength().Should().Be(0);
+            }
+        }
+    }
+
+    [Fact]
+    public async Task Quartiles_WithReadingsOutsideRequestedRange_ReturnsEmptySeries()
+    {
+        var (plantId, _, _) = await SeedPlantInverterPanelAsync();
+        await using (var dbContext = CreateDbContext())
+        {
+            var now = DateTimeOffset.UtcNow;
+            dbContext.Readings.Add(new Reading
+            {
+                Id = Guid.NewGuid(),
+                PlantId = plantId,
+                SourceKey = "INV-01",
+                Timestamp = now,
+                AcPowerKw = 123,
+                Irradiation = 0.75,
+                AmbientTemperature = 25,
+                ModuleTemperature = 40,
+                RelativeHumidity = 50,
+                CloudCover = 10,
+                WindSpeed = 5,
+                CreatedAt = now,
+                CreatedByUserId = _userId,
+            });
+            await dbContext.SaveChangesAsync();
+        }
+
+        var response = await _client.GetAsync(
+            "/api/v2/analytics/quartiles?from=2000-01-01&to=2000-01-02&features=irradiation,moduleTemperature");
+
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        var series = body.GetProperty("series");
+        series.GetArrayLength().Should().Be(2);
+        foreach (var item in series.EnumerateArray())
+        {
+            item.GetProperty("min").GetDouble().Should().Be(0);
+            item.GetProperty("q1").GetDouble().Should().Be(0);
+            item.GetProperty("median").GetDouble().Should().Be(0);
+            item.GetProperty("q3").GetDouble().Should().Be(0);
+            item.GetProperty("max").GetDouble().Should().Be(0);
+            item.GetProperty("outliers").GetArrayLength().Should().Be(0);
         }
     }
 

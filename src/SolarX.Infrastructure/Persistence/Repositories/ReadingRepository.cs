@@ -160,15 +160,21 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
 
             var aggregate = aggregates.FirstOrDefault();
 
-            if (aggregate is null)
+            if (aggregate is null || aggregate.Min is null)
             {
                 results.Add(new QuartileDto(feature, 0, 0, 0, 0, 0, []));
                 continue;
             }
 
-            var iqr = aggregate.Q3 - aggregate.Q1;
-            var lower = aggregate.Q1 - 1.5 * iqr;
-            var upper = aggregate.Q3 + 1.5 * iqr;
+            // With a non-null Min, at least one filtered value contributed to all aggregates.
+            var min = aggregate.Min.Value;
+            var q1 = aggregate.Q1!.Value;
+            var median = aggregate.Median!.Value;
+            var q3 = aggregate.Q3!.Value;
+            var max = aggregate.Max!.Value;
+            var iqr = q3 - q1;
+            var lower = q1 - 1.5 * iqr;
+            var upper = q3 + 1.5 * iqr;
 
             var outlierParameters = parameters.Concat(
                 new[] { new NpgsqlParameter("@lower", lower), new NpgsqlParameter("@upper", upper) })
@@ -196,11 +202,11 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
 
             results.Add(new QuartileDto(
                 feature,
-                aggregate.Min,
-                aggregate.Q1,
-                aggregate.Median,
-                aggregate.Q3,
-                aggregate.Max,
+                min,
+                q1,
+                median,
+                q3,
+                max,
                 outliers));
         }
 
@@ -219,9 +225,9 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
     };
 
     private sealed record QuartileAggregateRow(
-        double Min,
-        double Q1,
-        double Median,
-        double Q3,
-        double Max);
+        double? Min,
+        double? Q1,
+        double? Median,
+        double? Q3,
+        double? Max);
 }
