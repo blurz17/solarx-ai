@@ -23,7 +23,7 @@ npm test           # Vitest unit tests through Angular CLI
 npm run lint       # Angular ESLint
 ```
 
-Coverage tooling is not configured in the project; `npm test` reports test results, not coverage percentages. See F11-05 in `plans/20-phase-11-hardening.md` for the tooling limitation.
+Run `npm run test:coverage` to report coverage for production TypeScript under `src/app/core/` and `src/app/shared/` using the matching Vitest V8 reporter. The command emits summary and JSON-summary reports; no production files are excluded from the selected scope.
 
 ## API URL configuration
 
@@ -31,7 +31,6 @@ Coverage tooling is not configured in the project; `npm test` reports test resul
 
 ## Folder map
 
-- `src/app/core/` — API configuration and client, ProblemDetails handling, session state, and shared formatting utilities.
 - `src/app/shared/` — feature-agnostic UI controls, charts, and application/auth layouts.
 - `src/app/features/` — route-level pages and feature stores/services; each page route is lazy-loaded.
 - `src/app/core/` — singleton auth/session, API and HTTP handling, workspace service, global errors, route title strategy, and formatting utilities.

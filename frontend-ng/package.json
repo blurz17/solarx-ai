@@ -7,6 +7,7 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test frontend-ng",
+    "test:coverage": "ng test frontend-ng --coverage --coverage-include=src/app/core/**/*.ts --coverage-include=src/app/shared/**/*.ts --coverage-reporters=text-summary --coverage-reporters=json-summary",
     "lint": "ng lint"
   },
   "private": true,
@@ -27,6 +28,7 @@
     "@angular/cli": "^22.3.0",
     "@angular/compiler-cli": "^22.3.0",
     "@eslint/js": "^10.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "angular-eslint": "22.8.0",
     "eslint": "^10.14.0",
     "jsdom": "^31.2.0",
