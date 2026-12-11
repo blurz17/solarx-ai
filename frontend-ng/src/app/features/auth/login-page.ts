@@ -23,7 +23,7 @@ export class LoginPage {
     for (const control of Object.values(this.form.controls)) control.setErrors(null);
     this.form.markAllAsTouched(); if (this.form.invalid) return;
     this.pending.set(true);
-    this.auth.login(this.form.getRawValue()).subscribe({ next: () => { const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl'); void this.router.navigateByUrl(returnUrl?.startsWith('/') ? returnUrl : '/dashboard'); }, error: (error: unknown) => {
+    this.auth.login(this.form.getRawValue()).subscribe({ next: () => { const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl'); const safeReturnUrl = this.safeReturnUrl(returnUrl); void this.router.navigateByUrl(safeReturnUrl); }, error: (error: unknown) => {
       this.pending.set(false); const api = error instanceof ApiError ? error : null;
       if (api?.status === 401) { this.errorMessage.set('Incorrect credentials.'); this.errorSub.set('Check your details and try again.'); }
       else if (api?.status === 429) { this.errorMessage.set('Too many attempts. Please try again in a moment.'); this.errorSub.set(''); this.startRetryCountdown(api.retryAfterSeconds ?? 0); }
@@ -38,5 +38,6 @@ export class LoginPage {
     timer(0, 1000).pipe(takeWhile(tick => tick <= seconds), takeUntilDestroyed(this.destroyRef)).subscribe(tick => this.retry.set(Math.max(0, seconds - tick)));
   }
   private applyFieldErrors(error: ApiError): void { for (const [field, messages] of Object.entries(error.fieldErrors)) { const control = this.form.get(field); if (control) control.setErrors({ server: messages.join(' ') }); } }
+  private safeReturnUrl(value: string | null): string { return value?.startsWith('/') && !value.startsWith('//') && !value.includes('\\') ? value : '/dashboard'; }
   fieldError(name: 'email'|'password'): string { const c = this.form.controls[name]; if (!c.touched) return ''; if (c.hasError('required')) return name === 'email' ? 'Email is required.' : 'Password is required.'; if (c.hasError('email')) return 'Please enter a valid email address.'; return c.getError('server') ?? ''; }
 }

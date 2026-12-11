@@ -25,7 +25,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   return next(outgoing).pipe(catchError((error: unknown) => {
     if (!(error instanceof HttpErrorResponse) || error.status !== 401 || isBootstrapProbe) return throwError(() => error);
     const refreshToken = store.refreshToken();
-    if (!refreshToken) return failSession(store, router, request, error);
+    if (!refreshToken) return failSession(store, router, error);
     const refreshRequest = refreshInFlight ?? defer(() => auth.refresh(refreshToken)).pipe(
       catchError(refreshError => { store.clearSession(); return throwError(() => refreshError); }),
       finalize(() => { if (refreshInFlight === refreshRequest) refreshInFlight = null; }),
@@ -40,18 +40,22 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         const newToken = store.accessToken();
         if (!newToken) return throwError(() => error);
         return next(request.clone({ setHeaders: { Authorization: `Bearer ${newToken}` } })).pipe(
-        catchError(retryError => failSession(store, router, request, retryError)),
+        catchError(retryError => failSession(store, router, retryError)),
         );
       }),
       catchError(refreshError => refreshError === error
-        ? failSession(store, router, request, error)
-        : failSession(store, router, request, refreshError)),
+        ? failSession(store, router, error)
+        : failSession(store, router, refreshError)),
     );
   }));
 };
 
-function failSession(store: AuthStore, router: Router, request: { url: string }, error: unknown): Observable<never> {
+function failSession(store: AuthStore, router: Router, error: unknown): Observable<never> {
   store.clearSession();
-  void router.navigate(['/login'], { queryParams: { returnUrl: request.url, sessionExpired: 'true' } });
+  const currentUrl = router.url;
+  const returnUrl = currentUrl.startsWith('/') && !currentUrl.startsWith('//') && !currentUrl.includes('\\')
+    ? currentUrl
+    : '/dashboard';
+  void router.navigate(['/login'], { queryParams: { returnUrl, sessionExpired: 'true' } });
   return throwError(() => error);
 }

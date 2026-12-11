@@ -18,7 +18,7 @@ describe('auth interceptor', () => {
     const refreshSubject = new Subject<AuthSession>();
     const activeStore: { value?: AuthStore } = {};
     const refresh = vi.fn(() => refreshSubject.asObservable().pipe(tap(sessionValue => activeStore.value?.setSession(sessionValue))));
-    const router = { navigate: vi.fn() };
+    const router = { url: '/settings?tab=profile', navigate: vi.fn() };
     TestBed.configureTestingModule({ providers: [
       provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(),
       { provide: API_BASE_URL, useValue: 'https://api.test' }, { provide: AuthService, useValue: { refresh } },
@@ -45,9 +45,21 @@ describe('auth interceptor', () => {
     http.verify();
   });
 
+  it('does not turn a failed refresh into an external return URL', () => {
+    const router = { url: 'https://attacker.example/path', navigate: vi.fn() };
+    const refresh = vi.fn(() => new Observable<AuthSession>(s => s.error(new HttpErrorResponse({ status: 401 }))));
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(), { provide: API_BASE_URL, useValue: 'https://api.test' }, { provide: AuthService, useValue: { refresh } }, { provide: Router, useValue: router }, AuthStore] });
+    const client = TestBed.inject(HttpClient); const http = TestBed.inject(HttpTestingController); const store = TestBed.inject(AuthStore);
+    store.setSession({ ...session, accessToken: 'expired', refreshToken: 'old-refresh' });
+    client.get('https://api.test/api/v2/workspaces/current').subscribe({ error: () => undefined });
+    http.expectOne('https://api.test/api/v2/workspaces/current').flush({}, { status: 401, statusText: 'Unauthorized' });
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/dashboard', sessionExpired: 'true' } });
+    http.verify();
+  });
+
   it.each(['refresh-fails', 'retry-fails'])('clears local session and routes to sign-in when %s', async mode => {
     const refresh = vi.fn(() => mode === 'refresh-fails' ? new Observable<AuthSession>(s => s.error(new HttpErrorResponse({ status: 401 }))) : of(session));
-    const router = { navigate: vi.fn() };
+    const router = { url: '/settings?tab=profile', navigate: vi.fn() };
     TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting(), { provide: API_BASE_URL, useValue: 'https://api.test' }, { provide: AuthService, useValue: { refresh } }, { provide: Router, useValue: router }, AuthStore] });
     const client = TestBed.inject(HttpClient); const http = TestBed.inject(HttpTestingController); const store = TestBed.inject(AuthStore);
     store.setSession({ ...session, accessToken: 'expired', refreshToken: 'old-refresh' });
@@ -55,7 +67,7 @@ describe('auth interceptor', () => {
     http.expectOne('https://api.test/api/v2/workspaces/current').flush({}, { status: 401, statusText: 'Unauthorized' });
     if (mode === 'retry-fails') http.expectOne('https://api.test/api/v2/workspaces/current').flush({}, { status: 401, statusText: 'Unauthorized' });
     expect(store.isAuthenticated()).toBe(false);
-    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: 'https://api.test/api/v2/workspaces/current', sessionExpired: 'true' } });
+    expect(router.navigate).toHaveBeenCalledWith(['/login'], { queryParams: { returnUrl: '/settings?tab=profile', sessionExpired: 'true' } });
     http.verify();
   });
 });

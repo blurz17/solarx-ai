@@ -70,6 +70,29 @@ describe('auth pages', () => {
     expect(TestBed.inject(AuthStore).isAuthenticated()).toBe(true);
   });
 
+  it('rejects external login return URLs and keeps the safe dashboard destination', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [LoginPage], providers: [provideRouter([{ path: 'login', component: LoginPage }]), { provide: AuthService, useValue: auth }] });
+    await TestBed.inject(Router).navigateByUrl('/login?returnUrl=%2F%2Fevil.example');
+    const fixture = TestBed.createComponent(LoginPage); fixture.detectChanges();
+    const page = fixture.componentInstance;
+    const router = TestBed.inject(Router); const navigate = vi.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
+    page.form.setValue({ email: 'ada@example.test', password: 'secret', rememberMe: false });
+    auth.login.mockReturnValue(of({ accessToken: 'a', refreshToken: 'r', expiresIn: 900, user: { userId: 'u', email: 'ada@example.test', displayName: 'Ada', workspaceId: 'w', roles: [] } }));
+    page.submit();
+    expect(navigate).toHaveBeenCalledWith('/dashboard');
+    fixture.destroy();
+  });
+
+  it('shows the session-expiry message from the real login query flag', async () => {
+    TestBed.resetTestingModule();
+    TestBed.configureTestingModule({ imports: [LoginPage], providers: [provideRouter([{ path: 'login', component: LoginPage }]), { provide: AuthService, useValue: auth }] });
+    await TestBed.inject(Router).navigateByUrl('/login?sessionExpired=true&returnUrl=%2Fsettings');
+    const fixture = TestBed.createComponent(LoginPage); fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Your session ended. Please log in again.');
+    fixture.destroy();
+  });
+
   it('signup blocks password mismatch and terms, then registers and silently logs in', async () => {
     const fixture = await setup(SignupPage); const page = fixture.componentInstance as SignupPage;
     page.form.setValue({ displayName: 'Ada', email: 'ada@example.test', password: 'secret', confirmPassword: 'different', termsAccepted: true });

@@ -262,6 +262,9 @@ Every state drawn in Figma must be reachable from a real response. This is the m
 | Saving | `PUT /settings/profile` | — | — | — | — | — | — |
 | Save error | `PUT /settings/profile` | `errors` map | Show field errors | — | — | `title: email_taken` | — |
 | Dataset audit ready | `GET /datasets/{id}/audit` | `algorithm`, `availablePlants`, `summary`, `inverters`, `dailyTrend` | — | — | `not_found` | `title: dataset_not_processed` | — |
+| Session expired | protected API request receives `401`, then `POST /auth/refresh` fails | clear local session; navigate to `/login` with internal `returnUrl` and `sessionExpired=true` | — | refresh failure ends session; login shows **"Your session ended. Please log in again."** and after login returns to the requested internal path (unsafe/external paths fall back to `/dashboard`) | — | — | — |
+| Not found | client-side unmatched route (`**`) | no API request; inspect current auth session | — | public route; show a dashboard link when authenticated or login link otherwise | — | — | — |
+| Unhandled client exception | Angular global `ErrorHandler` | no API response is fabricated or exposed; present a dismissible inline fallback | — | — | — | — | — |
 
 ---
 

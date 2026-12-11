@@ -19,7 +19,7 @@ End-to-end Machine Learning system for solar photovoltaic (PV) stations. Four ca
 ## Architecture
 
 ```text
-React + Vite (5173)
+Angular 22 product frontend (4200, `frontend-ng/`) / React reference (5173)
       |  /api/v2/*
       v
 SolarX.Api (ASP.NET Core 10, 8000)
@@ -90,7 +90,7 @@ Data was split strictly by date (Train: May 15 – Jun 7, Validation: Jun 8 – 
 
 - .NET SDK **10.0.403** (pinned by `global.json`)
 - Python **3.12+** with `pip install -r ai-service/requirements.txt`
-- Node.js **20+** with `npm install` in `frontend/`
+- Node.js **20+** with `npm install` in `frontend-ng/` (product Angular frontend); `frontend/` is the legacy React reference app.
 
 ---
 
@@ -116,7 +116,7 @@ Three windows start:
 | ASP.NET Core API | `127.0.0.1:8000` |
 | React + Vite | `localhost:5173` |
 
-Open **http://localhost:5173**. Vite proxies `/api` to `http://localhost:8000`.
+The legacy React reference opens at **http://localhost:5173**. Vite proxies `/api` to `http://localhost:8000`.
 
 ### Manual start
 
@@ -133,7 +133,19 @@ python -m uvicorn app.main:app --app-dir ai-service --host 127.0.0.1 --port 8001
 dotnet run --project src/SolarX.Api
 ```
 
-**3. Frontend**
+**3. Product frontend (Angular 22)**
+
+Use the API, Python inference service, and PostgreSQL setup above as required. In a separate terminal:
+
+```bash
+cd frontend-ng
+npm install
+npm start
+```
+
+Open **http://localhost:4200**. Configure the API origin in `frontend-ng/src/environments/environment.ts`; production configuration is in `environment.production.ts`. See [`frontend-ng/README.md`](frontend-ng/README.md) for build, test, lint, and screen-development notes.
+
+**4. Legacy React reference (optional)**
 
 ```bash
 cd frontend
