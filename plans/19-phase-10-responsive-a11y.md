@@ -8,11 +8,11 @@
 
 ## TODO
 
-- [ ] **F10-01** Auth responsive: < 1024 brand panel hidden, form centered; 390 form 16px padding; header condenses (logo + wordmark only).
-- [ ] **F10-02** App shell responsive: drawer at < 1024 (F3-06 verifies); mobile header "☰ Menu"; content padding 16.
-- [ ] **F10-03** Dashboard responsive: KPI 5 → 3 → 1; charts full-width with readable axes (tick reduction on small widths); tables horizontal scroll.
-- [ ] **F10-04** Upload wizard responsive: steps stack vertically; dropzone full-width; checks/preview tables horizontal scroll.
-- [ ] **F10-05** Models / Settings / Cleaning / Engine responsive: 2-col → stacked; cleaning table → card list (F8-03 pattern); forms single column.
+- [x] **F10-01** Auth responsive: < 1024 brand panel hidden, form centered; 390 form 16px padding; header condenses (logo + wordmark only).
+- [x] **F10-02** App shell responsive: drawer at < 1024 (F3-06 verifies); mobile header "☰ Menu"; content padding 16.
+- [x] **F10-03** Dashboard responsive: KPI 5 → 3 → 1; charts full-width with readable axes (tick reduction on small widths); tables horizontal scroll.
+- [x] **F10-04** Upload wizard responsive: steps stack vertically; dropzone full-width; checks/preview tables horizontal scroll.
+- [x] **F10-05** Models / Settings / Cleaning / Engine responsive: 2-col → stacked; cleaning table → card list (F8-03 pattern); forms single column.
 - [ ] **F10-06** Keyboard walkthrough: tab order logical (header → sidebar → content); skip-to-content link; drawers/ dialogs (acknowledge, delete confirm) trap focus + Escape closes (verify F8-04/F5-09).
 - [ ] **F10-07** Focus states: `:focus-visible` ring 2px `--sc-green-500` offset 2 on every interactive element (inputs, buttons, links, chips, table actions, chart tooltips' hit targets if focusable).
 - [ ] **F10-08** Contrast audit: text pairs against tokens (e.g. `#718279` on white = 4.6:1 ok; `#BED4C6` on `#173F35` ok; `#E7D48C` on `#173F35` ok; small text on `--sc-nav-active` etc.) — fix any failing pair by darkening one step in tokens (record the change in 01-design-system).
