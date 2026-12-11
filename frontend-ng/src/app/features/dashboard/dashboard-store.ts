@@ -6,7 +6,7 @@ import { WorkspacesService } from '../../core/workspaces/workspaces.service';
 import {
   AnalyticsCorrelation, AnalyticsDistribution, AnalyticsKpis, AnalyticsQuartiles, AnalyticsRange,
   AnalyticsScatter, DEFAULT_CORRELATION_FEATURES, DEFAULT_DISTRIBUTION_FEATURE,
-  DEFAULT_QUARTILE_FEATURES, DEFAULT_SCATTER_X, DEFAULT_SCATTER_Y, LoadStatus, SoilingTrend,
+  DEFAULT_QUARTILE_FEATURE, DEFAULT_SCATTER_X, DEFAULT_SCATTER_Y, LoadStatus, SoilingTrend,
 } from './dashboard-model';
 
 const MAX_RANGE_DAYS = 366;
@@ -38,7 +38,7 @@ export class DashboardStore {
   private readonly rangeState = signal<AnalyticsRange>(initialRange());
   private readonly granularityState = signal<'day' | 'week'>('day');
   private readonly distributionFeatureState = signal(DEFAULT_DISTRIBUTION_FEATURE);
-  private readonly quartileFeaturesState = signal([...DEFAULT_QUARTILE_FEATURES]);
+  private readonly quartileFeatureState = signal(DEFAULT_QUARTILE_FEATURE);
   private readonly correlationFeaturesState = signal([...DEFAULT_CORRELATION_FEATURES]);
   private readonly scatterAxesState = signal({ x: DEFAULT_SCATTER_X, y: DEFAULT_SCATTER_Y });
   private readonly scatterAxesChanges = new Subject<void>();
@@ -55,7 +55,7 @@ export class DashboardStore {
   readonly rangeError = this.rangeErrorState.asReadonly();
   readonly granularity = this.granularityState.asReadonly();
   readonly distributionFeature = this.distributionFeatureState.asReadonly();
-  readonly quartileFeatures = this.quartileFeaturesState.asReadonly();
+  readonly quartileFeature = this.quartileFeatureState.asReadonly();
   readonly correlationFeatures = this.correlationFeaturesState.asReadonly();
   readonly scatterAxes = this.scatterAxesState.asReadonly();
   readonly kpis = this.kpisState.asReadonly();
@@ -104,8 +104,8 @@ export class DashboardStore {
     this.loadDistribution();
   }
 
-  setQuartileFeatures(value: string[]): void {
-    this.quartileFeaturesState.set(value);
+  setQuartileFeature(value: string): void {
+    this.quartileFeatureState.set(value);
     this.loadQuartiles();
   }
 
@@ -146,7 +146,7 @@ export class DashboardStore {
   private loadKpis(): void { this.load(this.kpisState, '/analytics/kpis', this.rangeParams()); }
   private loadTrend(): void { this.load(this.trendState, '/analytics/soiling-trend', { ...this.rangeParams(), granularity: this.granularityState() }); }
   private loadDistribution(): void { this.load(this.distributionState, '/analytics/distribution', { ...this.rangeParams(), feature: this.distributionFeatureState(), bins: '20' }); }
-  private loadQuartiles(): void { this.load(this.quartilesState, '/analytics/quartiles', { ...this.rangeParams(), features: this.quartileFeaturesState().join(',') }); }
+  private loadQuartiles(): void { this.load(this.quartilesState, '/analytics/quartiles', { ...this.rangeParams(), features: this.quartileFeatureState() }); }
   private loadCorrelation(): void { this.load(this.correlationState, '/analytics/correlation', { ...this.rangeParams(), features: this.correlationFeaturesState().join(',') }); }
   private loadScatter(): void { this.load(this.scatterState, '/analytics/scatter', { ...this.rangeParams(), ...this.scatterAxesState(), maxPoints: '1000' }); }
 }

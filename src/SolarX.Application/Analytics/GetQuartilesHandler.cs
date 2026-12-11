@@ -20,9 +20,11 @@ public sealed record GetQuartilesQuery(
 public sealed record QuartileDto(
     string Feature,
     double Min,
+    double WhiskerMin,
     double Q1,
     double Median,
     double Q3,
+    double WhiskerMax,
     double Max,
     IReadOnlyList<double> Outliers);
 
@@ -35,6 +37,7 @@ public sealed class GetQuartilesHandler(
         ["irradiation"] = "r.\"irradiation\"",
         ["moduleTemperature"] = "r.\"module_temperature\"",
         ["ambientTemperature"] = "r.\"ambient_temperature\"",
+        ["relativeHumidity"] = "r.\"relative_humidity\"",
         ["tempDiff"] = "r.\"module_temperature\" - r.\"ambient_temperature\"",
         ["cloudCover"] = "r.\"cloud_cover\"",
         ["windSpeed"] = "r.\"wind_speed\"",

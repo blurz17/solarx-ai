@@ -273,9 +273,11 @@ public sealed class AnalyticsController(
             result.Value.Select(q => new AnalyticsQuartileSeriesResponse(
                 q.Feature,
                 q.Min,
+                q.WhiskerMin,
                 q.Q1,
                 q.Median,
                 q.Q3,
+                q.WhiskerMax,
                 q.Max,
                 q.Outliers)).ToList()));
     }

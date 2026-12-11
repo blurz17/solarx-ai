@@ -22,7 +22,7 @@ For every screen: layout, exact copy, data sources, and the state matrix (every 
 ### 1.2 App shell (all workspace screens)
 
 - **Header 72px:** logo + "SolarClean AI" (18/600) + right cluster: "WORKSPACE / SOLAR FARM" (11/500, from `GET /workspaces/current`.name, uppercased) + "{{displayName}} · Settings" (13/500, link → /settings). Mobile 390: logo + wordmark + "☰ Menu".
-- **Sidebar 232px:** eyebrow "MONITOR & MANAGE" (10/600) + nav (48px r8, 13/500): Dashboard, Upload dataset, Model evaluation, Predictions, Settings; active bg `#DDEFE4`. Bottom: "← Log out" → POST logout → /login. Tablet: collapsed to icon rail? → design shows tablet sidebar collapsed behind menu — implement drawer at <1024.
+- **Sidebar 232px:** eyebrow "MONITOR & MANAGE" (10/600) + primary workspace nav (48px r8, 13/500): Dashboard, Upload dataset, Datasets, Model evaluation, Cleaning recommendations, Predictions, Loss assessment, Forecast, Settings; active bg `#DDEFE4`. Dataset detail/audit and cleaning history are contextual child routes reached from their parent screens. Bottom: "← Log out" → POST logout → /login. Tablet: collapsed to icon rail? → design shows tablet sidebar collapsed behind menu — implement drawer at <1024.
 - **Main:** bg `#F3F6F4`, padding 32 (mobile 16), max-width 1144, page heading 30/600 + sub 14/400 `#718279`.
 
 ---
@@ -69,7 +69,7 @@ Layout (desktop, 1-column stack, gap 24):
 2. **KPI row (5 cards, 3+2 grid or 5-across ≥1280, 3-across tablet, 1-across mobile):** labels "Total solar panels" (`totalPanels`), "Average soiling ratio" (`averageSoilingRatio`, %), "Panels requiring cleaning" (`panelsRequiringCleaning`), "Fleet performance ratio" (`fleetPerformanceRatio`), "Energy lost" (`energyLostKwh`, kWh). Delta chips where `deltas` exist: ▲/▼ + value vs previous `periodDays`. Sub-label: "derived from performance ratio, weather-corrected" on the soiling card (D-15). Data: `GET /analytics/kpis`. "Illustrative total" sub-labels are dropped (they were prototype hints).
 3. **Soiling trend card:** title "Soiling over time" (18/600) + `sc-line-chart` (avg line + p90 band, 30-day default) + granularity control (day/week) + confidence note (D-14). Data: `GET /analytics/soiling-trend`.
 4. **Distribution card:** title "Distribution" + feature select (irradiation / module temperature / hour) + `sc-histogram` + stats line (min/max/mean/median/count). Data: `GET /analytics/distribution?feature=…&bins=20`.
-5. **Quartiles card:** title "Box plots" + multi-select features + `sc-box-plot` horizontal series. Data: `GET /analytics/quartiles?features=…`.
+5. **Box plot card:** title "Box plot" + single-value feature select (default Irradiation) + `sc-box-plot` with quartiles, non-outlier whiskers, labeled quartile values and separately marked outliers. Data: `GET /analytics/quartiles?features=…`.
 6. **Correlation card:** title "Correlation heatmap" + `sc-heatmap`. Data: `GET /analytics/correlation`.
 7. **Scatter card:** title "Scatter plot" + x/y selects + `sc-scatter-plot` + "showing N of M points (sampled)" when `sampled`. Data: `GET /analytics/scatter?x=&y=`.
 8. Empty state (no processed dataset): each card shows `sc-empty-state` "Upload a dataset to see {chart}" + CTA → /upload. (Backend returns empty arrays / zeros for empty workspaces; treat 0 totalPanels + empty points as empty.)

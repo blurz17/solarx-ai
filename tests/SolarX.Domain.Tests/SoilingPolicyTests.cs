@@ -63,6 +63,46 @@ public sealed class SoilingPolicyTests
         result.DaytimeReadings.Should().Be(2);
         result.Pr.Should().BeApproximately(0.9, 1e-9); // outage excluded → average over healthy reading only
         result.SoilingRatio.Should().BeApproximately(0.1, 1e-9);
+        result.Confidence.Should().BeApproximately(1.0 / 48.0, 1e-9); // one of two daytime readings is an outage
+    }
+
+    [Fact]
+    public void Compute_FullyOvercastDay_HasZeroConfidence()
+    {
+        var readings = Enumerable.Range(0, SoilingPolicy.DaytimeReadingsPerDay)
+            .Select(i => Reading(irradiation: 0.8, actualKw: 90, expectedKw: 100, cloudCover: 60))
+            .ToList();
+
+        var result = SoilingPolicy.Compute(readings, date: new DateOnly(2026, 11, 10));
+
+        result.Confidence.Should().Be(0.0);
+    }
+
+    [Fact]
+    public void Compute_HalfDayOutages_HalvesConfidence()
+    {
+        var readings = Enumerable.Range(0, SoilingPolicy.DaytimeReadingsPerDay)
+            .Select(i => Reading(
+                irradiation: 0.8,
+                actualKw: i < SoilingPolicy.DaytimeReadingsPerDay / 2 ? 0 : 90,
+                expectedKw: 100))
+            .ToList();
+
+        var result = SoilingPolicy.Compute(readings, date: new DateOnly(2026, 11, 10));
+
+        result.Confidence.Should().BeApproximately(0.5, 1e-9);
+    }
+
+    [Fact]
+    public void Compute_CleanFullDay_HasFullConfidence()
+    {
+        var readings = Enumerable.Range(0, SoilingPolicy.DaytimeReadingsPerDay)
+            .Select(i => Reading(irradiation: 0.8, actualKw: 90, expectedKw: 100, cloudCover: 59.9))
+            .ToList();
+
+        var result = SoilingPolicy.Compute(readings, date: new DateOnly(2026, 11, 10));
+
+        result.Confidence.Should().Be(1.0);
     }
 
     [Fact]

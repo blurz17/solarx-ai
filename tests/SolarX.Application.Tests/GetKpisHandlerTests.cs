@@ -27,6 +27,7 @@ public sealed class GetKpisHandlerTests
     {
         var panelA = Guid.NewGuid();
         var panelB = Guid.NewGuid();
+        var panelWithOnlyLowConfidenceRows = Guid.NewGuid();
 
         _soiling.FindByWorkspaceAndDateRange(
                 _workspaceId,
@@ -80,6 +81,21 @@ public sealed class GetKpisHandlerTests
                         Suspect = false,
                         ComputedAt = new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero),
                     },
+                    // This panel is counted in the date-window inventory total, but its low-confidence row contributes to no other KPI.
+                    new()
+                    {
+                        WorkspaceId = _workspaceId,
+                        PanelId = panelWithOnlyLowConfidenceRows,
+                        Date = new DateOnly(2026, 11, 10),
+                        Readings = 10,
+                        ExpectedKwh = 100,
+                        ActualKwh = 50,
+                        Pr = 0.5,
+                        SoilingRatio = 0.5,
+                        Confidence = 0.1,
+                        Suspect = false,
+                        ComputedAt = new DateTimeOffset(2026, 11, 10, 0, 0, 0, TimeSpan.Zero),
+                    },
                 });
 
         var result = await _handler.HandleAsync(
@@ -92,7 +108,7 @@ public sealed class GetKpisHandlerTests
 
         result.IsSuccess.Should().BeTrue();
         var kpis = result.Value!;
-        kpis.TotalPanels.Should().Be(2);
+        kpis.TotalPanels.Should().Be(3);
         kpis.AverageSoilingRatio.Should().BeApproximately(0.065, 1e-9); // mean(0.08, 0.05)
         kpis.PanelsRequiringCleaning.Should().Be(0); // 0.08 and 0.05 are not > 0.10
         kpis.FleetPerformanceRatio.Should().BeApproximately(0.935, 1e-9); // mean(0.92, 0.95)

@@ -32,6 +32,7 @@ public sealed class GetCorrelationHandler(
             ["irradiation"] = r => r.Irradiation,
             ["moduleTemperature"] = r => r.ModuleTemperature,
             ["ambientTemperature"] = r => r.AmbientTemperature,
+            ["relativeHumidity"] = r => r.RelativeHumidity,
             ["tempDiff"] = r => r.ModuleTemperature - r.AmbientTemperature,
             ["cloudCover"] = r => r.CloudCover,
             ["windSpeed"] = r => r.WindSpeed,
@@ -96,25 +97,35 @@ public sealed class GetCorrelationHandler(
             return 0.0;
         }
 
-        var sumX = 0.0;
-        var sumY = 0.0;
-        var sumXY = 0.0;
-        var sumX2 = 0.0;
-        var sumY2 = 0.0;
+        var count = 0;
+        var meanX = 0.0;
+        var meanY = 0.0;
+        var sumSquaresX = 0.0;
+        var sumSquaresY = 0.0;
+        var coMoment = 0.0;
 
         for (var i = 0; i < n; i++)
         {
             var xi = x[i];
             var yi = y[i];
-            sumX += xi;
-            sumY += yi;
-            sumXY += xi * yi;
-            sumX2 += xi * xi;
-            sumY2 += yi * yi;
+            if (!double.IsFinite(xi) || !double.IsFinite(yi))
+            {
+                continue;
+            }
+
+            count++;
+            var deltaX = xi - meanX;
+            var deltaY = yi - meanY;
+            meanX += deltaX / count;
+            meanY += deltaY / count;
+            sumSquaresX += deltaX * (xi - meanX);
+            sumSquaresY += deltaY * (yi - meanY);
+            coMoment += deltaX * (yi - meanY);
         }
 
-        var num = n * sumXY - sumX * sumY;
-        var den = Math.Sqrt((n * sumX2 - sumX * sumX) * (n * sumY2 - sumY * sumY));
-        return den == 0.0 ? 0.0 : num / den;
+        var denominator = Math.Sqrt(sumSquaresX) * Math.Sqrt(sumSquaresY);
+        return denominator <= 0.0 || !double.IsFinite(denominator)
+            ? 0.0
+            : Math.Clamp(coMoment / denominator, -1.0, 1.0);
     }
 }

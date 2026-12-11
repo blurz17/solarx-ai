@@ -212,6 +212,16 @@ Access tokens last **15 minutes**. Refresh tokens rotate on every use (30 days w
 | Header workspace chip (`DEMO SOLAR FARM`) | — | `GET /workspaces/current` |
 | Notification preferences block / bell | — | **cancelled** — no notification system (see §11) |
 
+Dashboard analytics notes: soiling-trend returns every daily or range-anchored weekly bucket, including
+empty buckets; their soiling averages and P90 values are `null` when no confident readings exist. The chart
+leaves those buckets blank instead of drawing a zero or connecting across the gap, and spans the selected
+date range. Quartile features include `relativeHumidity`; each series includes `whiskerMin`
+and `whiskerMax` (the lowest/highest observations within the 1.5×IQR bounds), while `min`/`max` preserve
+the absolute observed range and `outliers` lists values beyond those bounds. Correlation accepts all eight
+supported features: `irradiation`, `moduleTemperature`, `ambientTemperature`, `relativeHumidity`,
+`tempDiff`, `cloudCover`, `windSpeed`, and `acPower`. Scatter axes accept those same eight reading
+features, including `relativeHumidity`.
+
 ---
 
 ## 4. Upload flow (phase 3) — the one that needs polling
@@ -372,14 +382,20 @@ replaced by a real sensor formula later.
 expected_kw(t)   = model(weather(t))                     # weather-only expectation
 pr(t)            = clamp(actual_kw(t) / expected_kw(t), 0, 1.5)
 soiling_ratio(d) = clamp01( 1 - weighted_mean(pr over daytime readings of day d) )
-confidence(d)    = min(1, readings / 96) * (1 - cloudCoverPenalty) * (1 - outagePenalty)
+confidence(d)    = min(1, daytimeReadings / 48) * (1 - cloudCoverPenalty) * (1 - outagePenalty)
 ```
+
+The divisor 48 matches the bundled/uploaded data's 30-minute cadence; more frequent readings are
+allowed and the `min(1, ...)` term caps coverage at a full day. `cloudCoverPenalty` is the share
+of daytime readings with cloud cover >= 60% and `outagePenalty` is the share classified as outages;
+both are clamped to `[0, 1]`.
 
 ### Rules
 
 - Only **daytime** readings (`irradiation > 0.05`) count — reuses `LossPolicy.StandbyIrradiationThreshold`.
-- **Outage** readings (`actual ≈ 0` while `expected > 0`) are excluded from the average: an inverter
-  that is off is not a dirty panel. Reuses the `LossPolicy` outage classification.
+- **Outage** readings (`actual <= 1.0 kW` while `expected > 0`) are excluded from the average: the
+  shared 1.0 kW deadband treats small residual output as effectively off and keeps soiling aligned
+  with the existing loss/audit classification; an inverter that is off is not a dirty panel.
 - Readings in the **LossPolicy critical underperformance band** (`PR < 0.78`) are flagged `suspect`
   and excluded from the average: a 90% "soiled" day is a broken sensor, not dirt.
 - Days with `confidence < 0.5` are stored but excluded from KPI averages.

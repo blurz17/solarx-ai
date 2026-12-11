@@ -47,6 +47,7 @@ public sealed class GetScatterHandler(
             ["irradiation"] = r => r.Irradiation,
             ["moduleTemperature"] = r => r.ModuleTemperature,
             ["ambientTemperature"] = r => r.AmbientTemperature,
+            ["relativeHumidity"] = r => r.RelativeHumidity,
             ["tempDiff"] = r => r.ModuleTemperature - r.AmbientTemperature,
             ["cloudCover"] = r => r.CloudCover,
             ["windSpeed"] = r => r.WindSpeed,

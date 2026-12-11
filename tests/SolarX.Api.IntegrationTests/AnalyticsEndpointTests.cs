@@ -179,6 +179,97 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
     }
 
     [Fact]
+    public async Task Quartiles_RelativeHumidity_ReturnsQuartilesWhiskersAndOutliers()
+    {
+        var (plantId, _, _) = await SeedPlantInverterPanelAsync();
+        var date = new DateOnly(2020, 6, 1);
+        await using (var dbContext = CreateDbContext())
+        {
+            var start = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+            var humidity = new[] { 10d, 20d, 30d, 40d, 100d };
+            for (var index = 0; index < humidity.Length; index++)
+            {
+                dbContext.Readings.Add(new Reading
+                {
+                    Id = Guid.NewGuid(),
+                    PlantId = plantId,
+                    SourceKey = "INV-01",
+                    Timestamp = start.AddMinutes(index * 30),
+                    AcPowerKw = 100,
+                    Irradiation = 0.5,
+                    AmbientTemperature = 25,
+                    ModuleTemperature = 40,
+                    RelativeHumidity = humidity[index],
+                    CloudCover = 10,
+                    WindSpeed = 5,
+                    CreatedAt = start.AddMinutes(index * 30),
+                    CreatedByUserId = _userId,
+                });
+            }
+            await dbContext.SaveChangesAsync();
+        }
+
+        var body = await GetJson<JsonElement>("/api/v2/analytics/quartiles?from=2020-06-01&to=2020-06-01&features=relativeHumidity");
+        var series = body.GetProperty("series")[0];
+        series.GetProperty("feature").GetString().Should().Be("relativeHumidity");
+        series.GetProperty("min").GetDouble().Should().Be(10);
+        series.GetProperty("whiskerMin").GetDouble().Should().Be(10);
+        series.GetProperty("q1").GetDouble().Should().Be(20);
+        series.GetProperty("median").GetDouble().Should().Be(30);
+        series.GetProperty("q3").GetDouble().Should().Be(40);
+        series.GetProperty("whiskerMax").GetDouble().Should().Be(40);
+        series.GetProperty("max").GetDouble().Should().Be(100);
+        series.GetProperty("outliers")[0].GetDouble().Should().Be(100);
+    }
+
+    [Fact]
+    public async Task SoilingTrend_UsesSelectedRangeAndAnchorsPartialFirstWeekInsideRange()
+    {
+        var (_, inverterId, panelId) = await SeedPlantInverterPanelAsync();
+        await using (var dbContext = CreateDbContext())
+        {
+            var computedAt = DateTimeOffset.UtcNow;
+            foreach (var date in new[] { new DateOnly(2020, 6, 4), new DateOnly(2020, 6, 9), new DateOnly(2020, 6, 15) })
+            {
+                dbContext.DailyPanelSoilings.Add(new DailyPanelSoiling
+                {
+                    WorkspaceId = _workspaceId,
+                    PanelId = panelId,
+                    InverterId = inverterId,
+                    Date = date,
+                    Readings = 48,
+                    ExpectedKwh = 100,
+                    ActualKwh = 92,
+                    Pr = 0.92,
+                    SoilingRatio = 0.08,
+                    Confidence = 0.9,
+                    Suspect = false,
+                    ComputedAt = computedAt,
+                });
+            }
+            await dbContext.SaveChangesAsync();
+        }
+
+        var daily = await GetJson<JsonElement>("/api/v2/analytics/soiling-trend?from=2020-06-03&to=2020-06-18&granularity=day");
+        daily.GetProperty("granularity").GetString().Should().Be("day");
+        var dailyPoints = daily.GetProperty("points");
+            dailyPoints.GetArrayLength().Should().Be(16);
+            dailyPoints[0].GetProperty("date").GetString().Should().Be("2020-06-03");
+            dailyPoints[0].GetProperty("averageSoilingRatio").ValueKind.Should().Be(JsonValueKind.Null);
+            dailyPoints[1].GetProperty("date").GetString().Should().Be("2020-06-04");
+            dailyPoints[15].GetProperty("date").GetString().Should().Be("2020-06-18");
+
+        var weekly = await GetJson<JsonElement>("/api/v2/analytics/soiling-trend?from=2020-06-03&to=2020-06-18&granularity=week");
+        weekly.GetProperty("granularity").GetString().Should().Be("week");
+        var weeklyPoints = weekly.GetProperty("points");
+            weeklyPoints.GetArrayLength().Should().Be(3);
+            weeklyPoints[0].GetProperty("date").GetString().Should().Be("2020-06-03");
+            weeklyPoints[1].GetProperty("date").GetString().Should().Be("2020-06-10");
+            weeklyPoints[2].GetProperty("date").GetString().Should().Be("2020-06-17");
+            weeklyPoints[2].GetProperty("averageSoilingRatio").ValueKind.Should().Be(JsonValueKind.Null);
+    }
+
+    [Fact]
     public async Task Analytics_Kpis_KnownFixture_HandComputedSoilingRatio()
     {
         var (_, inverterId, panelId) = await SeedPlantInverterPanelAsync();
@@ -254,15 +345,50 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
         await dbContext.SaveChangesAsync();
 
         var matrix = await GetJson<JsonElement>(
-            $"/api/v2/analytics/correlation?features=irradiation,acPower&from={fromDate:yyyy-MM-dd}&to={toDate:yyyy-MM-dd}");
+            $"/api/v2/analytics/correlation?features=irradiation,moduleTemperature,ambientTemperature,relativeHumidity,tempDiff,cloudCover,windSpeed,acPower&from={fromDate:yyyy-MM-dd}&to={toDate:yyyy-MM-dd}");
         var features = matrix.GetProperty("features").EnumerateArray().Select(e => e.GetString()!).ToList();
-        features.Should().Equal(["irradiation", "acPower"]);
+        features.Should().Equal(["irradiation", "moduleTemperature", "ambientTemperature", "relativeHumidity", "tempDiff", "cloudCover", "windSpeed", "acPower"]);
         var mat = matrix.GetProperty("matrix");
-        mat.GetArrayLength().Should().Be(2);
+        mat.GetArrayLength().Should().Be(8);
+        mat.EnumerateArray().SelectMany(row => row.EnumerateArray()).Should().OnlyContain(value => double.IsFinite(value.GetDouble()));
         mat[0][0].GetDouble().Should().Be(1.0);
-        mat[1][1].GetDouble().Should().Be(1.0);
-        mat[0][1].GetDouble().Should().BeApproximately(1.0, 1e-6);
-        mat[1][0].GetDouble().Should().BeApproximately(1.0, 1e-6);
+        mat[7][7].GetDouble().Should().Be(1.0);
+        mat[0][7].GetDouble().Should().BeApproximately(1.0, 1e-6);
+        mat[7][0].GetDouble().Should().BeApproximately(1.0, 1e-6);
+    }
+
+    [Fact]
+    public async Task Analytics_Scatter_RelativeHumidityAxis_ReturnsHumidityValues()
+    {
+        var (plantId, _, _) = await SeedPlantInverterPanelAsync();
+        await using var dbContext = CreateDbContext();
+        var now = DateTimeOffset.UtcNow;
+        for (var i = 0; i < 3; i++)
+        {
+            dbContext.Readings.Add(new Reading
+            {
+                Id = Guid.NewGuid(),
+                PlantId = plantId,
+                SourceKey = "INV-01",
+                Timestamp = now.AddMinutes(i),
+                Irradiation = i * 0.25,
+                RelativeHumidity = 35 + i * 10,
+                CreatedAt = now,
+                CreatedByUserId = _userId,
+            });
+        }
+        await dbContext.SaveChangesAsync();
+
+        var from = DateOnly.FromDateTime(now.UtcDateTime).AddDays(-1);
+        var to = DateOnly.FromDateTime(now.UtcDateTime).AddDays(1);
+        var response = await GetJson<JsonElement>(
+            $"/api/v2/analytics/scatter?x=irradiation&y=relativeHumidity&maxPoints=1000&from={from:yyyy-MM-dd}&to={to:yyyy-MM-dd}");
+
+        response.GetProperty("x").GetString().Should().Be("irradiation");
+        response.GetProperty("y").GetString().Should().Be("relativeHumidity");
+        response.GetProperty("totalPoints").GetInt32().Should().Be(3);
+        response.GetProperty("points").EnumerateArray().Select(point => point.GetProperty("y").GetDouble())
+            .Should().Equal(35, 45, 55);
     }
 
     private async Task<T> GetJson<T>(string path)

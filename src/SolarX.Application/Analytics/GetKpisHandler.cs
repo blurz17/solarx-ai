@@ -85,6 +85,7 @@ public sealed class GetKpisHandler(
     {
         var confident = rows.Where(r => r.Confidence >= SoilingPolicy.MinConfidenceForKpi).ToList();
 
+        // Count panels with any row in the requested window, including panels represented only by low-confidence days.
         var totalPanels = rows.Select(r => r.PanelId).Distinct().Count();
         var averageSoilingRatio = confident.Any() ? confident.Average(r => r.SoilingRatio) : 0.0;
         var fleetPerformanceRatio = confident.Any() ? confident.Average(r => r.Pr) : 0.0;

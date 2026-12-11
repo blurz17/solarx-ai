@@ -10,7 +10,11 @@ describe('ScHeatmapComponent', () => {
     await fixture.whenStable();
     expect(fixture.nativeElement.querySelectorAll('tbody tr')).toHaveLength(2);
     expect(fixture.nativeElement.querySelectorAll('td')).toHaveLength(4);
-    expect(fixture.nativeElement.querySelector('tbody tr th').textContent.trim()).toBe('irradiation');
+    expect(fixture.nativeElement.querySelector('tbody tr th').textContent.trim()).toBe('Irradiation');
+    expect(fixture.nativeElement.querySelector('.column-label span')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.legend i')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('td').style.color).toBe('rgb(255, 255, 255)');
+    expect(fixture.nativeElement.querySelector('.legend-mid').textContent).toBe('0');
   });
 
   it('shows an honest empty state', async () => {

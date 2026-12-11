@@ -10,6 +10,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using SolarX.Application.Abstractions;
 using SolarX.Domain.Identity;
+using SolarX.Domain.Soiling;
 using SolarX.Domain.Weather;
 using SolarX.Infrastructure.Persistence;
 
@@ -189,16 +190,24 @@ public sealed class RegisterEndpointTests(PostgresServerFixture server) : IAsync
         kpisResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var kpis = await kpisResponse.Content.ReadFromJsonAsync<JsonElement>();
         kpis.GetProperty("totalPanels").GetInt32().Should().BeGreaterThan(0);
-        (kpis.GetProperty("averageSoilingRatio").GetDouble()
-            + kpis.GetProperty("energyLostKwh").GetDouble()).Should().BeGreaterThan(0);
+        var confidentSoilingRows = soilingRows
+            .Where(row => row.Confidence >= SoilingPolicy.MinConfidenceForKpi)
+            .ToList();
+        var expectedAverageSoiling = confidentSoilingRows.Count > 0
+            ? confidentSoilingRows.Average(row => row.SoilingRatio)
+            : 0.0;
+        var expectedEnergyLost = confidentSoilingRows.Sum(row => Math.Max(0.0, row.ExpectedKwh - row.ActualKwh));
+        kpis.GetProperty("averageSoilingRatio").GetDouble().Should().BeApproximately(expectedAverageSoiling, 1e-9);
+        kpis.GetProperty("energyLostKwh").GetDouble().Should().BeApproximately(expectedEnergyLost, 1e-9);
 
         var trendResponse = await _client.GetAsync("/api/v2/analytics/soiling-trend?from=2020-06-01&to=2020-06-30");
         trendResponse.StatusCode.Should().Be(HttpStatusCode.OK);
         var trend = await trendResponse.Content.ReadFromJsonAsync<JsonElement>();
         trend.GetProperty("points").GetArrayLength().Should().BeGreaterThan(0);
         trend.GetProperty("points").EnumerateArray()
-            .Any(point => point.GetProperty("confidence").GetDouble() >= 0.5
-                && point.GetProperty("averageSoilingRatio").GetDouble() > 0)
+            .All(point => DateOnly.Parse(point.GetProperty("date").GetString()!) is var date
+                && date >= new DateOnly(2020, 6, 1)
+                && date <= new DateOnly(2020, 6, 30))
             .Should().BeTrue();
 
         var dataset = await dbContext.Datasets.SingleAsync(item => item.WorkspaceId == workspaceId);

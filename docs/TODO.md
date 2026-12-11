@@ -69,11 +69,11 @@ Chart audit vs. the Python v1 charts on `origin/main`: the 10 old charts (box pl
 - [x] **P4-01** Define and document the **soiling ratio** formula (per D1-a): `soilingRatio = clamp01(1 - PR)` over weather-corrected expected output, per panel per day, with a minimum-readings guard; write the formula, its assumptions and its failure modes into the code and into `docs/api/frontend-endpoints.md`.
 - [x] **P4-02** Materialise `daily_panel_soiling(workspace_id, panel_id, date, pr, soiling_ratio, readings, confidence)` in the processing worker; backfill job for existing datasets.
 - [x] **P4-03** `GET /api/v2/analytics/kpis` — `totalPanels`, `averageSoilingRatio`, `panelsRequiringCleaning`, `fleetPerformanceRatio`, `energyLostKwh`, `lastUpdated`, each with a `delta` vs. the previous period.
-- [x] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart.
+- [x] **P4-04** `GET /api/v2/analytics/soiling-trend?from&to&granularity=day|week&panelId=` — series for the soiling chart; returns every range bucket with null statistics for buckets lacking confident observations.
 - [x] **P4-05** `GET /api/v2/analytics/distribution?feature=&bins=` — histogram for irradiation / module temperature / hour of day.
-- [x] **P4-06** `GET /api/v2/analytics/quartiles?features=` — box-plot stats (min, q1, median, q3, max, outliers[]).
-- [x] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap.
-- [x] **P4-08** `GET /api/v2/analytics/scatter?x=&y=&maxPoints=1000` — down-sampled points (deterministic sampling, documented).
+- [x] **P4-06** `GET /api/v2/analytics/quartiles?features=` — box-plot stats (min, non-outlier whiskerMin, q1, median, q3, whiskerMax, max, outliers[]); irradiation and relative humidity are supported.
+- [x] **P4-07** `GET /api/v2/analytics/correlation?features=` — Pearson matrix for the heatmap; stable online covariance avoids overflow/NaN for large feature offsets.
+- [x] **P4-08** `GET /api/v2/analytics/scatter?x=&y=&maxPoints=1000` — down-sampled points (deterministic sampling, documented); supports relative humidity on either axis.
 - [x] **P4-09** CUT — analytics caching deferred (TODO: revisit caching + composite indexes if query latency exceeds the p95 < 400 ms target). The indexes it mentioned can be added later if queries turn out slow.
 - [x] **P4-10** Tests: empty workspace, single panel, known fixture producing a hand-computed soiling ratio, correlation matrix symmetry.
 

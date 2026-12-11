@@ -1,4 +1,4 @@
-import { bandPath, boxPlotGeometry, chartGeometry, dateTicks, heatmapColor, linePath, niceTicks, scaleDate, scaleLinear, scatterSample } from './chart-math';
+import { bandPath, boxPlotGeometry, chartGeometry, dateTicks, heatmapColor, heatmapLabelColor, linePath, niceTicks, scaleDate, scaleLinear, scatterSample } from './chart-math';
 
 describe('chart math', () => {
   it('creates pleasant numeric ticks including zero-crossing data', () => {
@@ -48,9 +48,23 @@ describe('chart math', () => {
     expect(scatterSample([0, 1, 2, 3, 4], 3)).toEqual([0, 2, 4]);
     expect(scatterSample([0, 1], 2000)).toEqual([0, 1]);
     expect(scatterSample([1, 2], 0)).toEqual([]);
-    expect(heatmapColor(-1)).toBe('#bed4c6');
-    expect(heatmapColor(0)).toBe('#f3f6f4');
-    expect(heatmapColor(1)).toBe('#173f35');
-    expect(heatmapColor(5)).toBe('#173f35');
+    expect(heatmapColor(-1)).toBe('#2166ac');
+    expect(heatmapColor(0)).toBe('#f7f7f7');
+    expect(heatmapColor(1)).toBe('#b2182b');
+    expect(heatmapColor(5)).toBe('#b2182b');
+    expect(heatmapLabelColor(0.9)).toBe('#ffffff');
+    expect(heatmapLabelColor(0)).toBe('#18212b');
+    expect(heatmapLabelColor(0.6)).toBe('#18212b');
+    expect(heatmapLabelColor(-0.6)).toBe('#18212b');
+  });
+
+  it('draws whiskers to the non-outlier endpoints when the range includes outliers', () => {
+    const [geometry] = boxPlotGeometry([
+      { min: 0, whiskerMin: 1, q1: 2, median: 4, q3: 6, whiskerMax: 8, max: 10, outliers: [0, 10] },
+    ], [0, 100]);
+    expect(geometry.minX).toBeLessThan(geometry.q1X);
+    expect(geometry.maxX).toBeGreaterThan(geometry.q3X);
+    expect(geometry.minX).toBeGreaterThan(0);
+    expect(geometry.maxX).toBeLessThan(100);
   });
 });

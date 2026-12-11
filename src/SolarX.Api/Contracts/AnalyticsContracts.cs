@@ -47,9 +47,11 @@ public sealed record AnalyticsQuartilesResponse(
 public sealed record AnalyticsQuartileSeriesResponse(
     string Feature,
     double Min,
+    double WhiskerMin,
     double Q1,
     double Median,
     double Q3,
+    double WhiskerMax,
     double Max,
     IReadOnlyList<double> Outliers);
 

@@ -26,8 +26,8 @@ public sealed class GetQuartilesHandlerTests
     {
         var expected = new List<QuartileDto>
         {
-            new("irradiation", 0, 0.11, 0.41, 0.72, 1.09, [1.11, 1.12]),
-            new("ambientTemperature", 10, 20, 25, 30, 40, []),
+            new("irradiation", 0, 0, 0.11, 0.41, 0.72, 1.09, 1.12, [1.11, 1.12]),
+            new("ambientTemperature", 10, 10, 20, 25, 30, 40, 40, []),
         };
 
         _readings.FindQuartilesAsync(
@@ -55,6 +55,8 @@ public sealed class GetQuartilesHandlerTests
         series[0].Q1.Should().Be(0.11);
         series[0].Median.Should().Be(0.41);
         series[0].Q3.Should().Be(0.72);
+        series[0].WhiskerMin.Should().Be(0);
+        series[0].WhiskerMax.Should().Be(1.09);
         series[0].Outliers.Should().Equal([1.11, 1.12]);
         series[1].Feature.Should().Be("ambientTemperature");
     }
@@ -75,6 +77,7 @@ public sealed class GetQuartilesHandlerTests
         result.Error!.Code.Should().Be("bad_request");
         result.Error.Message.Should().Contain("nonsense");
         result.Error.Message.Should().Contain("irradiation");
+        result.Error.Message.Should().Contain("relativeHumidity");
         result.Error.Message.Should().Contain("tempDiff");
     }
 

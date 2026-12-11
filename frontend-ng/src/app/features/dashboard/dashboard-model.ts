@@ -21,8 +21,8 @@ export interface AnalyticsKpis {
 
 export interface SoilingTrendPoint {
   date: string;
-  averageSoilingRatio: number;
-  p90SoilingRatio: number;
+  averageSoilingRatio: number | null;
+  p90SoilingRatio: number | null;
   panelsRequiringCleaning: number;
   confidence: number;
 }
@@ -55,10 +55,13 @@ export interface AnalyticsDistribution {
 
 export interface QuartileSeries {
   feature: string;
+  displayName?: string;
   min: number;
+  whiskerMin?: number;
   q1: number;
   median: number;
   q3: number;
+  whiskerMax?: number;
   max: number;
   outliers: number[];
 }
@@ -90,7 +93,9 @@ export interface AnalyticsScatter {
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 export const DEFAULT_DISTRIBUTION_FEATURE = 'irradiation';
-export const DEFAULT_QUARTILE_FEATURES = ['irradiation', 'moduleTemperature', 'ambientTemperature'];
-export const DEFAULT_CORRELATION_FEATURES = ['irradiation', 'moduleTemperature', 'ambientTemperature'];
+export const DEFAULT_QUARTILE_FEATURE = 'irradiation';
+export const DEFAULT_CORRELATION_FEATURES = [
+  'irradiation', 'moduleTemperature', 'ambientTemperature', 'relativeHumidity', 'tempDiff', 'cloudCover', 'windSpeed', 'acPower',
+];
 export const DEFAULT_SCATTER_X = 'irradiation';
 export const DEFAULT_SCATTER_Y = 'moduleTemperature';

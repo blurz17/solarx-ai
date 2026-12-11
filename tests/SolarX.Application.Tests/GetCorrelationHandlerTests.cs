@@ -76,6 +76,49 @@ public sealed class GetCorrelationHandlerTests
         result.Error!.Code.Should().Be("bad_request");
         result.Error.Message.Should().Contain("nonsense");
         result.Error.Message.Should().Contain("acPower");
+        result.Error.Message.Should().Contain("relativeHumidity");
+    }
+
+    [Fact]
+    public async Task HandleAsync_IncludesRelativeHumidityAsAvailableFeature()
+    {
+        var readings = new[]
+        {
+            new Reading { Irradiation = 0.1, RelativeHumidity = 20 },
+            new Reading { Irradiation = 0.2, RelativeHumidity = 40 },
+            new Reading { Irradiation = 0.3, RelativeHumidity = 60 },
+        };
+        _readings.FindByWorkspaceAndTimeRangeAsync(
+                _workspaceId, Arg.Any<DateOnly>(), Arg.Any<DateOnly>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(readings);
+
+        var result = await _handler.HandleAsync(new GetCorrelationQuery(
+            Guid.NewGuid(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), ["irradiation", "relativeHumidity"], null));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Features.Should().Equal("irradiation", "relativeHumidity");
+        result.Value.Matrix[0][1].Should().BeApproximately(1, 1e-9);
+    }
+
+    [Fact]
+    public async Task HandleAsync_LargeFeatureOffsets_ReturnsFiniteCorrelation()
+    {
+        var readings = new[]
+        {
+            new Reading { Irradiation = 1_000_000_000, AcPowerKw = 1_000_000_010 },
+            new Reading { Irradiation = 1_000_000_001, AcPowerKw = 1_000_000_012 },
+            new Reading { Irradiation = 1_000_000_002, AcPowerKw = 1_000_000_014 },
+        };
+        _readings.FindByWorkspaceAndTimeRangeAsync(
+                _workspaceId, Arg.Any<DateOnly>(), Arg.Any<DateOnly>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(readings);
+
+        var result = await _handler.HandleAsync(new GetCorrelationQuery(
+            Guid.NewGuid(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), ["irradiation", "acPower"], null));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Matrix[0][1].Should().BeApproximately(1.0, 1e-12);
+        result.Value.Matrix.SelectMany(row => row).Should().OnlyContain(value => double.IsFinite(value));
     }
 
     [Fact]

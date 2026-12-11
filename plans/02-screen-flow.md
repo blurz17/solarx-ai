@@ -45,7 +45,7 @@ login  ──429──▶ stay (rate limit alert + retry countdown)
 login  ──400──▶ stay (field errors)
 forgot ──204──▶ success card → "Back to log in" → /login
 forgot ──404 not_found──▶ stay ("Email doesn't exist. Contact admin." + Back)
-dashboard sidebar: Dashboard | Upload dataset | Model evaluation | Predictions | Settings
+dashboard sidebar: Dashboard | Upload dataset | Datasets | Model evaluation | Cleaning recommendations | Predictions | Loss assessment | Forecast | Settings
 header profile → /settings; "← Log out" → POST /auth/logout → /login
 session-expired (401 + refresh failed) → /login (returnUrl breadcrumb; message "Your session ended. Please log in again.")
 ```

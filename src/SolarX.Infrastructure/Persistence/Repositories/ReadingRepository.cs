@@ -162,7 +162,7 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
 
             if (aggregate is null || aggregate.Min is null)
             {
-                results.Add(new QuartileDto(feature, 0, 0, 0, 0, 0, []));
+                results.Add(new QuartileDto(feature, 0, 0, 0, 0, 0, 0, 0, []));
                 continue;
             }
 
@@ -179,6 +179,25 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
             var outlierParameters = parameters.Concat(
                 new[] { new NpgsqlParameter("@lower", lower), new NpgsqlParameter("@upper", upper) })
                 .ToArray();
+
+            var whiskerSql = $$"""
+                SELECT MIN(x) FILTER (WHERE x >= @lower AND x <= @upper) AS "WhiskerMin",
+                       MAX(x) FILTER (WHERE x >= @lower AND x <= @upper) AS "WhiskerMax"
+                FROM (
+                    SELECT {{expr}} AS x
+                    FROM readings r
+                    JOIN plants p ON r."plant_id" = p."id"
+                    WHERE p."workspace_id" = @p0
+                      AND r."timestamp" >= @p1
+                      AND r."timestamp" <= @p2
+                      {{plantWhere}}
+                      AND {{expr}} IS NOT NULL
+                ) sub
+                """;
+
+            var whiskers = await dbContext.Database
+                .SqlQueryRaw<QuartileWhiskerRow>(whiskerSql, outlierParameters)
+                .FirstOrDefaultAsync(cancellationToken);
 
             var outlierSql = $$"""
                 SELECT x
@@ -203,9 +222,11 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
             results.Add(new QuartileDto(
                 feature,
                 min,
+                whiskers?.WhiskerMin ?? min,
                 q1,
                 median,
                 q3,
+                whiskers?.WhiskerMax ?? max,
                 max,
                 outliers));
         }
@@ -218,6 +239,7 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
         "irradiation" => "r.\"irradiation\"",
         "moduleTemperature" => "r.\"module_temperature\"",
         "ambientTemperature" => "r.\"ambient_temperature\"",
+        "relativeHumidity" => "r.\"relative_humidity\"",
         "tempDiff" => "r.\"module_temperature\" - r.\"ambient_temperature\"",
         "cloudCover" => "r.\"cloud_cover\"",
         "windSpeed" => "r.\"wind_speed\"",
@@ -230,4 +252,6 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
         double? Median,
         double? Q3,
         double? Max);
+
+    private sealed record QuartileWhiskerRow(double? WhiskerMin, double? WhiskerMax);
 }

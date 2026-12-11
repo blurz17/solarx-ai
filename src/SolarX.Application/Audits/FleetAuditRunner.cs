@@ -190,6 +190,7 @@ public sealed class FleetAuditRunner(IAiInferenceClient inferenceClient)
                 Error.Upstream("The inference service returned an unexpected number of predictions."));
         }
 
+        // Keep a 1 kW denominator floor so near-zero model predictions cannot make performance ratios unstable.
         var expectedPowers = inference.Predictions.Select(p => Math.Max(1.0, p)).ToList();
         return Result<(IReadOnlyList<AuditReading>, IReadOnlyList<double>)>.Ok((active, expectedPowers));
     }

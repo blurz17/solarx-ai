@@ -30,6 +30,7 @@ describe('DashboardStore', () => {
   it('starts six independent requests with range and endpoint-specific defaults', () => {
     const store = TestBed.inject(DashboardStore);
     const range = store.range();
+    expect(store.scatterAxes()).toEqual({ x: 'irradiation', y: 'moduleTemperature' });
     expect(api.get).toHaveBeenCalledTimes(6);
     expect(requests.map(request => request.path).sort()).toEqual([
       '/analytics/correlation', '/analytics/distribution', '/analytics/kpis', '/analytics/quartiles', '/analytics/scatter', '/analytics/soiling-trend',
@@ -68,10 +69,13 @@ describe('DashboardStore', () => {
 
   it('uses the wire contract feature identifiers in feature query parameters', () => {
     const store = TestBed.inject(DashboardStore);
-    expect(requests.find(request => request.path.endsWith('quartiles'))?.options).toMatchObject({ params: { features: 'irradiation,moduleTemperature,ambientTemperature' } });
-    expect(requests.find(request => request.path.endsWith('correlation'))?.options).toMatchObject({ params: { features: 'irradiation,moduleTemperature,ambientTemperature' } });
-    store.setScatterAxes('irradiation', 'moduleTemperature');
-    expect(requests.at(-1)?.options).toMatchObject({ params: { x: 'irradiation', y: 'moduleTemperature' } });
+    expect(store.quartileFeature()).toBe('irradiation');
+    expect(requests.find(request => request.path.endsWith('quartiles'))?.options).toMatchObject({ params: { features: 'irradiation' } });
+    expect(requests.find(request => request.path.endsWith('correlation'))?.options).toMatchObject({ params: { features: 'irradiation,moduleTemperature,ambientTemperature,relativeHumidity,tempDiff,cloudCover,windSpeed,acPower' } });
+    expect(requests.find(request => request.path.endsWith('scatter'))?.options).toMatchObject({ params: { x: 'irradiation', y: 'moduleTemperature' } });
+    store.setQuartileFeature('relativeHumidity');
+    expect(store.quartileFeature()).toBe('relativeHumidity');
+    expect(requests.at(-1)?.options).toMatchObject({ params: { features: 'relativeHumidity' } });
   });
 
   it('debounces rapid scatter axis changes into one network request', () => {
@@ -87,6 +91,20 @@ describe('DashboardStore', () => {
       vi.advanceTimersByTime(1);
       expect(api.get).toHaveBeenCalledTimes(7);
       expect(requests.at(-1)?.options).toMatchObject({ params: { x: 'irradiation', y: 'moduleTemperature' } });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('requests the relative humidity feature when selected for a scatter axis', () => {
+    vi.useFakeTimers();
+    try {
+      const store = TestBed.inject(DashboardStore);
+      store.setScatterAxes('irradiation', 'relativeHumidity');
+      vi.advanceTimersByTime(300);
+      expect(store.scatterAxes()).toEqual({ x: 'irradiation', y: 'relativeHumidity' });
+      expect(requests.at(-1)?.path).toBe('/analytics/scatter');
+      expect(requests.at(-1)?.options).toMatchObject({ params: { x: 'irradiation', y: 'relativeHumidity' } });
     } finally {
       vi.useRealTimers();
     }

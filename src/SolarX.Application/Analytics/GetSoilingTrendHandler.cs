@@ -20,8 +20,8 @@ public sealed record GetSoilingTrendQuery(
 /// </summary>
 public sealed record TrendPoint(
     DateOnly Date,
-    double AverageSoilingRatio,
-    double P90SoilingRatio,
+    double? AverageSoilingRatio,
+    double? P90SoilingRatio,
     int PanelsRequiringCleaning,
     double Confidence);
 

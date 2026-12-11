@@ -58,9 +58,11 @@ public sealed class DailyPanelSoilingRepository(SolarXDbContext dbContext) : IDa
         string? plantId = null,
         CancellationToken cancellationToken = default)
     {
-        var bucketExpr = string.Equals(granularity, "week", StringComparison.OrdinalIgnoreCase)
-            ? "date_trunc('week', dps.\"date\")::date"
+        var weekly = string.Equals(granularity, "week", StringComparison.OrdinalIgnoreCase);
+        var bucketExpr = weekly
+            ? "(@p1::date + ((dps.\"date\" - @p1::date) / 7) * 7)"
             : "dps.\"date\"";
+        var interval = weekly ? "7 days" : "1 day";
 
         var parameters = new List<NpgsqlParameter>
         {
@@ -83,21 +85,32 @@ public sealed class DailyPanelSoilingRepository(SolarXDbContext dbContext) : IDa
         }
 
         var sql = $$"""
-            SELECT {{bucketExpr}} AS "BucketDate",
-                   AVG(dps.soiling_ratio) FILTER (WHERE dps.confidence >= 0.5) AS "AverageSoilingRatio",
-                   percentile_cont(0.90) WITHIN GROUP (ORDER BY dps.soiling_ratio)
-                       FILTER (WHERE dps.confidence >= 0.5) AS "P90SoilingRatio",
-                   COUNT(DISTINCT dps.panel_id) FILTER (
-                       WHERE dps.confidence >= 0.5 AND dps.soiling_ratio > 0.10) AS "PanelsRequiringCleaning",
-                   AVG(dps.confidence) AS "Confidence"
-            FROM daily_panel_soiling dps
-            {{plantJoin}}
-            WHERE dps.workspace_id = @p0
-              AND dps."date" >= @p1
-              AND dps."date" <= @p2
-              {{plantCondition}}
-            GROUP BY "BucketDate"
-            ORDER BY "BucketDate"
+            WITH buckets AS (
+                SELECT generate_series(@p1::date, @p2::date, interval '{{interval}}')::date AS "BucketDate"
+            ), aggregated AS (
+                SELECT {{bucketExpr}} AS "BucketDate",
+                       AVG(dps.soiling_ratio) FILTER (WHERE dps.confidence >= 0.5) AS "AverageSoilingRatio",
+                       percentile_cont(0.90) WITHIN GROUP (ORDER BY dps.soiling_ratio)
+                           FILTER (WHERE dps.confidence >= 0.5) AS "P90SoilingRatio",
+                       COUNT(DISTINCT dps.panel_id) FILTER (
+                           WHERE dps.confidence >= 0.5 AND dps.soiling_ratio > 0.10) AS "PanelsRequiringCleaning",
+                       AVG(dps.confidence) AS "Confidence"
+                FROM daily_panel_soiling dps
+                {{plantJoin}}
+                WHERE dps.workspace_id = @p0
+                  AND dps."date" >= @p1
+                  AND dps."date" <= @p2
+                  {{plantCondition}}
+                GROUP BY "BucketDate"
+            )
+            SELECT buckets."BucketDate",
+                   aggregated."AverageSoilingRatio",
+                   aggregated."P90SoilingRatio",
+                   COALESCE(aggregated."PanelsRequiringCleaning", 0) AS "PanelsRequiringCleaning",
+                   COALESCE(aggregated."Confidence", 0.0) AS "Confidence"
+            FROM buckets
+            LEFT JOIN aggregated USING ("BucketDate")
+            ORDER BY buckets."BucketDate"
             """;
 
         var rows = await dbContext.Database
@@ -106,8 +119,8 @@ public sealed class DailyPanelSoilingRepository(SolarXDbContext dbContext) : IDa
 
         return rows.Select(r => new TrendPoint(
             r.BucketDate,
-            r.AverageSoilingRatio ?? 0.0,
-            r.P90SoilingRatio ?? 0.0,
+            r.AverageSoilingRatio,
+            r.P90SoilingRatio,
             r.PanelsRequiringCleaning ?? 0,
             r.Confidence ?? 0.0)).ToList();
     }

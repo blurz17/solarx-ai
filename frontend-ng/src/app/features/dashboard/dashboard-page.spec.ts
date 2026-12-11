@@ -39,7 +39,7 @@ function flushAnalytics(http: HttpTestingController, panelKpis: typeof kpis): vo
     if (request.request.url.endsWith('/kpis')) request.flush(panelKpis);
     else if (request.request.url.endsWith('/soiling-trend')) request.flush({ granularity: 'day', points: [] });
     else if (request.request.url.endsWith('/distribution')) request.flush({ feature: 'irradiation', unit: 'kW/m²', bins: [{ from: 0, to: 1, count: 10 }], stats: { min: 0, max: 1, mean: 0.5, median: 0.5, count: 10 } });
-    else if (request.request.url.endsWith('/quartiles')) request.flush({ series: [{ feature: 'irradiation', min: 0, q1: 0.2, median: 0.4, q3: 0.6, max: 1, outliers: [] }] });
+    else if (request.request.url.endsWith('/quartiles')) request.flush({ series: [{ feature: 'irradiation', min: 0, whiskerMin: 0.05, q1: 0.2, median: 0.4, q3: 0.6, whiskerMax: 0.95, max: 1, outliers: [] }] });
     else if (request.request.url.endsWith('/correlation')) request.flush({ features: ['irradiation'], matrix: [[1]] });
     else request.flush({ x: 'irradiation', y: 'moduleTemperature', totalPoints: 1, sampled: false, points: [{ x: 0.5, y: 30, panelId: 'p-1', timestamp: '2020-06-01T10:00:00Z' }] });
   }
@@ -62,6 +62,19 @@ describe('DashboardPageComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('sc-box-plot')).toHaveLength(1);
     expect(fixture.nativeElement.querySelectorAll('sc-heatmap')).toHaveLength(1);
     expect(fixture.nativeElement.querySelectorAll('sc-scatter-plot')).toHaveLength(1);
+    const scatterCard = Array.from(fixture.nativeElement.querySelectorAll('.card') as NodeListOf<Element>)
+      .find((card: Element) => card.querySelector('h2')?.textContent?.includes('Scatter plot'))!;
+    const scatterAxes = scatterCard.querySelectorAll('select');
+    expect((scatterAxes[0] as HTMLSelectElement).value).toBe('irradiation');
+    expect((scatterAxes[1] as HTMLSelectElement).value).toBe('moduleTemperature');
+    expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Dashboard');
+    expect(fixture.nativeElement.textContent).toContain('Box plot');
+    expect(fixture.nativeElement.querySelector('sc-box-plot .feature')?.textContent.trim()).toBe('Irradiation');
+    expect(fixture.nativeElement.querySelector('sc-heatmap .legend')).toBeTruthy();
+    const boxFeatureSelect = Array.from(fixture.nativeElement.querySelectorAll('.card') as NodeListOf<Element>)
+      .find((card: Element) => card.querySelector('h2')?.textContent?.includes('Box plot'))
+      ?.querySelector('select');
+    expect(boxFeatureSelect?.hasAttribute('multiple')).toBe(false);
   });
 
   it('renders the upload empty-state CTA when KPI totalPanels is zero', () => {
@@ -81,5 +94,27 @@ describe('DashboardPageComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('sc-empty-state')).toHaveLength(2);
     expect(fixture.nativeElement.querySelectorAll('sc-histogram')).toHaveLength(1);
     expect(fixture.nativeElement.textContent).not.toContain('Could not load');
+  });
+
+  it('displays all returned daily buckets and no confidence shadow in the trend chart', () => {
+    const { fixture, http } = setup(44);
+    const requests = http.match(request => request.url.includes('/api/v2/analytics/'));
+    for (const request of requests) {
+      if (request.request.url.endsWith('/kpis')) request.flush(kpis);
+      else if (request.request.url.endsWith('/soiling-trend')) request.flush({ granularity: 'day', points: [
+        { date: '2020-06-01', averageSoilingRatio: 0.1, p90SoilingRatio: 0.2, panelsRequiringCleaning: 0, confidence: 0.8 },
+        { date: '2020-06-02', averageSoilingRatio: null, p90SoilingRatio: null, panelsRequiringCleaning: 0, confidence: 0 },
+        { date: '2020-06-03', averageSoilingRatio: 0.3, p90SoilingRatio: 0.4, panelsRequiringCleaning: 0, confidence: 0.9 },
+      ] });
+      else if (request.request.url.endsWith('/distribution')) request.flush({ feature: 'irradiation', unit: 'kW/m²', bins: [], stats: { min: 0, max: 1, mean: 0.5, median: 0.5, count: 0 } });
+      else if (request.request.url.endsWith('/quartiles')) request.flush({ series: [] });
+      else if (request.request.url.endsWith('/correlation')) request.flush({ features: [], matrix: [] });
+      else request.flush({ x: 'irradiation', y: 'moduleTemperature', totalPoints: 0, sampled: false, points: [] });
+    }
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('sc-line-chart circle.dot')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelectorAll('sc-line-chart path.line')).toHaveLength(2);
+    expect(fixture.nativeElement.querySelector('sc-line-chart .band')).toBeNull();
+    expect(fixture.nativeElement.textContent).toContain('every day bucket');
   });
 });

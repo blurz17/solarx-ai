@@ -3,7 +3,7 @@ import { DecimalPipe, PercentPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ScMetricComponent } from '../../shared/ui/metric';
 import { ScEmptyStateComponent } from '../../shared/ui/empty-state';
-import { ScLineChartComponent, LineChartPoint } from '../../shared/charts/sc-line-chart';
+import { ScLineChartComponent, LineChartGap, LineChartPoint } from '../../shared/charts/sc-line-chart';
 import { ScHistogramComponent } from '../../shared/charts/sc-histogram';
 import { ScBoxPlotComponent } from '../../shared/charts/sc-box-plot';
 import { ScHeatmapComponent } from '../../shared/charts/sc-heatmap';
@@ -11,7 +11,7 @@ import { ScScatterPlotComponent } from '../../shared/charts/sc-scatter-plot';
 import { PageHeadingComponent } from '../../shared/layout/page-heading';
 import { DashboardRangeControlComponent } from './dashboard-range-control';
 import { DashboardStore } from './dashboard-store';
-import { SoilingTrendPoint } from './dashboard-model';
+import { QuartileSeries, SoilingTrendPoint } from './dashboard-model';
 
 const FEATURES = [
   ['irradiation', 'Irradiation'], ['moduleTemperature', 'Module temperature'], ['ambientTemperature', 'Ambient temperature'],
@@ -57,7 +57,8 @@ const FEATURES = [
           <header><div><h2>Soiling over time</h2><p>Average soiling ratio and 90th percentile</p></div><sc-dashboard-range-control [range]="store.range()" [granularity]="store.granularity()" [showGranularity]="true" (rangeChange)="store.setRange($event.from, $event.to)" (granularityChange)="store.setGranularity($event)" /></header>
           @if (store.trend().data; as trend) {
             @if (trend.points.length) {
-              <sc-line-chart [points]="trendPoints(trend.points)" yLabel="Soiling ratio" xType="date" [ariaLabel]="'Soiling ratio trend, ' + trend.points.length + ' data points'" />
+              <sc-line-chart [points]="trendPoints(trend.points)" [xDomain]="[store.range().from, store.range().to]" yLabel="Soiling ratio" xType="date" [ariaLabel]="'Soiling ratio trend, ' + trend.points.length + ' observed ' + trend.granularity + ' data points from ' + store.range().from + ' to ' + store.range().to" />
+              <p class="chart-note">Showing every {{ trend.granularity }} bucket across {{ store.range().from }}–{{ store.range().to }}; buckets without confident readings are left blank.</p>
               <div class="confidence"><span>Data confidence</span><strong>{{ meanConfidence(trend.points) | percent:'1.0-0' }} average</strong><span class="confidence-track">@for (point of trend.points; track point.date) { <i [style.opacity]="0.25 + 0.75 * point.confidence" [title]="point.date + ': ' + (point.confidence | percent:'1.0-0')"></i> }</span></div>
             } @else { <sc-empty-state title="No soiling trend in this date range" subtitle="Choose another date range or upload a dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> }
           } @else if (store.trend().status === 'loading') { <div class="chart-loading">Loading soiling trend…</div> } @else if (store.trend().status === 'error') { <p class="card-error" role="alert">Could not load the soiling trend. <button (click)="store.reload()">Retry</button></p> }
@@ -71,18 +72,18 @@ const FEATURES = [
         </article>
 
         <article class="card">
-          <header><div><h2>Box plots</h2><p>Quartile spread across selected features</p></div><label class="select-label">Features<select multiple [value]="store.quartileFeatures()" (change)="setQuartileSelection($event)">@for (feature of metricFeatures; track feature.value) { <option [value]="feature.value">{{ feature.label }}</option> }</select></label></header>
-          @if (store.quartiles().data; as result) { @if (result.series.length) { <sc-box-plot [series]="result.series" ariaLabel="Quartile box plots" /> } @else { <sc-empty-state title="No quartiles in this date range" subtitle="Choose another date range or upload a dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> } }
+          <header><div><h2>Box plot</h2><p>Quartiles, non-outlier whiskers, and outlying readings</p></div><label class="select-label">Feature<select [value]="store.quartileFeature()" (change)="setQuartileFeature($event)">@for (feature of metricFeatures; track feature.value) { <option [value]="feature.value">{{ feature.label }}</option> }</select></label></header>
+          @if (store.quartiles().data; as result) { @if (result.series.length) { <sc-box-plot [series]="boxPlotSeries(result.series)" ariaLabel="Quartile box plot for selected feature" /> } @else { <sc-empty-state title="No quartiles in this date range" subtitle="Choose another date range or upload a dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> } }
           @else if (store.quartilesStatus() === 'loading') { <div class="chart-loading">Loading quartiles…</div> } @else if (store.quartilesStatus() === 'error') { <p class="card-error" role="alert">Could not load quartiles. <button (click)="store.reload()">Retry</button></p> }
         </article>
 
-        <article class="card"><header><div><h2>Correlation heatmap</h2><p>Relationships between available features</p></div></header>
+          <article class="card"><header><div><h2>Correlation heatmap</h2><p>Pearson relationships across all available features</p></div></header>
           @if (store.correlation().data; as result) { @if (result.features.length) { <sc-heatmap [features]="result.features" [matrix]="result.matrix" ariaLabel="Feature correlation heatmap" /> } @else { <sc-empty-state title="No correlation data in this date range" subtitle="Choose another date range or upload a dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> } }
           @else if (store.correlationStatus() === 'loading') { <div class="chart-loading">Loading correlations…</div> } @else if (store.correlationStatus() === 'error') { <p class="card-error" role="alert">Could not load correlations. <button (click)="store.reload()">Retry</button></p> }
         </article>
 
         <article class="card">
-          <header><div><h2>Scatter plot</h2><p>Compare two reading features</p></div><div class="axis-selects"><label class="select-label">X<select [value]="store.scatterAxes().x" (change)="setScatterX($event)">@for (feature of metricFeatures; track feature.value) { <option [value]="feature.value">{{ feature.label }}</option> }</select></label><label class="select-label">Y<select [value]="store.scatterAxes().y" (change)="setScatterY($event)">@for (feature of metricFeatures; track feature.value) { <option [value]="feature.value">{{ feature.label }}</option> }</select></label></div></header>
+          <header><div><h2>Scatter plot</h2><p>Compare two reading features</p></div><div class="axis-selects"><label class="select-label">X<select [value]="store.scatterAxes().x" (change)="setScatterX($event)">@for (feature of metricFeatures; track feature.value) { <option [value]="feature.value" [selected]="store.scatterAxes().x === feature.value">{{ feature.label }}</option> }</select></label><label class="select-label">Y<select [value]="store.scatterAxes().y" (change)="setScatterY($event)">@for (feature of metricFeatures; track feature.value) { <option [value]="feature.value" [selected]="store.scatterAxes().y === feature.value">{{ feature.label }}</option> }</select></label></div></header>
           @if (store.scatter().data; as result) { @if (result.points.length) { <sc-scatter-plot [points]="result.points" [sampled]="result.sampled" [totalPoints]="result.totalPoints" [xLabel]="labelFor(result.x)" [yLabel]="labelFor(result.y)" [ariaLabel]="labelFor(result.x) + ' by ' + labelFor(result.y) + ' scatter plot'" /> } @else { <sc-empty-state title="No scatter points in this date range" subtitle="Choose another date range or upload a dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> } }
           @else if (store.scatterStatus() === 'loading') { <div class="chart-loading">Loading scatter points…</div> } @else if (store.scatterStatus() === 'error') { <p class="card-error" role="alert">Could not load scatter data. <button (click)="store.reload()">Retry</button></p> }
         </article>
@@ -90,13 +91,13 @@ const FEATURES = [
     }
   `,
   styles: [`
-     :host{display:block;min-width:0}.toolbar{margin:22px 0 20px}.range-error,.card-error{margin:10px 0;color:var(--sc-green-900);font:13px Inter,system-ui,sans-serif}.range-error{padding:10px 12px;border:1px solid var(--sc-green-300);border-radius:8px;background:var(--sc-mint)}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px}.cards{display:grid;gap:24px}.card{min-width:0;padding:20px 24px;background:var(--sc-bg-surface);border:1px solid var(--sc-input-border);border-radius:12px;overflow:hidden}.card header{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:14px}h2{margin:0;color:var(--sc-text-primary);font:600 18px Inter,system-ui,sans-serif}.card header p{margin:5px 0 0;color:var(--sc-text-secondary);font:12px Inter,system-ui,sans-serif}.select-label{display:flex;align-items:center;gap:8px;color:var(--sc-text-secondary);font:500 12px Inter,system-ui,sans-serif}select{max-width:210px;min-height:36px;padding:6px 26px 6px 9px;border:1px solid var(--sc-input-border);border-radius:8px;background:var(--sc-bg-surface);color:var(--sc-text-primary);font:13px Inter,system-ui,sans-serif}select[multiple]{min-height:72px;padding:5px}.axis-selects{display:flex;gap:10px}.confidence{display:flex;align-items:center;gap:10px;margin:6px 48px 0;color:var(--sc-text-secondary);font:11px Inter,system-ui,sans-serif}.confidence strong{color:var(--sc-green-700);font-weight:600}.confidence-track{display:flex;flex:1;height:6px;gap:2px;overflow:hidden;border-radius:6px;background:var(--sc-chart-grid)}.confidence-track i{flex:1;height:100%;background:var(--sc-chart-1)}.chart-loading{min-height:180px;display:grid;place-items:center;color:var(--sc-text-secondary);font:14px Inter,system-ui,sans-serif;background:linear-gradient(90deg,transparent,var(--sc-bg-app),transparent);animation:pulse 1.4s ease-in-out infinite}a[empty-cta]{display:inline-flex;padding:10px 16px;border-radius:8px;background:var(--sc-green-900);color:white;text-decoration:none;font:600 13px Inter,system-ui,sans-serif}button{padding:4px 8px;border:1px solid var(--sc-input-border);border-radius:6px;background:var(--sc-bg-surface);color:var(--sc-green-900);cursor:pointer}@keyframes pulse{50%{opacity:.55}}@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:767px){.kpis{grid-template-columns:1fr}.card{padding:16px}.card header{flex-direction:column}.axis-selects{width:100%;flex-wrap:wrap}.confidence{margin-right:0;margin-left:0}}
+      :host{display:block;min-width:0}.toolbar{margin:22px 0 20px}.range-error,.card-error{margin:10px 0;color:var(--sc-green-900);font:13px Inter,system-ui,sans-serif}.range-error{padding:10px 12px;border:1px solid var(--sc-green-300);border-radius:8px;background:var(--sc-mint)}.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-bottom:24px}.cards{display:grid;gap:24px}.card{min-width:0;padding:20px 24px;background:var(--sc-bg-surface);border:1px solid var(--sc-input-border);border-radius:12px;overflow:hidden}.card header{display:flex;justify-content:space-between;align-items:start;gap:16px;margin-bottom:14px}h2{margin:0;color:var(--sc-text-primary);font:600 18px Inter,system-ui,sans-serif}.card header p{margin:5px 0 0;color:var(--sc-text-secondary);font:12px Inter,system-ui,sans-serif}.select-label{display:flex;align-items:center;gap:8px;color:var(--sc-text-secondary);font:500 12px Inter,system-ui,sans-serif}select{max-width:210px;min-height:36px;padding:6px 26px 6px 9px;border:1px solid var(--sc-input-border);border-radius:8px;background:var(--sc-bg-surface);color:var(--sc-text-primary);font:13px Inter,system-ui,sans-serif}.axis-selects{display:flex;gap:10px}.confidence{display:flex;align-items:center;gap:10px;margin:6px 48px 0;color:var(--sc-text-secondary);font:11px Inter,system-ui,sans-serif}.confidence strong{color:var(--sc-green-700);font-weight:600}.confidence-track{display:flex;flex:1;height:6px;gap:2px;overflow:hidden;border-radius:6px;background:var(--sc-chart-grid)}.confidence-track i{flex:1;height:100%;background:var(--sc-chart-1)}.chart-note{margin:8px 48px 0;color:var(--sc-text-secondary);font:11px Inter,system-ui,sans-serif}.chart-loading{min-height:180px;display:grid;place-items:center;color:var(--sc-text-secondary);font:14px Inter,system-ui,sans-serif;background:linear-gradient(90deg,transparent,var(--sc-bg-app),transparent);animation:pulse 1.4s ease-in-out infinite}a[empty-cta]{display:inline-flex;padding:10px 16px;border-radius:8px;background:var(--sc-green-900);color:white;text-decoration:none;font:600 13px Inter,system-ui,sans-serif}button{padding:4px 8px;border:1px solid var(--sc-input-border);border-radius:6px;background:var(--sc-bg-surface);color:var(--sc-green-900);cursor:pointer}@keyframes pulse{50%{opacity:.55}}@media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:767px){.kpis{grid-template-columns:1fr}.card{padding:16px}.card header{flex-direction:column}.axis-selects{width:100%;flex-wrap:wrap}.confidence{margin-right:0;margin-left:0}.chart-note{margin-right:0;margin-left:0}}
   `],
 })
 export class DashboardPageComponent {
   protected readonly store = inject(DashboardStore);
   protected readonly kpiLabels = ['Total solar panels', 'Average soiling ratio', 'Panels requiring cleaning', 'Fleet performance ratio', 'Energy lost'];
-  protected readonly chartTitles = ['Soiling over time', 'Distribution', 'Box plots', 'Correlation heatmap', 'Scatter plot'];
+  protected readonly chartTitles = ['Soiling over time', 'Distribution', 'Box plot', 'Correlation heatmap', 'Scatter plot'];
   protected readonly metricFeatures = FEATURES.filter(([key]) => key !== 'hour').map(([value, label]) => ({ value, label }));
   protected readonly distributionFeatures = FEATURES.filter(([key]) => ['irradiation', 'moduleTemperature', 'hour'].includes(key)).map(([value, label]) => ({ value, label }));
 
@@ -106,8 +107,14 @@ export class DashboardPageComponent {
     return !!kpis && kpis.totalPanels > 0 && kpis.averageSoilingRatio === 0 && kpis.panelsRequiringCleaning === 0 && kpis.fleetPerformanceRatio === 0 && kpis.energyLostKwh === 0 && !!trend && trend.points.length === 0;
   }
 
-  protected trendPoints(points: SoilingTrendPoint[]): LineChartPoint[] {
-    return points.map(point => ({ x: point.date, y: point.averageSoilingRatio, p90: point.p90SoilingRatio, confidence: point.confidence }));
+  protected trendPoints(points: SoilingTrendPoint[]): (LineChartPoint | LineChartGap)[] {
+    return points.map(point => point.averageSoilingRatio === null
+      ? { x: point.date, y: null, p90: null, confidence: point.confidence }
+      : { x: point.date, y: point.averageSoilingRatio, p90: point.p90SoilingRatio ?? undefined, confidence: point.confidence });
+  }
+
+  protected boxPlotSeries(series: QuartileSeries[]): QuartileSeries[] {
+    return series.map(item => ({ ...item, displayName: this.labelFor(item.feature) }));
   }
 
   protected absolute(value: number, ratio: boolean): string {
@@ -118,10 +125,7 @@ export class DashboardPageComponent {
     return points.length ? points.reduce((sum, point) => sum + point.confidence, 0) / points.length : 0;
   }
 
-  protected setQuartileSelection(event: Event): void {
-    const select = event.target as HTMLSelectElement;
-    this.store.setQuartileFeatures(Array.from(select.selectedOptions, option => option.value));
-  }
+  protected setQuartileFeature(event: Event): void { this.store.setQuartileFeature((event.target as HTMLSelectElement).value); }
 
   protected setScatterX(event: Event): void { this.store.setScatterAxes((event.target as HTMLSelectElement).value, this.store.scatterAxes().y); }
   protected setScatterY(event: Event): void { this.store.setScatterAxes(this.store.scatterAxes().x, (event.target as HTMLSelectElement).value); }

@@ -69,6 +69,25 @@ public sealed class GetScatterHandlerTests
     }
 
     [Fact]
+    public async Task HandleAsync_RelativeHumidityAxis_ReturnsHumidityValues()
+    {
+        _readings.FindByWorkspaceAndTimeRangeAsync(
+                _workspaceId, Arg.Any<DateOnly>(), Arg.Any<DateOnly>(), Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(new[]
+            {
+                new Reading { Irradiation = 0.3, RelativeHumidity = 45 },
+                new Reading { Irradiation = 0.7, RelativeHumidity = 82 },
+            });
+
+        var result = await _handler.HandleAsync(new GetScatterQuery(
+            Guid.NewGuid(), new DateOnly(2026, 11, 1), new DateOnly(2026, 11, 30), "irradiation", "relativeHumidity", 1000, null));
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value!.Y.Should().Be("relativeHumidity");
+        result.Value.Points.Select(point => point.Y).Should().Equal(45, 82);
+    }
+
+    [Fact]
     public async Task HandleAsync_StrideSampling_DeterministicAndCapped()
     {
         _readings.FindByWorkspaceAndTimeRangeAsync(

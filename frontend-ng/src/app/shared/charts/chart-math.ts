@@ -90,17 +90,17 @@ function toX(value: ChartPoint['x']): number {
 
 export function chartGeometry(points: readonly ChartPoint[], width: number, height: number, padding = { top: 16, right: 16, bottom: 30, left: 44 }, yDomain?: [number, number], xDomain?: [number, number]): { path: string; coordinates: Point2D[]; xScale: LinearScale; yScale: LinearScale } {
   const xValues = points.map(point => toX(point.x));
-  const xScale = xDomain ? makeScale(xDomain, [padding.left, width - padding.right]) : scaleLinear(xValues, [padding.left, width - padding.right]);
+  const xScale = xDomain ? scaleLinear(xDomain, [padding.left, width - padding.right]) : scaleLinear(xValues, [padding.left, width - padding.right]);
   const yScale = yDomain ? makeScale(yDomain, [height - padding.bottom, padding.top]) : scaleLinear(points.map(point => point.y), [height - padding.bottom, padding.top], 0.08);
   return { path: linePath(points, xScale, yScale), coordinates: points.map(point => ({ x: xScale.map(toX(point.x)), y: yScale.map(point.y) })), xScale, yScale };
 }
 
-export function boxPlotGeometry(series: { min: number; q1: number; median: number; q3: number; max: number; outliers: number[] }[], range: [number, number]): BoxPlotGeometry[] {
+export function boxPlotGeometry(series: { min: number; whiskerMin?: number; q1: number; median: number; q3: number; whiskerMax?: number; max: number; outliers: number[] }[], range: [number, number]): BoxPlotGeometry[] {
   const values = series.flatMap(item => [item.min, item.q1, item.median, item.q3, item.max, ...item.outliers]);
   const scale = values.length ? makeScale(domainWithPadding(values), range) : makeScale([0, 1], range);
   return series.map(item => ({
-    minX: scale.map(item.min), q1X: scale.map(item.q1), medianX: scale.map(item.median),
-    q3X: scale.map(item.q3), maxX: scale.map(item.max), outlierXs: item.outliers.map(scale.map),
+    minX: scale.map(item.whiskerMin ?? item.min), q1X: scale.map(item.q1), medianX: scale.map(item.median),
+    q3X: scale.map(item.q3), maxX: scale.map(item.whiskerMax ?? item.max), outlierXs: item.outliers.map(scale.map),
   }));
 }
 
@@ -120,13 +120,25 @@ export function scatterSample<T>(points: readonly T[], maxPoints = 2000): readon
 }
 
 export function heatmapColor(value: number): string {
+  const rgb = heatmapRgb(value);
+  return `#${rgb.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+export function heatmapLabelColor(value: number): string {
+  const [red, green, blue] = heatmapRgb(value).map(channel => {
+    const normalized = channel / 255;
+    return normalized <= 0.04045 ? normalized / 12.92 : ((normalized + 0.055) / 1.055) ** 2.4;
+  });
+  const luminance = 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+  return luminance > 0.179 ? '#18212b' : '#ffffff';
+}
+
+function heatmapRgb(value: number): number[] {
   const clamped = Math.max(-1, Math.min(1, Number.isFinite(value) ? value : 0));
-  const low = [190, 212, 198];
-  const mid = [243, 246, 244];
-  const high = [23, 63, 53];
-  const from = mid;
+  const low = [33, 102, 172];
+  const mid = [247, 247, 247];
+  const high = [178, 24, 43];
   const to = clamped < 0 ? low : high;
   const amount = Math.abs(clamped);
-  const rgb = from.map((channel, index) => Math.round(channel + (to[index] - channel) * amount));
-  return `#${rgb.map(channel => channel.toString(16).padStart(2, '0')).join('')}`;
+  return mid.map((channel, index) => Math.round(channel + (to[index] - channel) * amount));
 }

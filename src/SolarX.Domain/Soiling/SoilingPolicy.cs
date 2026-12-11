@@ -14,13 +14,15 @@ namespace SolarX.Domain.Soiling;
 ///   expected_kw(t)   = model(weather(t))                     // weather-only expectation
 ///   pr(t)            = clamp(actual_kw(t) / expected_kw(t), 0, 1.5)
 ///   soiling_ratio(d) = clamp01( 1 - weighted_mean(pr over daytime readings of day d) )
-///   confidence(d)    = min(1, readings / 96) * (1 - cloudCoverPenalty) * (1 - outagePenalty)
+///   confidence(d)    = min(1, daytimeReadings / 48) * (1 - cloudCoverPenalty) * (1 - outagePenalty)
+///   cloudCoverPenalty = share of daytime readings with cloud cover >= 60% (clamped to [0, 1])
+///   outagePenalty     = share of daytime readings classified as outages (clamped to [0, 1])
 ///
 /// Rules:
 ///   - Only daytime readings (irradiation &gt; 0.05) count. Reuses LossPolicy.StandbyIrradiationThreshold.
-///   - Outage readings (actual ~ 0 while expected &gt; 0) are excluded from the average — an inverter
-///     that is off is not a dirty panel. Reuses LossPolicy outage classification
-///     (actual &lt;= OutagePowerThreshold while expected &gt; 0).
+///   - Outage readings (actual &lt;= 1.0 kW while expected &gt; 0) are excluded from the average — an
+///     inverter that is off is not a dirty panel. Reuses LossPolicy outage classification, whose
+///     1.0 kW deadband treats small residual output as effectively off.
 ///   - Readings in the LossPolicy critical underperformance band (PR &lt; WarningPerformanceRatio =
 ///     0.78) are flagged suspect and excluded from the average: a 90% "soiled" day is a broken
 ///     sensor, not dirt.
@@ -37,6 +39,7 @@ public static class SoilingPolicy
 {
     public const double DaytimeIrradiationThreshold = LossPolicy.StandbyIrradiationThreshold; // 0.05 kW/m²
     public const int DaytimeReadingsPerDay = 48;                                              // 30-minute cadence in bundled/uploaded data
+    public const double CloudCoverPenaltyThreshold = 60.0;                                    // cloud cover is expressed as a percentage
     public const double MinConfidenceForKpi = 0.5;
 
     /// <summary>
@@ -44,9 +47,7 @@ public static class SoilingPolicy
     /// </summary>
     public static SoilingDayResult Compute(
         IReadOnlyList<SoilingReading> readings,
-        DateOnly date,
-        double cloudCoverPenalty = 0.0,
-        double outagePenalty = 0.0)
+        DateOnly date)
     {
         var daytime = readings.Where(r => r.Irradiation > DaytimeIrradiationThreshold).ToList();
 
@@ -93,6 +94,12 @@ public static class SoilingPolicy
         }
 
         var soilingRatio = Math.Clamp(1.0 - meanPr, 0.0, 1.0);
+        var cloudCoverPenalty = daytime.Count == 0
+            ? 0.0
+            : Math.Clamp(daytime.Count(r => r.CloudCover >= CloudCoverPenaltyThreshold) / (double)daytime.Count, 0.0, 1.0);
+        var outagePenalty = daytime.Count == 0
+            ? 0.0
+            : Math.Clamp(outageCount / (double)daytime.Count, 0.0, 1.0);
         var confidence = Math.Min(1.0, daytime.Count / (double)DaytimeReadingsPerDay)
             * (1.0 - cloudCoverPenalty)
             * (1.0 - outagePenalty);

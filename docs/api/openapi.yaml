@@ -855,8 +855,8 @@ paths:
                       type: object
                       properties:
                         date: { type: string, format: date }
-                        averageSoilingRatio: { type: number }
-                        p90SoilingRatio: { type: number }
+                        averageSoilingRatio: { type: number, nullable: true, description: Null when the bucket has no confident soiling readings. }
+                        p90SoilingRatio: { type: number, nullable: true, description: Null when the bucket has no confident soiling readings. }
                         panelsRequiringCleaning: { type: integer }
                         confidence: { type: number }
 
@@ -919,7 +919,7 @@ paths:
         - name: features
           in: query
           required: true
-          description: Comma-separated feature names.
+          description: Comma-separated feature names: irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed.
           schema: { type: string }
         - $ref: '#/components/parameters/FromDate'
         - $ref: '#/components/parameters/ToDate'
@@ -938,9 +938,11 @@ paths:
                       properties:
                         feature: { type: string }
                         min: { type: number }
+                        whiskerMin: { type: number, description: Lowest observed value within the 1.5×IQR outlier bounds. }
                         q1: { type: number }
                         median: { type: number }
                         q3: { type: number }
+                        whiskerMax: { type: number, description: Highest observed value within the 1.5×IQR outlier bounds. }
                         max: { type: number }
                         outliers:
                           type: array
@@ -958,6 +960,7 @@ paths:
         - name: features
           in: query
           required: true
+          description: Comma-separated feature names: irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed, acPower.
           schema: { type: string }
         - $ref: '#/components/parameters/FromDate'
         - $ref: '#/components/parameters/ToDate'
@@ -990,11 +993,11 @@ paths:
         - name: x
           in: query
           required: true
-          schema: { type: string }
+          schema: { type: string, enum: [irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed, acPower] }
         - name: y
           in: query
           required: true
-          schema: { type: string }
+          schema: { type: string, enum: [irradiation, moduleTemperature, ambientTemperature, relativeHumidity, tempDiff, cloudCover, windSpeed, acPower] }
         - name: maxPoints
           in: query
           schema: { type: integer, minimum: 50, maximum: 5000, default: 1000 }

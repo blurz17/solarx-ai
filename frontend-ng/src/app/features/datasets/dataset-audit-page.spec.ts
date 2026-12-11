@@ -31,6 +31,8 @@ describe('DatasetAuditPage', () => {
     expect(text).toContain('Active readings'); expect(text).toContain('50'); expect(text).toContain('Warning (WARNING)');
     expect(text).toContain('Actual power (kW)'); expect(text).toContain('Expected power (kW)');
     expect(fixture.nativeElement.querySelector('sc-dual-line-chart')).toBeTruthy();
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.legend .actual')).borderTopStyle).toBe('solid');
+    expect(getComputedStyle(fixture.nativeElement.querySelector('.legend .expected')).borderTopStyle).toBe('dashed');
     expect(fixture.nativeElement.querySelector('.expected-line').getAttribute('d')).not.toBe(fixture.nativeElement.querySelector('.actual-line').getAttribute('d'));
   });
 
