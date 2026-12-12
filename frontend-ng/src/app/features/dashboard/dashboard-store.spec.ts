@@ -25,6 +25,8 @@ describe('DashboardStore', () => {
         { provide: WorkspacesService, useValue: { workspace: () => ({ panelCount: 44 }) } },
       ],
     });
+    // Store tests exercise request behavior directly; the route calls reload on entry.
+    TestBed.inject(DashboardStore).reload();
   });
 
   it('starts six independent requests with range and endpoint-specific defaults', () => {

@@ -56,11 +56,11 @@ const FEATURES = [
         <article class="card">
           <header><div><h2>Soiling over time</h2><p>Average soiling ratio and 90th percentile</p></div><sc-dashboard-range-control [range]="store.range()" [granularity]="store.granularity()" [showGranularity]="true" (rangeChange)="store.setRange($event.from, $event.to)" (granularityChange)="store.setGranularity($event)" /></header>
           @if (store.trend().data; as trend) {
-            @if (trend.points.length) {
+            @if (hasConfidentTrend(trend.points)) {
               <sc-line-chart [points]="trendPoints(trend.points)" [xDomain]="[store.range().from, store.range().to]" yLabel="Soiling ratio" xType="date" [ariaLabel]="'Soiling ratio trend, ' + trend.points.length + ' observed ' + trend.granularity + ' data points from ' + store.range().from + ' to ' + store.range().to" />
               <p class="chart-note">Showing every {{ trend.granularity }} bucket across {{ store.range().from }}–{{ store.range().to }}; buckets without confident readings are left blank.</p>
               <div class="confidence"><span>Data confidence</span><strong>{{ meanConfidence(trend.points) | percent:'1.0-0' }} average</strong><span class="confidence-track">@for (point of trend.points; track point.date) { <i [style.opacity]="0.25 + 0.75 * point.confidence" [title]="point.date + ': ' + (point.confidence | percent:'1.0-0')"></i> }</span></div>
-            } @else { <sc-empty-state title="No soiling trend in this date range" subtitle="Choose another date range or upload a dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> }
+            } @else { <sc-empty-state title="No confident soiling data in this date range" subtitle="Readings were found, but none met the minimum confidence needed for a reliable soiling estimate. Try another date range or dataset."><a empty-cta routerLink="/upload">Upload a dataset</a></sc-empty-state> }
           } @else if (store.trend().status === 'loading') { <div class="chart-loading">Loading soiling trend…</div> } @else if (store.trend().status === 'error') { <p class="card-error" role="alert">Could not load the soiling trend. <button (click)="store.reload()">Retry</button></p> }
         </article>
 
@@ -99,7 +99,14 @@ export class DashboardPageComponent {
   protected readonly kpiLabels = ['Total solar panels', 'Average soiling ratio', 'Panels requiring cleaning', 'Fleet performance ratio', 'Energy lost'];
   protected readonly chartTitles = ['Soiling over time', 'Distribution', 'Box plot', 'Correlation heatmap', 'Scatter plot'];
   protected readonly metricFeatures = FEATURES.filter(([key]) => key !== 'hour').map(([value, label]) => ({ value, label }));
-  protected readonly distributionFeatures = FEATURES.filter(([key]) => ['irradiation', 'moduleTemperature', 'hour'].includes(key)).map(([value, label]) => ({ value, label }));
+  protected readonly distributionFeatures = FEATURES.map(([value, label]) => ({ value, label }));
+
+  constructor() {
+    // The store is app-scoped and can outlive this route. Refresh whenever the
+    // dashboard page is created so returning after processing a dataset shows
+    // the latest analytics for the still-selected range.
+    this.store.reload();
+  }
 
   protected isRangeEmpty(): boolean {
     const kpis = this.store.kpis().data;
@@ -111,6 +118,10 @@ export class DashboardPageComponent {
     return points.map(point => point.averageSoilingRatio === null
       ? { x: point.date, y: null, p90: null, confidence: point.confidence }
       : { x: point.date, y: point.averageSoilingRatio, p90: point.p90SoilingRatio ?? undefined, confidence: point.confidence });
+  }
+
+  protected hasConfidentTrend(points: SoilingTrendPoint[]): boolean {
+    return points.some(point => point.averageSoilingRatio !== null);
   }
 
   protected boxPlotSeries(series: QuartileSeries[]): QuartileSeries[] {

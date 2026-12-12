@@ -71,10 +71,47 @@ describe('DashboardPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('Box plot');
     expect(fixture.nativeElement.querySelector('sc-box-plot .feature')?.textContent.trim()).toBe('Irradiation');
     expect(fixture.nativeElement.querySelector('sc-heatmap .legend')).toBeTruthy();
+    const distributionSelect = Array.from(fixture.nativeElement.querySelectorAll('.card') as NodeListOf<Element>)
+      .find((card: Element) => card.querySelector('h2')?.textContent?.includes('Distribution'))
+      ?.querySelector('select') as HTMLSelectElement;
+    expect(Array.from(distributionSelect.options).map(option => option.value)).toEqual([
+      'irradiation', 'moduleTemperature', 'ambientTemperature', 'relativeHumidity', 'cloudCover', 'windSpeed', 'hour',
+    ]);
     const boxFeatureSelect = Array.from(fixture.nativeElement.querySelectorAll('.card') as NodeListOf<Element>)
       .find((card: Element) => card.querySelector('h2')?.textContent?.includes('Box plot'))
       ?.querySelector('select');
     expect(boxFeatureSelect?.hasAttribute('multiple')).toBe(false);
+  });
+
+  it('reloads analytics when the selected date range changes', () => {
+    const { fixture, http } = setup(44);
+    flushAnalytics(http, kpis);
+    fixture.detectChanges();
+
+    const from = fixture.nativeElement.querySelector('input[aria-label="From date"]') as HTMLInputElement;
+    const nextFrom = new Date(`${from.value}T00:00:00Z`);
+    nextFrom.setDate(nextFrom.getDate() - 1);
+    const changedFrom = nextFrom.toISOString().slice(0, 10);
+    from.value = changedFrom;
+    from.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    const requests = http.match(request => request.url.includes('/api/v2/analytics/'));
+    expect(requests).toHaveLength(6);
+    for (const request of requests) {
+      expect(request.request.params.get('from')).toBe(changedFrom);
+      expect(request.request.params.get('to')).toBeTruthy();
+    }
+    for (const request of requests) {
+      if (request.request.url.endsWith('/kpis')) request.flush({ ...kpis, averageSoilingRatio: 0.08 });
+      else if (request.request.url.endsWith('/soiling-trend')) request.flush({ granularity: 'day', points: [] });
+      else if (request.request.url.endsWith('/distribution')) request.flush({ feature: 'irradiation', unit: 'kW/m²', bins: [], stats: { min: 0, max: 1, mean: 0.5, median: 0.5, count: 0 } });
+      else if (request.request.url.endsWith('/quartiles')) request.flush({ series: [] });
+      else if (request.request.url.endsWith('/correlation')) request.flush({ features: [], matrix: [] });
+      else request.flush({ x: 'irradiation', y: 'moduleTemperature', totalPoints: 0, sampled: false, points: [] });
+    }
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('8.0%');
   });
 
   it('renders the upload empty-state CTA when KPI totalPanels is zero', () => {
@@ -94,6 +131,26 @@ describe('DashboardPageComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('sc-empty-state')).toHaveLength(2);
     expect(fixture.nativeElement.querySelectorAll('sc-histogram')).toHaveLength(1);
     expect(fixture.nativeElement.textContent).not.toContain('Could not load');
+  });
+
+  it('shows a confidence empty state when trend buckets exist but all estimates are null', () => {
+    const { fixture, http } = setup(44);
+    const requests = http.match(request => request.url.includes('/api/v2/analytics/'));
+    for (const request of requests) {
+      if (request.request.url.endsWith('/kpis')) request.flush(kpis);
+      else if (request.request.url.endsWith('/soiling-trend')) request.flush({ granularity: 'day', points: [
+        { date: '2020-06-13', averageSoilingRatio: null, p90SoilingRatio: null, panelsRequiringCleaning: 0, confidence: 0 },
+        { date: '2020-06-14', averageSoilingRatio: null, p90SoilingRatio: null, panelsRequiringCleaning: 0, confidence: 0.167 },
+      ] });
+      else if (request.request.url.endsWith('/distribution')) request.flush({ feature: 'irradiation', unit: 'kW/m²', bins: [], stats: { min: 0, max: 1, mean: 0.5, median: 0.5, count: 0 } });
+      else if (request.request.url.endsWith('/quartiles')) request.flush({ series: [] });
+      else if (request.request.url.endsWith('/correlation')) request.flush({ features: [], matrix: [] });
+      else request.flush({ x: 'irradiation', y: 'moduleTemperature', totalPoints: 0, sampled: false, points: [] });
+    }
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No confident soiling data in this date range');
+    expect(fixture.nativeElement.textContent).toContain('none met the minimum confidence');
+    expect(fixture.nativeElement.querySelector('sc-line-chart')).toBeNull();
   });
 
   it('displays all returned daily buckets and no confidence shadow in the trend chart', () => {

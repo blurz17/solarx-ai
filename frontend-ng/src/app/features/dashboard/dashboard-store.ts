@@ -43,6 +43,7 @@ export class DashboardStore {
   private readonly scatterAxesState = signal({ x: DEFAULT_SCATTER_X, y: DEFAULT_SCATTER_Y });
   private readonly scatterAxesChanges = new Subject<void>();
   private readonly rangeErrorState = signal<string | null>(null);
+  private readonly requestVersions = new WeakMap<object, number>();
 
   private readonly kpisState = signal(emptyState<AnalyticsKpis>());
   private readonly trendState = signal(emptyState<SoilingTrend>());
@@ -75,7 +76,6 @@ export class DashboardStore {
 
   constructor() {
     this.scatterAxesChanges.pipe(debounceTime(300)).subscribe(() => this.loadScatter());
-    this.reload();
   }
 
   setRange(from: string, to: string): void {
@@ -134,12 +134,22 @@ export class DashboardStore {
   }
 
   private load<T>(state: ReturnType<typeof signal<LoadState<T>>>, path: string, params: Record<string, string>): void {
+    const version = (this.requestVersions.get(state) ?? 0) + 1;
+    this.requestVersions.set(state, version);
     state.set({ data: state().data, status: 'loading', error: null });
     this.api.get<T>(path, { params }).pipe(finalize(() => {
-      if (state().status === 'loading') state.update(value => ({ ...value, status: value.data ? 'ready' : 'idle' }));
+      if (this.requestVersions.get(state) === version && state().status === 'loading') {
+        state.update(value => ({ ...value, status: value.data ? 'ready' : 'idle' }));
+      }
     })).subscribe({
-      next: data => state.set({ data, status: 'ready', error: null }),
-      error: error => state.update(value => ({ ...value, status: 'error', error: error instanceof ApiError ? error : parseProblemDetails(error) })),
+      next: data => {
+        if (this.requestVersions.get(state) === version) state.set({ data, status: 'ready', error: null });
+      },
+      error: error => {
+        if (this.requestVersions.get(state) === version) {
+          state.update(value => ({ ...value, status: 'error', error: error instanceof ApiError ? error : parseProblemDetails(error) }));
+        }
+      },
     });
   }
 
