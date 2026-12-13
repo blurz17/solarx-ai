@@ -68,6 +68,30 @@ public sealed class ReadingRepository(SolarXDbContext dbContext) : IReadingRepos
         };
     }
 
+    public async Task<(DateOnly? From, DateOnly? To)> FindProcessedDatasetDateRangeAsync(
+        Guid workspaceId,
+        CancellationToken cancellationToken = default)
+    {
+        var bounds = await dbContext.Readings
+            .Where(reading => reading.DatasetId != null
+                && dbContext.Datasets.Any(dataset => dataset.Id == reading.DatasetId
+                    && dataset.WorkspaceId == workspaceId
+                    && dataset.Status == "processed"
+                    && dataset.DeletedAt == null)
+                && dbContext.Plants.Any(plant => plant.Id == reading.PlantId && plant.WorkspaceId == workspaceId))
+            .GroupBy(_ => 1)
+            .Select(group => new
+            {
+                From = group.Min(reading => reading.Timestamp),
+                To = group.Max(reading => reading.Timestamp),
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+
+        return bounds is null
+            ? (null, null)
+            : (DateOnly.FromDateTime(bounds.From.UtcDateTime), DateOnly.FromDateTime(bounds.To.UtcDateTime));
+    }
+
     public async Task<IReadOnlyList<Reading>> FindByWorkspaceAndTimeRangeAsync(
         Guid workspaceId,
         DateOnly from,

@@ -15,13 +15,37 @@ namespace SolarX.Api.Controllers;
 [Route("api/v2/analytics")]
 public sealed class AnalyticsController(
     GetKpisHandler getKpisHandler,
+    GetProcessedDatasetDateRangeHandler getProcessedDatasetDateRangeHandler,
     GetSoilingTrendHandler getSoilingTrendHandler,
     GetDistributionHandler getDistributionHandler,
     GetQuartilesHandler getQuartilesHandler,
     GetCorrelationHandler getCorrelationHandler,
     GetScatterHandler getScatterHandler) : ApiControllerBase
 {
-    private const int MaxRangeDays = 366;
+    private const int MaxRangeDays = 36600;
+
+    [HttpGet("processed-dataset-date-range")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> GetProcessedDatasetDateRange(CancellationToken cancellationToken)
+    {
+        if (!Guid.TryParse(User.FindFirst("sub")?.Value, out var userId))
+        {
+            return FromError(new Error("unauthorized", "A valid access token is required."));
+        }
+
+        var result = await getProcessedDatasetDateRangeHandler.HandleAsync(userId, cancellationToken);
+        if (!result.IsSuccess)
+        {
+            return FromError(result.Error!);
+        }
+
+        return Ok(new
+        {
+            from = result.Value.From?.ToString("yyyy-MM-dd"),
+            to = result.Value.To?.ToString("yyyy-MM-dd"),
+        });
+    }
 
     [HttpGet("kpis")]
     [ProducesResponseType(typeof(AnalyticsKpisResponse), StatusCodes.Status200OK)]
@@ -58,7 +82,7 @@ public sealed class AnalyticsController(
 
         if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
         {
-            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+            return FromError(Error.BadRequest("The date range must not exceed 100 years."));
         }
 
         var result = await getKpisHandler.HandleAsync(
@@ -119,7 +143,7 @@ public sealed class AnalyticsController(
 
         if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
         {
-            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+            return FromError(Error.BadRequest("The date range must not exceed 100 years."));
         }
 
         var result = await getSoilingTrendHandler.HandleAsync(
@@ -187,7 +211,7 @@ public sealed class AnalyticsController(
 
         if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
         {
-            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+            return FromError(Error.BadRequest("The date range must not exceed 100 years."));
         }
 
         var result = await getDistributionHandler.HandleAsync(
@@ -258,7 +282,7 @@ public sealed class AnalyticsController(
 
         if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
         {
-            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+            return FromError(Error.BadRequest("The date range must not exceed 100 years."));
         }
 
         var result = await getQuartilesHandler.HandleAsync(
@@ -329,7 +353,7 @@ public sealed class AnalyticsController(
 
         if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
         {
-            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+            return FromError(Error.BadRequest("The date range must not exceed 100 years."));
         }
 
         var result = await getCorrelationHandler.HandleAsync(
@@ -386,7 +410,7 @@ public sealed class AnalyticsController(
 
         if ((toDate.DayNumber - fromDate.DayNumber) > MaxRangeDays)
         {
-            return FromError(Error.BadRequest("The date range must not exceed 366 days."));
+            return FromError(Error.BadRequest("The date range must not exceed 100 years."));
         }
 
         var result = await getScatterHandler.HandleAsync(

@@ -9,7 +9,7 @@ import {
   DEFAULT_QUARTILE_FEATURE, DEFAULT_SCATTER_X, DEFAULT_SCATTER_Y, LoadStatus, SoilingTrend,
 } from './dashboard-model';
 
-const MAX_RANGE_DAYS = 366;
+const MAX_RANGE_DAYS = 36600;
 const initialRange = (): AnalyticsRange => {
   const to = new Date();
   const from = new Date(to);
@@ -43,6 +43,8 @@ export class DashboardStore {
   private readonly scatterAxesState = signal({ x: DEFAULT_SCATTER_X, y: DEFAULT_SCATTER_Y });
   private readonly scatterAxesChanges = new Subject<void>();
   private readonly rangeErrorState = signal<string | null>(null);
+  private readonly latestDatesMessageState = signal<string | null>(null);
+  private readonly latestDatesLoadingState = signal(false);
   private readonly requestVersions = new WeakMap<object, number>();
 
   private readonly kpisState = signal(emptyState<AnalyticsKpis>());
@@ -54,6 +56,8 @@ export class DashboardStore {
 
   readonly range = this.rangeState.asReadonly();
   readonly rangeError = this.rangeErrorState.asReadonly();
+  readonly latestDatesMessage = this.latestDatesMessageState.asReadonly();
+  readonly latestDatesLoading = this.latestDatesLoadingState.asReadonly();
   readonly granularity = this.granularityState.asReadonly();
   readonly distributionFeature = this.distributionFeatureState.asReadonly();
   readonly quartileFeature = this.quartileFeatureState.asReadonly();
@@ -86,12 +90,37 @@ export class DashboardStore {
       return;
     }
     if ((end - start) / 86_400_000 > MAX_RANGE_DAYS) {
-      this.rangeErrorState.set('The date range cannot exceed 366 days.');
+      this.rangeErrorState.set('The date range cannot exceed 100 years.');
       return;
     }
     this.rangeErrorState.set(null);
+    this.latestDatesMessageState.set(null);
     this.rangeState.set({ from, to });
     this.reload();
+  }
+
+  jumpToLatestDatasetDates(): void {
+    this.latestDatesLoadingState.set(true);
+    this.latestDatesMessageState.set(null);
+    this.api.get<{ from: string | null; to: string | null }>('/analytics/processed-dataset-date-range').pipe(
+      finalize(() => this.latestDatesLoadingState.set(false)),
+    ).subscribe({
+      next: range => {
+        if (!range.from || !range.to) {
+          this.latestDatesMessageState.set('No processed dataset readings were found in this workspace.');
+          return;
+        }
+
+        this.setRange(range.from, range.to);
+      },
+      error: error => {
+        const apiError = error instanceof ApiError ? error : parseProblemDetails(error);
+        const detail = apiError.detail ?? apiError.code;
+        this.latestDatesMessageState.set(apiError.status === 404
+          ? 'The API returned 404 for the processed-dataset date-range request. Restart or redeploy the backend so it includes this endpoint, then try again.'
+          : `Could not load the processed dataset date range: ${detail}`);
+      },
+    });
   }
 
   setGranularity(value: 'day' | 'week'): void {

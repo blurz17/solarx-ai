@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
+using SolarX.Domain.Datasets;
 using SolarX.Domain.Identity;
 using SolarX.Domain.Plants;
 using SolarX.Domain.Readings;
@@ -107,6 +108,7 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
         foreach (var path in new[]
         {
             "/api/v2/analytics/kpis",
+            "/api/v2/analytics/processed-dataset-date-range",
             "/api/v2/analytics/soiling-trend",
             "/api/v2/analytics/distribution?feature=irradiation",
             "/api/v2/analytics/quartiles?features=irradiation",
@@ -131,8 +133,71 @@ public sealed class AnalyticsEndpointTests(PostgresServerFixture server) : IAsyn
                 irradiation.GetProperty("max").GetDouble().Should().Be(0);
                 irradiation.GetProperty("outliers").GetArrayLength().Should().Be(0);
             }
+
+            if (path == "/api/v2/analytics/processed-dataset-date-range")
+            {
+                var bounds = await response.Content.ReadFromJsonAsync<JsonElement>();
+                bounds.GetProperty("from").ValueKind.Should().Be(JsonValueKind.Null);
+                bounds.GetProperty("to").ValueKind.Should().Be(JsonValueKind.Null);
+            }
         }
     }
+
+    [Fact]
+    public async Task Analytics_ProcessedDatasetDateRange_ReturnsBoundsOfItsReadings()
+    {
+        var (plantId, inverterId, _) = await SeedPlantInverterPanelAsync();
+        var datasetId = Guid.NewGuid();
+        await using (var dbContext = CreateDbContext())
+        {
+            dbContext.Datasets.Add(new Dataset
+            {
+                Id = datasetId,
+                WorkspaceId = _workspaceId,
+                Name = "test.csv",
+                Status = "processed",
+                Checksum = "test-checksum",
+                BlobPath = "test/blob",
+                RowCount = 2,
+                RowsAccepted = 2,
+                RowsRejected = 0,
+                ByteSize = 100,
+                Progress = 1,
+                CreatedAt = DateTimeOffset.UtcNow,
+                CreatedByUserId = _userId,
+                ProcessedAt = DateTimeOffset.UtcNow,
+            });
+            dbContext.Readings.AddRange(
+                CreateDatasetReading(datasetId, plantId, inverterId, new DateTimeOffset(2020, 6, 13, 5, 0, 0, TimeSpan.Zero)),
+                CreateDatasetReading(datasetId, plantId, inverterId, new DateTimeOffset(2020, 6, 17, 18, 0, 0, TimeSpan.Zero)));
+            await dbContext.SaveChangesAsync();
+        }
+
+        var response = await _client.GetAsync("/api/v2/analytics/processed-dataset-date-range");
+        response.StatusCode.Should().Be(HttpStatusCode.OK);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        body.GetProperty("from").GetString().Should().Be("2020-06-13");
+        body.GetProperty("to").GetString().Should().Be("2020-06-17");
+    }
+
+    private Reading CreateDatasetReading(Guid datasetId, Guid plantId, Guid inverterId, DateTimeOffset timestamp) => new()
+    {
+        Id = Guid.NewGuid(),
+        DatasetId = datasetId,
+        PlantId = plantId,
+        InverterId = inverterId,
+        SourceKey = "INV-01",
+        Timestamp = timestamp,
+        AcPowerKw = 1,
+        Irradiation = 0.5,
+        AmbientTemperature = 20,
+        ModuleTemperature = 25,
+        RelativeHumidity = 50,
+        CloudCover = 10,
+        WindSpeed = 1,
+        CreatedAt = DateTimeOffset.UtcNow,
+        CreatedByUserId = _userId,
+    };
 
     [Fact]
     public async Task Quartiles_WithReadingsOutsideRequestedRange_ReturnsEmptySeries()

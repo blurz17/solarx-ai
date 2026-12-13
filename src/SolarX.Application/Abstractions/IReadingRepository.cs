@@ -33,6 +33,14 @@ public interface IReadingRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Returns the inclusive date range covered by readings from processed,
+    /// non-deleted datasets in a workspace.
+    /// </summary>
+    Task<(DateOnly? From, DateOnly? To)> FindProcessedDatasetDateRangeAsync(
+        Guid workspaceId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Readings for a workspace and date range, optionally scoped to a plant.
     /// Used by the correlation endpoint (P4-07) which needs paired values.
     /// </summary>

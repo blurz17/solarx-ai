@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<IDatasetValidationService, DatasetValidationService>();
 
         services.AddScoped<GetKpisHandler>();
+        services.AddScoped<GetProcessedDatasetDateRangeHandler>();
         services.AddScoped<GetSoilingTrendHandler>();
         services.AddScoped<GetDistributionHandler>();
         services.AddScoped<GetQuartilesHandler>();

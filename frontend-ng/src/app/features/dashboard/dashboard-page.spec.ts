@@ -114,6 +114,36 @@ describe('DashboardPageComponent', () => {
     expect(fixture.nativeElement.textContent).toContain('8.0%');
   });
 
+  it('jumps to the overall dates covered by processed workspace datasets', () => {
+    const { fixture, http } = setup(44);
+    flushAnalytics(http, kpis);
+    fixture.detectChanges();
+
+    const button = Array.from(fixture.nativeElement.querySelectorAll('button') as NodeListOf<HTMLButtonElement>)
+      .find(element => element.textContent?.includes('Jump to latest dataset dates'))!;
+    button.click();
+    const dateRequest = http.expectOne(request => request.url.endsWith('/api/v2/analytics/processed-dataset-date-range'));
+    dateRequest.flush({ from: '2020-06-13', to: '2020-06-17' });
+
+    const requests = http.match(request => request.url.includes('/api/v2/analytics/'));
+    expect(requests).toHaveLength(6);
+    for (const request of requests) {
+      expect(request.request.params.get('from')).toBe('2020-06-13');
+      expect(request.request.params.get('to')).toBe('2020-06-17');
+    }
+    for (const request of requests) {
+      if (request.request.url.endsWith('/kpis')) request.flush(kpis);
+      else if (request.request.url.endsWith('/soiling-trend')) request.flush({ granularity: 'day', points: [] });
+      else if (request.request.url.endsWith('/distribution')) request.flush({ feature: 'irradiation', unit: 'kW/m²', bins: [], stats: { min: 0, max: 1, mean: 0.5, median: 0.5, count: 0 } });
+      else if (request.request.url.endsWith('/quartiles')) request.flush({ series: [] });
+      else if (request.request.url.endsWith('/correlation')) request.flush({ features: [], matrix: [] });
+      else request.flush({ x: 'irradiation', y: 'moduleTemperature', totalPoints: 0, sampled: false, points: [] });
+    }
+    fixture.detectChanges();
+    expect((fixture.nativeElement.querySelector('input[aria-label="From date"]') as HTMLInputElement).value).toBe('2020-06-13');
+    expect((fixture.nativeElement.querySelector('input[aria-label="To date"]') as HTMLInputElement).value).toBe('2020-06-17');
+  });
+
   it('renders the upload empty-state CTA when KPI totalPanels is zero', () => {
     const { fixture, http } = setup(0);
     flushAnalytics(http, { ...kpis, totalPanels: 0, averageSoilingRatio: 0, panelsRequiringCleaning: 0, fleetPerformanceRatio: 0, energyLostKwh: 0 });

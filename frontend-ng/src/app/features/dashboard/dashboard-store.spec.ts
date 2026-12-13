@@ -49,8 +49,8 @@ describe('DashboardStore', () => {
     expect(store.distribution().status).toBe('error');
     expect(store.distribution().error?.code).toBe('bad_request');
     expect(store.kpis().status).toBe('loading');
-    store.setRange('2020-01-01', '2021-01-03');
-    expect(store.rangeError()).toBe('The date range cannot exceed 366 days.');
+    store.setRange('1900-01-01', '2026-01-03');
+    expect(store.rangeError()).toBe('The date range cannot exceed 100 years.');
     expect(api.get).toHaveBeenCalledTimes(6);
     store.setRange('2020-06-01', '2020-06-30');
     expect(store.range()).toEqual({ from: '2020-06-01', to: '2020-06-30' });
@@ -67,6 +67,26 @@ describe('DashboardStore', () => {
     expect(requests.at(-1)?.options).toMatchObject({ params: { granularity: 'week' } });
     store.reload();
     expect(api.get).toHaveBeenCalledTimes(13);
+  });
+
+  it('sets the date range to processed dataset bounds and reloads the analytics', () => {
+    const store = TestBed.inject(DashboardStore);
+    store.jumpToLatestDatasetDates();
+    const dateRangeRequest = requests.find(request => request.path.endsWith('processed-dataset-date-range'))!;
+    dateRangeRequest.result.next({ from: '2020-06-13', to: '2020-06-17' });
+
+    expect(store.range()).toEqual({ from: '2020-06-13', to: '2020-06-17' });
+    expect(requests.slice(-6).every(request => {
+      const options = request.options as { params: Record<string, string> };
+      return options.params['from'] === '2020-06-13' && options.params['to'] === '2020-06-17';
+    })).toBe(true);
+  });
+
+  it('reports when no processed dataset readings are available', () => {
+    const store = TestBed.inject(DashboardStore);
+    store.jumpToLatestDatasetDates();
+    requests.find(request => request.path.endsWith('processed-dataset-date-range'))!.result.next({ from: null, to: null });
+    expect(store.latestDatesMessage()).toContain('No processed dataset readings');
   });
 
   it('uses the wire contract feature identifiers in feature query parameters', () => {
