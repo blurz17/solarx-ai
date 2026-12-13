@@ -89,11 +89,8 @@ app.UseCors("frontend");
 app.UseAuthentication();
 app.UseAuthorization();
 
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-    app.MapScalarApiReference(options => options.WithTitle("SolarX API v2"));
-}
+app.MapOpenApi();
+app.MapScalarApiReference(options => options.WithTitle("SolarX API v2"));
 
 app.MapControllers();
 
@@ -105,6 +102,10 @@ if (frontendDist is not null)
     app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = fileProvider });
     app.UseStaticFiles(new StaticFileOptions { FileProvider = fileProvider });
     app.MapFallbackToFile("index.html", new StaticFileOptions { FileProvider = fileProvider });
+}
+else
+{
+    app.MapGet("/", () => Results.Redirect("/scalar/v1")).ExcludeFromDescription();
 }
 
 app.Run();

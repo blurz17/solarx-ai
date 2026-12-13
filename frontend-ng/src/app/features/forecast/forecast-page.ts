@@ -27,7 +27,7 @@ import { ForecastStore } from './forecast-store';
       <section class="card result" aria-live="polite"><h2>Forecast results</h2>
         @if (store.loading()) { <p role="status">Waiting for the forecast response…</p> }
         @else if (store.result(); as result) {
-          @if (result.source !== 'open-meteo') { <p class="notice fallback">Live weather unavailable — showing a clear-sky estimate.</p> }
+          @if (result.source !== 'open-meteo' && result.source !== 'met-no') { <p class="notice fallback">Live weather unavailable — showing a clear-sky estimate.</p> }
           <p class="meta">{{ result.timezone }} · {{ result.algorithm }} · {{ result.inverterCount }} inverters</p>
           <h3>Daily forecast</h3>
           @if (result.daily.length) { <div class="daily" aria-label="Daily forecast cards">@for (day of result.daily; track day.date) {

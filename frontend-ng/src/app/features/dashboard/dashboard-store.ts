@@ -43,6 +43,8 @@ export class DashboardStore {
   private readonly scatterAxesState = signal({ x: DEFAULT_SCATTER_X, y: DEFAULT_SCATTER_Y });
   private readonly scatterAxesChanges = new Subject<void>();
   private readonly rangeErrorState = signal<string | null>(null);
+  private hasAutoSnapped = false;
+  private autoSnapInFlight = false;
 
   private readonly kpisState = signal(emptyState<AnalyticsKpis>());
   private readonly trendState = signal(emptyState<SoilingTrend>());
@@ -143,7 +145,57 @@ export class DashboardStore {
     });
   }
 
-  private loadKpis(): void { this.load(this.kpisState, '/analytics/kpis', this.rangeParams()); }
+  private loadKpis(): void {
+    this.kpisState.set({ data: this.kpisState().data, status: 'loading', error: null });
+    this.api.get<AnalyticsKpis>('/analytics/kpis', { params: this.rangeParams() }).pipe(finalize(() => {
+      if (this.kpisState().status === 'loading') {
+        this.kpisState.update(value => ({ ...value, status: value.data ? 'ready' : 'idle' }));
+      }
+    })).subscribe({
+      next: data => {
+        this.kpisState.set({ data, status: 'ready', error: null });
+        if (data.totalPanels === 0 && !this.isEmptyWorkspace() && !this.hasAutoSnapped) {
+          this.hasAutoSnapped = true;
+          this.snapToLatestDataset();
+        }
+      },
+      error: error => this.kpisState.update(value => ({
+        ...value,
+        status: 'error',
+        error: error instanceof ApiError ? error : parseProblemDetails(error),
+      })),
+    });
+  }
+
+  snapToLatestDataset(): void {
+    if (this.autoSnapInFlight) return;
+    this.autoSnapInFlight = true;
+    this.workspaces.retry?.();
+    this.api.get<{ items?: { id: string; status: string }[] }>('/datasets').pipe(
+      finalize(() => { this.autoSnapInFlight = false; }),
+    ).subscribe({
+      next: list => {
+        const processed = (list.items ?? []).find(item => item.status === 'processed');
+        if (!processed) return;
+        this.api.get<{ dailyTrend?: { date: string }[] }>(`/datasets/${processed.id}/audit`).subscribe({
+          next: audit => {
+            const dates = (audit.dailyTrend ?? []).map(d => d.date).filter(Boolean).sort();
+            if (!dates.length) return;
+            const to = dates[dates.length - 1];
+            let from = dates[0];
+            const endMs = Date.parse(`${to}T00:00:00Z`);
+            const startMs = Date.parse(`${from}T00:00:00Z`);
+            if (Number.isFinite(startMs) && Number.isFinite(endMs) && (endMs - startMs) / 86_400_000 > 365) {
+              from = toDateInput(new Date(endMs - 365 * 86_400_000));
+            }
+            this.setRange(from, to);
+          },
+          error: () => {},
+        });
+      },
+      error: () => {},
+    });
+  }
   private loadTrend(): void { this.load(this.trendState, '/analytics/soiling-trend', { ...this.rangeParams(), granularity: this.granularityState() }); }
   private loadDistribution(): void { this.load(this.distributionState, '/analytics/distribution', { ...this.rangeParams(), feature: this.distributionFeatureState(), bins: '20' }); }
   private loadQuartiles(): void { this.load(this.quartilesState, '/analytics/quartiles', { ...this.rangeParams(), features: this.quartileFeatureState() }); }

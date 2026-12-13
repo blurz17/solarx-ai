@@ -117,9 +117,9 @@ public static class DependencyInjection
             .AddHttpClient<OpenMeteoClient>(http =>
             {
                 http.BaseAddress = new Uri("https://api.open-meteo.com/");
-                http.Timeout = TimeSpan.FromSeconds(20);
-            })
-            .AddStandardResilienceHandler();
+                http.Timeout = TimeSpan.FromSeconds(5);
+                http.DefaultRequestHeaders.UserAgent.ParseAdd("SolarX-AI/2.0 (https://github.com/blurz17/solarx-ai)");
+            });
 
         services.AddScoped<IForecastWeatherClient>(sp => sp.GetRequiredService<OpenMeteoClient>());
         services.AddScoped<ICsvAuditReader, CsvAuditReader>();
