@@ -1,0 +1,106 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.slide{position:relative;width:1920px;height:1080px;padding:56px 88px 72px;overflow:hidden}
+.dark{background:radial-gradient(1100px 700px at 88% 8%,rgba(185,28,28,.40),transparent 62%),radial-gradient(900px 600px at 4% 104%,rgba(250,204,21,.10),transparent 60%),#171717;color:#FAF7F0}
+.light{background:#FAF7F0;color:#171717}
+.light::before{content:"";position:absolute;left:0;top:0;width:100%;height:10px;background:linear-gradient(90deg,#B91C1C,#EF4444 60%,#FACC15)}
+.kicker{display:flex;align-items:center;gap:14px;font-size:20px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+.kicker i{display:block;width:42px;height:6px;border-radius:3px;background:#FACC15}
+.light .kicker{color:#B91C1C}.light .kicker i{background:#B91C1C}
+.dark .kicker{color:#FACC15}
+h1{font-size:82px;line-height:1.03;font-weight:800;letter-spacing:-.025em}
+h2{font-size:48px;line-height:1.09;font-weight:800;letter-spacing:-.02em;max-width:1720px}
+h2 em,h1 em{font-style:normal;color:#EF4444}
+.dark h2 em,.dark h1 em{color:#FACC15}
+.sub{font-size:25px;font-weight:600;opacity:.86;line-height:1.35}
+.foot{position:absolute;left:88px;right:88px;bottom:24px;display:flex;justify-content:space-between;font-size:16.5px;font-weight:700;opacity:.55;letter-spacing:.04em}
+.card{border-radius:22px;padding:22px 26px}
+.dark .card{background:rgba(255,255,255,.06);border:1.5px solid rgba(250,247,240,.16)}
+.light .card{background:#fff;border:1.5px solid #E7DFCF;box-shadow:0 10px 28px rgba(23,23,23,.055)}
+.big{font-weight:800;letter-spacing:-.03em;line-height:1.06}
+.red{color:#B91C1C}.bred{color:#EF4444}.yel{color:#FACC15}.grn{color:#4ADE80}.mut{opacity:.72}
+.pill{display:inline-block;padding:8px 18px;border-radius:999px;font-size:18.5px;font-weight:700;border:1.5px solid}
+.dark .pill{border-color:rgba(250,204,21,.55);color:#FACC15;background:rgba(250,204,21,.08)}
+.light .pill{border-color:#B91C1C55;color:#B91C1C;background:#B91C1C0f}
+img.shot{border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.22);border:1.5px solid rgba(23,23,23,.12)}
+.dark img.shot{border-color:rgba(250,247,240,.2)}
+.grid{display:grid;gap:20px}
+.flow{display:flex;align-items:stretch;gap:0}
+.arrow{display:flex;align-items:center;justify-content:center;width:46px;font-size:40px;font-weight:800;flex-shrink:0}
+.dark .arrow{color:#FACC15}.light .arrow{color:#B91C1C}
+.tag{font-size:16.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cap{font-size:18px;font-weight:600;opacity:.78;margin-top:8px;line-height:1.34}
+.lbl{font-size:20px;font-weight:600;opacity:.88;line-height:1.36}
+.term{background:#111111;border:1.5px solid rgba(250,204,21,.35);border-radius:18px;overflow:hidden;box-shadow:0 16px 42px rgba(0,0,0,.32)}
+.term-hd{background:#1E1E1E;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.1)}
+.dots{display:flex;gap:7px}.dots b{display:block;width:11px;height:11px;border-radius:50%}
+.term-ttl{font-family:Consolas,'Courier New',monospace;font-size:14.5px;font-weight:700;color:#FAF7F0;opacity:.82}
+.term-bd{padding:15px 19px;font-family:Consolas,'Courier New',monospace;font-size:15.8px;line-height:1.46;color:#E5E7EB;white-space:pre-wrap}
+.ok{color:#4ADE80;font-weight:700}.ky{color:#FACC15;font-weight:700}.kr{color:#F87171;font-weight:700}.cm{color:#9CA3AF}
+</style></head><body><div class="slide dark">
+<div class="kicker"><i></i>2 · Deployment (1/2) · Live Cloud URLs &amp; Stable Backend Architecture</div>
+<h2>Live in production across <em>Vercel</em>, <em>Render Docker</em>, and <em>Neon PostgreSQL 16</em></h2>
+<div style="margin-top:18px;background:rgba(255,255,255,.04);border:1.5px solid rgba(250,247,240,.16);border-radius:22px;padding:20px 22px">
+ <svg viewBox="0 0 1680 290" width="100%" height="290" style="display:block">
+  <defs>
+   <marker id="hy" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,1 L10,5.5 L0,10 z" fill="#FACC15"/></marker>
+   <marker id="hg" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,1 L10,5.5 L0,10 z" fill="#4ADE80"/></marker>
+  </defs>
+  <rect x="10" y="20" width="340" height="248" rx="18" fill="#1E1E1E" stroke="#FACC15" stroke-width="2.2"/>
+  <text x="32" y="54" fill="#FACC15" font-size="15.5" font-weight="800" letter-spacing="1.6">LIVE FRONTEND · VERCEL CDN</text>
+  <text x="32" y="90" fill="#FAF7F0" font-size="25" font-weight="800">Angular 22 SPA</text>
+  <text x="32" y="122" fill="#4ADE80" font-size="16" font-family="Consolas,monospace" font-weight="700">solarx-ai.vercel.app</text>
+  <text x="32" y="156" fill="#D1D5DB" font-size="15.5">• Global HTTPS Edge CDN</text>
+  <text x="32" y="182" fill="#D1D5DB" font-size="15.5">• Auto-deploys from GitHub</text>
+  <text x="32" y="208" fill="#D1D5DB" font-size="15.5">• SPA rewrites + env injection</text>
+  <rect x="32" y="224" width="296" height="30" rx="8" fill="rgba(74,222,128,.14)"/>
+  <text x="180" y="244" text-anchor="middle" fill="#4ADE80" font-size="13.5" font-weight="800">● HTTP 200 LIVE</text>
+
+  <line x1="356" y1="124" x2="448" y2="124" stroke="#FACC15" stroke-width="3.2" marker-end="url(#hy)"/>
+  <line x1="448" y1="166" x2="356" y2="166" stroke="#4ADE80" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#hg)"/>
+  <text x="402" y="108" text-anchor="middle" fill="#FACC15" font-size="13" font-weight="800">HTTPS /api/v2</text>
+  <text x="402" y="190" text-anchor="middle" fill="#4ADE80" font-size="12.5" font-weight="700">Bearer JWT + CORS</text>
+
+  <rect x="456" y="8" width="810" height="272" rx="22" fill="rgba(185,28,28,.16)" stroke="#EF4444" stroke-width="2.4" stroke-dasharray="10 6"/>
+  <text x="480" y="36" fill="#FCA5A5" font-size="14.5" font-weight="800" letter-spacing="1.5">RENDER CLOUD CONTAINER · SOLARX-AI.ONRENDER.COM (~294 MB / 512 MB RAM)</text>
+
+  <rect x="476" y="52" width="430" height="210" rx="16" fill="#181818" stroke="#EF4444" stroke-width="2"/>
+  <text x="498" y="84" fill="#EF4444" font-size="15" font-weight="800">ASP.NET CORE 10 PUBLIC GATEWAY (:$PORT)</text>
+  <text x="498" y="114" fill="#FAF7F0" font-size="21" font-weight="800">43 Versioned Endpoints</text>
+  <text x="498" y="144" fill="#D1D5DB" font-size="15.5">• Clean Architecture + Rate Limiting</text>
+  <text x="498" y="170" fill="#D1D5DB" font-size="15.5">• Async Background CSV Worker Queue</text>
+  <text x="498" y="196" fill="#D1D5DB" font-size="15.5">• Live OpenAPI Docs at /scalar/v1</text>
+  <text x="498" y="234" fill="#4ADE80" font-size="14.5" font-family="Consolas,monospace" font-weight="700">● /health/ready verifies DB + AI</text>
+
+  <line x1="912" y1="146" x2="978" y2="146" stroke="#FACC15" stroke-width="3" marker-end="url(#hy)"/>
+  <text x="945" y="130" text-anchor="middle" fill="#FACC15" font-size="12.5" font-weight="800">private</text>
+  <text x="945" y="168" text-anchor="middle" fill="#9CA3AF" font-size="12" font-family="Consolas,monospace">127.0.0.1:8001</text>
+
+  <rect x="984" y="52" width="262" height="210" rx="16" fill="#181818" stroke="#FACC15" stroke-width="2"/>
+  <text x="1004" y="84" fill="#FACC15" font-size="14.5" font-weight="800">PYTHON 3.13 SIDECAR</text>
+  <text x="1004" y="114" fill="#FAF7F0" font-size="21" font-weight="800">FastAPI ML Service</text>
+  <text x="1004" y="144" fill="#D1D5DB" font-size="15">• 4 Frozen .joblib Models</text>
+  <text x="1004" y="170" fill="#D1D5DB" font-size="15">• 178.7 MB RSS Footprint</text>
+  <text x="1004" y="196" fill="#D1D5DB" font-size="15">• 5,000-row Batch Scoring</text>
+  <text x="1004" y="234" fill="#FACC15" font-size="14" font-family="Consolas,monospace" font-weight="700">Zero Public Exposure</text>
+
+  <line x1="1272" y1="95" x2="1348" y2="95" stroke="#4ADE80" stroke-width="3" marker-end="url(#hg)"/>
+  <line x1="1272" y1="205" x2="1348" y2="205" stroke="#FACC15" stroke-width="3" marker-end="url(#hy)"/>
+
+  <rect x="1356" y="22" width="314" height="114" rx="16" fill="#1E1E1E" stroke="#4ADE80" stroke-width="2"/>
+  <text x="1376" y="54" fill="#4ADE80" font-size="13.5" font-weight="800">MANAGED DB · AWS US-EAST-2</text>
+  <text x="1378" y="84" fill="#FAF7F0" font-size="21" font-weight="800">Neon PostgreSQL 16</text>
+  <text x="1378" y="112" fill="#D1D5DB" font-size="14.5">TLS SSL · 13 Auto-Applied Migrations</text>
+
+  <rect x="1356" y="152" width="314" height="114" rx="16" fill="#1E1E1E" stroke="#FACC15" stroke-width="2"/>
+  <text x="1378" y="184" fill="#FACC15" font-size="14.5" font-weight="800">3-TIER WEATHER FAILOVER</text>
+  <text x="1378" y="214" fill="#FAF7F0" font-size="21" font-weight="800">Open-Meteo → MET.no</text>
+  <text x="1378" y="242" fill="#D1D5DB" font-size="14.5">5s fast timeout + Clear-Sky backup</text>
+ </svg>
+</div>
+<div class="grid" style="grid-template-columns:repeat(3,1fr);margin-top:20px;gap:18px">
+ <div class="card" style="padding:18px 24px;border-left:6px solid #4ADE80"><div class="tag grn">Live Web &amp; API URLs</div><div class="lbl" style="font-size:18px;margin-top:6px"><code>solarx-ai.vercel.app</code> (UI) &amp; <code>solarx-ai.onrender.com/scalar/v1</code> (API &amp; Interactive Docs).</div></div>
+ <div class="card" style="padding:18px 24px;border-left:6px solid #EF4444"><div class="tag bred">Backend Stability Guarantees</div><div class="lbl" style="font-size:18px;margin-top:6px">Workstation GC + <code>OPENBLAS_NUM_THREADS=1</code> prevent OOM crashes; rate-limit filters guard public routes.</div></div>
+ <div class="card" style="padding:18px 24px;border-left:6px solid #FACC15"><div class="tag yel">Zero Weather Single-Point Failure</div><div class="lbl" style="font-size:18px;margin-top:6px">If shared cloud IPs hit Open-Meteo HTTP 429, forecasts fail over seamlessly to <b>MET Norway</b> or Clear-Sky.</div></div>
+</div><div class="foot"><span>SolarX · AI Solar AC Power Prediction, Loss Diagnostics &amp; Forecasting</span><span>08</span></div></div></body></html>

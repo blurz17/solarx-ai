@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;font-family:'Plus Jakarta Sans','Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.slide{position:relative;width:1920px;height:1080px;padding:56px 88px 72px;overflow:hidden}
+.dark{background:radial-gradient(1100px 700px at 88% 8%,rgba(185,28,28,.40),transparent 62%),radial-gradient(900px 600px at 4% 104%,rgba(250,204,21,.10),transparent 60%),#171717;color:#FAF7F0}
+.light{background:#FAF7F0;color:#171717}
+.light::before{content:"";position:absolute;left:0;top:0;width:100%;height:10px;background:linear-gradient(90deg,#B91C1C,#EF4444 60%,#FACC15)}
+.kicker{display:flex;align-items:center;gap:14px;font-size:20px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;margin-bottom:12px}
+.kicker i{display:block;width:42px;height:6px;border-radius:3px;background:#FACC15}
+.light .kicker{color:#B91C1C}.light .kicker i{background:#B91C1C}
+.dark .kicker{color:#FACC15}
+h1{font-size:82px;line-height:1.03;font-weight:800;letter-spacing:-.025em}
+h2{font-size:48px;line-height:1.09;font-weight:800;letter-spacing:-.02em;max-width:1720px}
+h2 em,h1 em{font-style:normal;color:#EF4444}
+.dark h2 em,.dark h1 em{color:#FACC15}
+.sub{font-size:25px;font-weight:600;opacity:.86;line-height:1.35}
+.foot{position:absolute;left:88px;right:88px;bottom:24px;display:flex;justify-content:space-between;font-size:16.5px;font-weight:700;opacity:.55;letter-spacing:.04em}
+.card{border-radius:22px;padding:22px 26px}
+.dark .card{background:rgba(255,255,255,.06);border:1.5px solid rgba(250,247,240,.16)}
+.light .card{background:#fff;border:1.5px solid #E7DFCF;box-shadow:0 10px 28px rgba(23,23,23,.055)}
+.big{font-weight:800;letter-spacing:-.03em;line-height:1.06}
+.red{color:#B91C1C}.bred{color:#EF4444}.yel{color:#FACC15}.grn{color:#4ADE80}.mut{opacity:.72}
+.pill{display:inline-block;padding:8px 18px;border-radius:999px;font-size:18.5px;font-weight:700;border:1.5px solid}
+.dark .pill{border-color:rgba(250,204,21,.55);color:#FACC15;background:rgba(250,204,21,.08)}
+.light .pill{border-color:#B91C1C55;color:#B91C1C;background:#B91C1C0f}
+img.shot{border-radius:18px;box-shadow:0 18px 48px rgba(0,0,0,.22);border:1.5px solid rgba(23,23,23,.12)}
+.dark img.shot{border-color:rgba(250,247,240,.2)}
+.grid{display:grid;gap:20px}
+.flow{display:flex;align-items:stretch;gap:0}
+.arrow{display:flex;align-items:center;justify-content:center;width:46px;font-size:40px;font-weight:800;flex-shrink:0}
+.dark .arrow{color:#FACC15}.light .arrow{color:#B91C1C}
+.tag{font-size:16.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.cap{font-size:18px;font-weight:600;opacity:.78;margin-top:8px;line-height:1.34}
+.lbl{font-size:20px;font-weight:600;opacity:.88;line-height:1.36}
+.term{background:#111111;border:1.5px solid rgba(250,204,21,.35);border-radius:18px;overflow:hidden;box-shadow:0 16px 42px rgba(0,0,0,.32)}
+.term-hd{background:#1E1E1E;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.1)}
+.dots{display:flex;gap:7px}.dots b{display:block;width:11px;height:11px;border-radius:50%}
+.term-ttl{font-family:Consolas,'Courier New',monospace;font-size:14.5px;font-weight:700;color:#FAF7F0;opacity:.82}
+.term-bd{padding:15px 19px;font-family:Consolas,'Courier New',monospace;font-size:15.8px;line-height:1.46;color:#E5E7EB;white-space:pre-wrap}
+.ok{color:#4ADE80;font-weight:700}.ky{color:#FACC15;font-weight:700}.kr{color:#F87171;font-weight:700}.cm{color:#9CA3AF}
+</style></head><body><div class="slide light">
+<div class="kicker"><i></i>1 · UI / UX (1/2) · Flow, Visual Consistency &amp; Responsiveness</div>
+<h2>A clean, zero-friction <em>Angular 22 interface</em> built for instant operator clarity</h2>
+<div style="display:flex;gap:30px;margin-top:22px;align-items:stretch">
+ <div style="width:1060px;display:flex;flex-direction:column;justify-content:space-between">
+  <div style="position:relative">
+   <img class="shot" src="../assets/ng_simulator_light.png" style="width:100%;display:block">
+   <div style="position:absolute;left:22px;top:-16px;background:#B91C1C;color:#FAF7F0;font-weight:800;font-size:15.5px;padding:6px 15px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.22)">Top Pill Flow + Light/Dark Toggle</div>
+   <div style="position:absolute;right:22px;top:-16px;background:#171717;color:#FACC15;font-weight:800;font-size:15.5px;padding:6px 15px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.22)">Live SVG Twin + 4-Model Bars</div>
+  </div>
+  <div class="card" style="background:#171717;color:#FAF7F0;border:none;padding:16px 24px;margin-top:14px">
+   <div class="lbl" style="font-size:18.5px"><b class="yel">Live Demo Preview:</b> Interactive weather sliders, 1-click presets (<i>Clear Noon, Hot Afternoon, Cloudy, Morning</i>), city forecast chips, and dark-mode toggle will be demonstrated live in the browser.</div>
+  </div>
+ </div>
+ <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:16px">
+  <div class="card" style="flex:1;border-left:8px solid #B91C1C;padding:20px 24px;display:flex;flex-direction:column;justify-content:center"><div class="big red" style="font-size:25px;margin-bottom:8px">1 · Clear User Flow</div><div class="lbl" style="font-size:18.5px">One-click top pill navigation (Simulator → Loss Audit → Forecast → Benchmarks → Guide). Instant presets let users test scenarios immediately; Sign-In triggers only when uploading custom CSVs.</div></div><div class="card" style="flex:1;border-left:8px solid #B91C1C;padding:20px 24px;display:flex;flex-direction:column;justify-content:center"><div class="big red" style="font-size:25px;margin-bottom:8px">2 · Consistent Design System</div><div class="lbl" style="font-size:18.5px">Unified Outfit + Plus Jakarta Sans + JetBrains Mono typography, semantic color tokens (Amber = Expected kW, Sky = Station/Forecast, Emerald = Healthy, Rose = Critical), and 1-click Light/Dark theme.</div></div><div class="card" style="flex:1;border-left:8px solid #B91C1C;padding:20px 24px;display:flex;flex-direction:column;justify-content:center"><div class="big red" style="font-size:25px;margin-bottom:8px">3 · Usability &amp; Responsiveness</div><div class="lbl" style="font-size:18.5px">Fluid CSS auto-fit minmax() grids, wrapping mobile header, horizontally scrollable diagnostic tables, and an animated SolarVisualTwin SVG reacting live to sun hour, clouds &amp; irradiation.</div></div>
+ </div>
+</div><div class="foot"><span>SolarX · AI Solar AC Power Prediction, Loss Diagnostics &amp; Forecasting</span><span>06</span></div></div></body></html>
