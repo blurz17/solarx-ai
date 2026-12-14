@@ -1,15 +1,46 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { GlobalErrorState } from './core/errors/global-error-state';
+import { ThemeService } from './core/theme/theme.service';
 
 @Component({
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet],
   selector: 'sc-root',
   standalone: true,
+  imports: [RouterOutlet],
   templateUrl: './app.html',
-  styles: [`.global-error{position:fixed;z-index:100;top:16px;right:16px;width:min(420px,calc(100vw - 32px));padding:16px;border:1px solid var(--sc-green-300);border-radius:10px;background:var(--sc-bg-surface);color:var(--sc-green-900);box-shadow:0 8px 28px rgb(23 63 53 / 16%)}.global-error p{margin:8px 0 12px;color:var(--sc-text-secondary);font-size:14px;line-height:1.5}.global-error button{min-height:40px;padding:0 14px;border:0;border-radius:7px;background:var(--sc-green-900);color:white;font-weight:600;cursor:pointer}`],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: [`
+    .global-error {
+      position: fixed;
+      bottom: 1rem;
+      right: 1rem;
+      max-width: 24rem;
+      padding: 1rem 1.2rem;
+      background: var(--sx-bg-card);
+      border: 1px solid var(--sx-rose);
+      border-radius: 12px;
+      box-shadow: var(--sx-shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      z-index: 250;
+    }
+    .global-error strong { color: var(--sx-rose); font-size: 0.9rem; }
+    .global-error p { margin: 0; font-size: 0.82rem; color: var(--sx-text-secondary); line-height: 1.45; }
+    .global-error button {
+      align-self: flex-start;
+      padding: 0.35rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--sx-border);
+      background: var(--sx-bg-elevated);
+      color: var(--sx-text-primary);
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+  `],
 })
 export class AppComponent {
   protected readonly errors = inject(GlobalErrorState);
+  protected readonly _theme = inject(ThemeService);
 }
