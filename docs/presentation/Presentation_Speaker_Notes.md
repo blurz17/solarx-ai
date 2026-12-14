@@ -46,8 +46,8 @@
 - **Talking Points:** Contrast SolarX against 3 alternatives: desktop simulators like **PVsyst/SAM** only model theoretical designs pre-build; **Inverter OEM portals** show raw kW without an ML weather baseline; **Pyranometer stations** require `$10,000+` hardware CAPEX. SolarX delivers live operational loss detection and 7-day forecasting at `$0` hardware CAPEX.
 
 ### Slide 11 — 3 · Market Readiness (2/3): Business Model & Sustainability
-- **Speaker:** Ahmed Abdelrahman (45s)
-- **Talking Points:** Present our tiered per-MW B2B SaaS model (`$49/MW` C&I Starter, `$35/MW` Fleet Pro, Custom Utility SLA) where recovering just `3%` lost yield on a `5 MW` plant delivers `> 6×` annual ROI — while advancing **UN SDG 7, 9, and 13** by harvesting more clean MWh from existing silicon (`~0.45 tCO₂/MWh` avoided), stabilizing renewable grid dispatch, and preventing `+24 °C` hotspot e-waste.
+- **Speaker:** Ahmed Abdelrahman (40s)
+- **Talking Points:** Present our simple monthly SaaS pricing for solar plant owners and maintenance teams: **Starter (`$29/mo`, up to 10 inverters)**, **Pro (`$99/mo`, up to 100 inverters with CSV Loss Audit & Alerts)**, and **Enterprise (`$299+/mo`, unlimited plants & API)**. Catching even a single faulty inverter saves thousands of dollars in lost power, paying back a full year of SolarX — while recovering clean energy from existing panels, saving desert washing water, and preventing overheating e-waste.
 
 ### Slide 12 — 3 · Market Readiness (3/3): Clearly Stated Limitations & Next Steps
 - **Speaker:** Abdallah Ghazal (45s)

@@ -16,6 +16,9 @@ assert len(notes) == len(prs.slides), f"Notes {len(notes)} != Slides {len(prs.sl
 for slide, note in zip(prs.slides, notes):
     slide.notes_slide.notes_text_frame.text = note
 
-prs.save(pptx_out)
 prs.save(pptx_in)  # Keep primary PPTX enriched with presenter notes too
+try:
+    prs.save(pptx_out)
+except PermissionError:
+    print("NOTE: SolarX_Presentation_With_Notes.pptx is currently open in another program; updated SolarX_Presentation.pptx.")
 print("Attached presenter notes to", len(prs.slides), "slides!")
