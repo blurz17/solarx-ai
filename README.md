@@ -1,6 +1,12 @@
-# SolarX — Solar Power Estimation, Loss Diagnostics & Live Forecasting
+# SolarX — Solar AC Power Prediction, Loss Diagnostics & Live Forecasting
 
-End-to-end Machine Learning system for solar photovoltaic (PV) stations. Four calibrated regression models trained on **77,098 daytime inverter readings** (Kaggle Solar Generation + Open-Meteo Weather) are served by a **Python inference service**, a **ASP.NET Core 10 Clean Architecture API**, and a **React + Vite** dashboard.
+End-to-end Machine Learning and full-stack cloud platform for solar photovoltaic (PV) stations. Four calibrated regression models trained on **77,098 daytime inverter readings** (Kaggle Solar Generation + Open-Meteo Weather) are served by a **private Python 3.13 FastAPI inference sidecar**, an **ASP.NET Core 10 Clean Architecture API** (backed by **Neon PostgreSQL 16**), and an **Angular 22** web application (`angular-ui-1/`).
+
+### Live Deployment & API Documentation
+- **Live Web Application (Vercel):** https://solarx-ai.vercel.app
+- **Live REST API v2 Health (Render Docker):** https://solarx-ai.onrender.com/health/ready
+- **Interactive OpenAPI Reference (Scalar):** https://solarx-ai.onrender.com/scalar/v1
+- **End-User Guide & Architecture Docs:** [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) · [`docs/api/openapi.yaml`](docs/api/openapi.yaml)
 
 ---
 
@@ -19,7 +25,7 @@ End-to-end Machine Learning system for solar photovoltaic (PV) stations. Four ca
 ## Architecture
 
 ```text
-Angular 22 product frontend (4200, `frontend-ng/`) / React reference (5173)
+Angular 22 Classic SolarX frontend (4200, `angular-ui-1/`) / Workspace UI (`frontend-ng/`)
       |  /api/v2/*
       v
 SolarX.Api (ASP.NET Core 10, 8000)
@@ -52,7 +58,9 @@ tests/
   SolarX.Application.Tests/
   SolarX.Api.IntegrationTests/
 ai-service/                       # Python inference service (/internal/* + /health)
-frontend/                         # React dashboard
+angular-ui-1/                     # Classic SolarX Angular 22 UI (Vercel Root Directory: angular-ui-1)
+frontend-ng/                      # Workspace Angular 22 UI
+frontend/                         # Legacy React prototype
 models/                           # trained .joblib files
 data/processed/test.csv           # bundled audit demo dataset
 ```
@@ -151,6 +159,20 @@ Open **http://localhost:4200**. Configure the API origin in `frontend-ng/src/env
 cd frontend
 npm install
 npm run dev
+```
+
+### Reproducible Docker Deployment (ASP.NET Core 10 + Python 3.13 Sidecar)
+
+Build and run both backend runtimes identically to production using the multi-stage root `Dockerfile`:
+
+```bash
+docker build -t solarx-backend .
+docker run -p 8000:8000 \
+  -e PORT=8000 \
+  -e SOLARX_AUTO_MIGRATE=true \
+  -e "ConnectionStrings__SolarX=Host=...;Database=solarx;Username=...;Password=..." \
+  -e "Jwt__SigningKey=replace-with-32-byte-secret-key-minimum" \
+  solarx-backend
 ```
 
 ---
