@@ -1,0 +1,50 @@
+<!doctype html><html><body style="margin:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1640 430" width="1640" height="430">
+<defs>
+ <filter id="gl" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="pvc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E3A8A"/><stop offset="1" stop-color="#0F172A"/></linearGradient>
+ <linearGradient id="pvd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7F1D1D"/><stop offset="0.55" stop-color="#451A03"/><stop offset="1" stop-color="#1C1917"/></linearGradient>
+</defs>
+<!-- Left Card: Scenario A (Cloudy Sky, Healthy Inverter) -->
+<rect x="16" y="14" width="760" height="402" rx="26" fill="rgba(255,255,255,0.045)" stroke="rgba(250,204,21,0.45)" stroke-width="2"/>
+<text x="48" y="58" fill="#FACC15" font-family="Segoe UI,Arial" font-size="17" font-weight="800" letter-spacing="2">CASE A · CLOUDY WEATHER DROP (HEALTHY SYSTEM)</text>
+<circle cx="155" cy="145" r="36" fill="#FACC15" opacity="0.55" filter="url(#gl)"/>
+<path d="M125,178 H252 A28,28 0 0,0 255,124 A38,38 0 0,0 184,108 A30,30 0 0,0 130,126 A26,26 0 0,0 125,178 Z" fill="#64748B" stroke="#CBD5E1" stroke-width="2"/>
+<line x1="215" y1="192" x2="320" y2="255" stroke="#FACC15" stroke-width="3" stroke-dasharray="9 8" opacity="0.55"/>
+<line x1="250" y1="188" x2="385" y2="252" stroke="#FACC15" stroke-width="3" stroke-dasharray="9 8" opacity="0.55"/>
+<polygon points="270,295 500,295 455,220 235,220" fill="url(#pvc)" stroke="#FACC15" stroke-width="2.6"/>
+<line x1="312" y1="220" x2="347" y2="295" stroke="#FACC15" stroke-opacity="0.35" stroke-width="1.5"/>
+<line x1="385" y1="220" x2="423" y2="295" stroke="#FACC15" stroke-opacity="0.35" stroke-width="1.5"/>
+<line x1="252" y1="257" x2="478" y2="257" stroke="#FACC15" stroke-opacity="0.35" stroke-width="1.5"/>
+<text x="368" y="335" text-anchor="middle" fill="#E5E7EB" font-family="Segoe UI,Arial" font-size="18" font-weight="700">Irradiation: 0.42 kW/m² · Expected AC: 340 kW (PR = 100%)</text>
+<rect x="535" y="162" width="212" height="156" rx="18" fill="#141414" stroke="#FACC15" stroke-width="2"/>
+<text x="641" y="196" text-anchor="middle" fill="#9CA3AF" font-family="Consolas,monospace" font-size="15" font-weight="700">INVERTER METER</text>
+<text x="641" y="252" text-anchor="middle" fill="#FACC15" font-family="Segoe UI,Arial" font-size="44" font-weight="800">340 kW</text>
+<rect x="556" y="274" width="170" height="28" rx="14" fill="rgba(74,222,128,0.16)"/>
+<text x="641" y="293" text-anchor="middle" fill="#4ADE80" font-family="Segoe UI,Arial" font-size="14" font-weight="800">✔ 0 kW LOSS (NORMAL)</text>
+<text x="48" y="384" fill="#D1D5DB" font-family="Segoe UI,Arial" font-size="19" font-weight="600">Lower kW is 100% explained by weather — zero hardware or yield fault.</text>
+
+<!-- Center VS Badge -->
+<circle cx="820" cy="215" r="38" fill="#EF4444" stroke="#FAF7F0" stroke-width="3"/>
+<text x="820" y="212" text-anchor="middle" fill="#FAF7F0" font-family="Segoe UI,Arial" font-size="18" font-weight="800">SAME</text>
+<text x="820" y="232" text-anchor="middle" fill="#FACC15" font-family="Segoe UI,Arial" font-size="16" font-weight="800">340 kW!</text>
+
+<!-- Right Card: Scenario B (Clear Sunlight, Hidden Inverter/Thermal/Array Loss) -->
+<rect x="864" y="14" width="760" height="402" rx="26" fill="rgba(185,28,28,0.14)" stroke="#EF4444" stroke-width="2.2"/>
+<text x="896" y="58" fill="#FCA5A5" font-family="Segoe UI,Arial" font-size="17" font-weight="800" letter-spacing="2">CASE B · BRIGHT SUN + UNDERPERFORMANCE (PR = 76%)</text>
+<circle cx="995" cy="138" r="44" fill="#FACC15" filter="url(#gl)"/>
+<circle cx="995" cy="138" r="26" fill="#FFFBEB"/>
+<line x1="1042" y1="164" x2="1155" y2="235" stroke="#FACC15" stroke-width="4" stroke-dasharray="10 7"/>
+<line x1="1028" y1="182" x2="1110" y2="245" stroke="#FACC15" stroke-width="4" stroke-dasharray="10 7"/>
+<line x1="1055" y1="148" x2="1225" y2="232" stroke="#FACC15" stroke-width="4" stroke-dasharray="10 7"/>
+<polygon points="1105,295 1335,295 1290,220 1070,220" fill="url(#pvd)" stroke="#EF4444" stroke-width="2.8"/>
+<circle cx="1145" cy="252" r="14" fill="#EF4444" opacity="0.55"/>
+<circle cx="1215" cy="264" r="22" fill="#D97706" opacity="0.55"/>
+<circle cx="1265" cy="246" r="16" fill="#EF4444" opacity="0.55"/>
+<text x="1202" y="335" text-anchor="middle" fill="#FCA5A5" font-family="Segoe UI,Arial" font-size="18" font-weight="700">Irradiation: 0.78 kW/m² · Expected AC: 445 kW (−105 kW Gap!)</text>
+<rect x="1375" y="162" width="218" height="156" rx="18" fill="#141414" stroke="#EF4444" stroke-width="2.2"/>
+<text x="1484" y="196" text-anchor="middle" fill="#9CA3AF" font-family="Consolas,monospace" font-size="15" font-weight="700">INVERTER METER</text>
+<text x="1484" y="252" text-anchor="middle" fill="#EF4444" font-family="Segoe UI,Arial" font-size="44" font-weight="800">340 kW</text>
+<rect x="1396" y="274" width="176" height="28" rx="14" fill="rgba(239,68,68,0.24)"/>
+<text x="1484" y="293" text-anchor="middle" fill="#FCA5A5" font-family="Segoe UI,Arial" font-size="14" font-weight="800">⚠ −23.6% REAL LOSS</text>
+<text x="896" y="384" fill="#FCA5A5" font-family="Segoe UI,Arial" font-size="19" font-weight="700">Without expected AC power estimation, this 105 kW loss stays invisible.</text>
+</svg></body></html>
