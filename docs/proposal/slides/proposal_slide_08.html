@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">THE DIAGNOSTIC RULES &amp; BENCHMARKS</div>
+<h2 class="title">How SolarX turns ML predictions into clear maintenance decisions</h2>
+<div class="bar"></div>
+
+<div style="display:flex;gap:46px;flex:1;align-items:stretch">
+  <div style="flex:1.02;display:flex;flex-direction:column;justify-content:space-between">
+    <p style="font-size:25px;color:#1E293B;line-height:1.5">
+      Every reading is scored against its <b>weather-adjusted ML baseline</b> so teams act on real efficiency losses — never on passing clouds:
+    </p>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div style="background:#ECFDF5;border:2px solid #34D399;border-radius:16px;padding:20px 26px;font-size:22.5px;color:#065F46">
+        <b>PR ≥ 90% (Healthy):</b> Output matches weather expectation. No visit required.
+      </div>
+      <div style="background:#FFFBEB;border:2px solid #F59E0B;border-radius:16px;padding:20px 26px;font-size:22.5px;color:#92400E">
+        <b>PR 75–90% or ΔT &gt; 24 °C (Warning):</b> Thermal derating, dust buildup, or partial shading — schedule inspection.
+      </div>
+      <div style="background:#FEF2F2;border:2px solid #F87171;border-radius:16px;padding:20px 26px;font-size:22.5px;color:#991B1B">
+        <b>PR &lt; 75% or 0 kW in Sun (Critical):</b> Daytime breaker trip or severe string fault — dispatch technician now.
+      </div>
+    </div>
+
+    <div style="font-size:19px;color:#64748B;line-height:1.45">
+      Evaluated on 11,792 unseen chronological test readings (Jun 13–17) after training on May 15–Jun 7 &amp; validating on Jun 8–12.
+    </div>
+  </div>
+
+  <div class="card-white" style="flex:1.03;padding:32px 36px;display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div style="font-size:24px;font-weight:700;color:#0E2038">Chronological Test Set Accuracy (4 ML Models)</div>
+      <div style="font-size:18.5px;color:#64748B;margin-top:4px">Mean Absolute Error (kW, lower is better) &amp; Test R² without station-ID leakage</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:24px;margin:18px 0">
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:21px;font-weight:700;color:#0E2038;margin-bottom:8px">
+          <span>Gradient Boosting ★ (Winner)</span><span style="color:#15803D">86.50 kW MAE · R² = 0.739</span>
+        </div>
+        <div style="height:28px;background:#F1F5F9;border-radius:999px;overflow:hidden">
+          <div style="width:68%;height:100%;background:linear-gradient(90deg,#16A34A,#22C55E);border-radius:999px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:21px;font-weight:600;color:#1E293B;margin-bottom:8px">
+          <span>Random Forest</span><span>88.77 kW MAE · R² = 0.726</span>
+        </div>
+        <div style="height:28px;background:#F1F5F9;border-radius:999px;overflow:hidden">
+          <div style="width:71%;height:100%;background:#F59E0B;border-radius:999px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:21px;font-weight:600;color:#1E293B;margin-bottom:8px">
+          <span>XGBoost</span><span>90.42 kW MAE · R² = 0.731</span>
+        </div>
+        <div style="height:28px;background:#F1F5F9;border-radius:999px;overflow:hidden">
+          <div style="width:73%;height:100%;background:#0EA5E9;border-radius:999px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:21px;font-weight:600;color:#64748B;margin-bottom:8px">
+          <span>Linear Regression (Baseline)</span><span>122.67 kW MAE · R² = 0.694</span>
+        </div>
+        <div style="height:28px;background:#F1F5F9;border-radius:999px;overflow:hidden">
+          <div style="width:96%;height:100%;background:#94A3B8;border-radius:999px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="background:#F8FAFC;border:1.5px solid #E2E8F0;border-radius:14px;padding:16px 20px;font-size:19.5px;color:#334155">
+      <b>Result:</b> Tree ensembles cut prediction error by <b>29.5%</b> vs. Linear Regression while generalizing cleanly to unseen days.
+    </div>
+  </div>
+</div>
+<div class="page-num">8</div></div></body></html>

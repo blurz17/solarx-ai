@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">WHY IT MATTERS</div>
+<h2 class="title">Unchecked solar underperformance wastes massive clean energy</h2>
+<div class="bar"></div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:8px">
+  <div class="card-navy" style="padding:40px 36px">
+    <div style="font-size:74px;font-weight:800;color:#F59E0B;line-height:1.05">8–25%</div>
+    <div style="font-size:24px;color:#E2E8F0;margin-top:18px;line-height:1.45">
+      typical annual solar yield lost to undetected inverter trips, thermal derating, partial shading, and soiling
+    </div>
+  </div>
+  <div class="card-navy" style="padding:40px 36px">
+    <div style="font-size:74px;font-weight:800;color:#F59E0B;line-height:1.05">$10k+</div>
+    <div style="font-size:24px;color:#E2E8F0;margin-top:18px;line-height:1.45">
+      upfront CAPEX for on-site pyranometer &amp; reference-cell stations — unaffordable for most commercial sites
+    </div>
+  </div>
+  <div class="card-navy" style="padding:40px 36px">
+    <div style="font-size:74px;font-weight:800;color:#F59E0B;line-height:1.05">496</div>
+    <div style="font-size:24px;color:#E2E8F0;margin-top:18px;line-height:1.45">
+      daytime 0-kW inverter outage intervals exposed automatically in our 11,792-row unseen solar test dataset
+    </div>
+  </div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:30px;flex:1">
+  <div class="card-white" style="padding:32px 34px">
+    <div style="font-size:27px;font-weight:700;color:#D97706;margin-bottom:12px">Recoverable clean kWh</div>
+    <div style="font-size:22.5px;color:#334155;line-height:1.5">
+      Most operational PV losses are fixable. Resetting tripped breakers, cooling hot arrays, or cleaning restores power immediately.
+    </div>
+  </div>
+  <div class="card-white" style="padding:32px 34px">
+    <div style="font-size:27px;font-weight:700;color:#D97706;margin-bottom:12px">$0 extra hardware</div>
+    <div style="font-size:22.5px;color:#334155;line-height:1.5">
+      Pairing standard inverter logs with open meteorological APIs replaces costly hardware sensors with machine learning.
+    </div>
+  </div>
+  <div class="card-white" style="padding:32px 34px">
+    <div style="font-size:27px;font-weight:700;color:#D97706;margin-bottom:12px">Smarter grid planning</div>
+    <div style="font-size:22.5px;color:#334155;line-height:1.5">
+      Multi-day weather-driven solar forecasts help operators schedule loads, storage, and maintenance without guesswork.
+    </div>
+  </div>
+</div>
+
+<div style="font-size:17.5px;color:#64748B;margin-top:22px">
+  Data foundation: Kaggle Multi-Inverter Solar Power Generation dataset merged with Open-Meteo historical weather telemetry (77,098 daytime intervals).
+</div>
+<div class="page-num">4</div></div></body></html>

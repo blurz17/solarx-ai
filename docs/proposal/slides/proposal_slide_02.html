@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">THE PROBLEM</div>
+<h2 class="title">Raw inverter meters hide silent power losses,<br>and operators diagnose faults by guessing</h2>
+<div class="bar"></div>
+
+<div style="display:flex;gap:48px;flex:1;align-items:stretch">
+  <div style="flex:1.02;display:flex;flex-direction:column;gap:24px">
+    <div class="callout-warm">
+      <b>Problem statement:</b> Solar operators only see raw kW fluctuate with the sky — with no weather-adjusted baseline to separate harmless clouds from real equipment loss.
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+      <div style="background:#FFF1F2;border:1.5px solid #FECDD3;border-radius:16px;padding:22px 24px">
+        <div style="font-size:25px;font-weight:700;color:#9F1239">False weather alarms</div>
+        <div style="font-size:21px;color:#881337;margin-top:6px;line-height:1.4">Wasted site visits when low kW is just cloud cover</div>
+      </div>
+      <div style="background:#FFF1F2;border:1.5px solid #FECDD3;border-radius:16px;padding:22px 24px">
+        <div style="font-size:25px;font-weight:700;color:#9F1239">Missed sunny-day faults</div>
+        <div style="font-size:21px;color:#881337;margin-top:6px;line-height:1.4">Weeks of lost clean MWh from trips, heat, or soiling</div>
+      </div>
+    </div>
+
+    <ul style="list-style:disc;padding-left:30px;display:flex;flex-direction:column;gap:16px;font-size:23.5px;line-height:1.48;color:#1E293B;margin-top:4px">
+      <li>Sunlight, module heat, clouds, and sun angle constantly shift output — masking 15–30% underperformance.</li>
+      <li>Standard inverter portals display raw kW only, without predicting what the plant <i>should</i> generate right now.</li>
+      <li>Operators also lack calibrated next-day kWh forecasts to plan grid dispatch and maintenance windows.</li>
+    </ul>
+  </div>
+
+  <div class="card-white" style="flex:1.05;padding:30px 34px;display:flex;flex-direction:column;justify-content:space-between">
+    <div style="font-size:22px;font-weight:700;color:#0E2038;text-align:center">Expected Weather Baseline vs. Actual Inverter Output (Single Day)</div>
+    <svg width="100%" height="470" viewBox="0 0 820 470">
+      <!-- Grid lines -->
+      <g stroke="#E5E7EB" stroke-width="1.5">
+        <line x1="85" y1="60" x2="775" y2="60"/>
+        <line x1="85" y1="150" x2="775" y2="150"/>
+        <line x1="85" y1="240" x2="775" y2="240"/>
+        <line x1="85" y1="330" x2="775" y2="330"/>
+        <line x1="85" y1="400" x2="775" y2="400"/>
+      </g>
+      <!-- Y labels -->
+      <g fill="#64748B" font-size="18" font-family="Poppins" text-anchor="end">
+        <text x="72" y="66">800 kW</text>
+        <text x="72" y="156">600 kW</text>
+        <text x="72" y="246">400 kW</text>
+        <text x="72" y="336">200 kW</text>
+        <text x="72" y="406">0 kW</text>
+      </g>
+      <!-- X labels -->
+      <g fill="#64748B" font-size="18" font-family="Poppins" text-anchor="middle">
+        <text x="105" y="434">06:00</text>
+        <text x="235" y="434">09:00</text>
+        <text x="385" y="434">12:00</text>
+        <text x="535" y="434">15:00</text>
+        <text x="665" y="434">17:00</text>
+        <text x="755" y="434">18:30</text>
+      </g>
+      <!-- Shaded loss gap polygon -->
+      <path d="M 235,195 C 300,95 360,72 430,78 C 500,88 555,145 620,235 L 620,398 L 545,398 L 535,235 C 485,180 435,165 385,162 C 325,160 275,182 235,195 Z"
+            fill="rgba(245, 158, 11, 0.23)"/>
+      <!-- Expected curve (dashed green) -->
+      <path d="M 105,396 C 165,330 205,245 235,195 C 300,95 360,72 430,78 C 500,88 555,145 620,235 C 675,310 715,375 755,398"
+            fill="none" stroke="#16A34A" stroke-width="5" stroke-dasharray="11 8"/>
+      <!-- Actual curve (solid amber/red) -->
+      <path d="M 105,397 C 165,334 205,250 235,198 C 275,182 325,160 385,162 C 435,165 485,180 535,235 L 545,398 L 620,398 L 635,260 C 680,322 718,377 755,398"
+            fill="none" stroke="#D97706" stroke-width="5.5"/>
+      <!-- Annotations -->
+      <line x1="395" y1="76" x2="395" y2="162" stroke="#DC2626" stroke-width="3.5"/>
+      <text x="395" y="44" text-anchor="middle" fill="#B91C1C" font-size="18" font-weight="700" font-family="Poppins">Thermal &amp; Soiling Gap (−185 kW)</text>
+      <rect x="502" y="348" width="162" height="30" rx="8" fill="#FEF2F2" stroke="#FECACA" stroke-width="1.5"/>
+      <text x="583" y="369" text-anchor="middle" fill="#B91C1C" font-size="15.5" font-weight="700" font-family="Poppins">0-kW Breaker Trip!</text>
+    </svg>
+    <div style="display:flex;justify-content:center;gap:28px;font-size:17.5px;color:#334155;font-weight:500;white-space:nowrap">
+      <span><b style="color:#16A34A">- - -</b> ML Weather-Expected Output</span>
+      <span><b style="color:#D97706">━━</b> Actual Inverter Meter</span>
+      <span style="color:#B45309">■ Hidden Energy Loss</span>
+    </div>
+  </div>
+</div>
+<div class="page-num">2</div></div></body></html>

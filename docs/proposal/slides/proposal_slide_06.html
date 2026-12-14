@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">THE SOLUTION, SIMPLY</div>
+<h2 class="title">The big idea: compare real inverter kW with its ML weather twin</h2>
+<div class="bar"></div>
+
+<div style="display:flex;align-items:center;justify-content:space-between;gap:34px;flex:1;margin-top:10px">
+  <!-- Digital Twin -->
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <div style="font-size:31px;font-weight:700;color:#0E2038;margin-bottom:18px">ML weather twin</div>
+    <svg width="310" height="150" viewBox="0 0 310 150">
+      <rect x="10" y="10" width="290" height="122" rx="12" fill="#CBD5E1"/>
+      <g fill="#1D4ED8">
+        <rect x="22" y="22" width="60" height="30" rx="4"/><rect x="88" y="22" width="60" height="30" rx="4"/><rect x="154" y="22" width="60" height="30" rx="4"/><rect x="220" y="22" width="68" height="30" rx="4"/>
+        <rect x="22" y="57" width="60" height="30" rx="4"/><rect x="88" y="57" width="60" height="30" rx="4"/><rect x="154" y="57" width="60" height="30" rx="4"/><rect x="220" y="57" width="68" height="30" rx="4"/>
+        <rect x="22" y="92" width="60" height="28" rx="4"/><rect x="88" y="92" width="60" height="28" rx="4"/><rect x="154" y="92" width="60" height="28" rx="4"/><rect x="220" y="92" width="68" height="28" rx="4"/>
+      </g>
+      <rect x="143" y="132" width="24" height="16" fill="#94A3B8"/>
+    </svg>
+    <p style="font-size:21px;color:#475569;margin:16px 0 24px;max-width:390px;line-height:1.42">
+      ML predicts what a <b>healthy</b> inverter should generate from current sunlight &amp; temperature
+    </p>
+    <div style="width:126px;height:255px;border-radius:16px;background:#16A34A;box-shadow:0 8px 20px rgba(22,163,74,.22)"></div>
+    <div style="font-size:34px;font-weight:800;color:#15803D;margin-top:14px">445 kW</div>
+  </div>
+
+  <!-- Minus / Gap -->
+  <div style="display:flex;flex-direction:column;align-items:center;gap:18px">
+    <div style="font-size:52px;font-weight:800;color:#64748B">−</div>
+    <div style="border:2.5px dashed #DC2626;background:#FEF2F2;border-radius:16px;padding:18px 24px;text-align:center;max-width:230px">
+      <div style="font-size:29px;font-weight:800;color:#B91C1C">105 kW</div>
+      <div style="font-size:18.5px;color:#991B1B;margin-top:4px;line-height:1.35">missing = real production loss</div>
+    </div>
+    <div style="font-size:52px;font-weight:800;color:#64748B">=</div>
+  </div>
+
+  <!-- Real Inverter -->
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <div style="font-size:31px;font-weight:700;color:#0E2038;margin-bottom:18px">Actual inverter meter</div>
+    <svg width="310" height="150" viewBox="0 0 310 150">
+      <rect x="10" y="10" width="290" height="122" rx="12" fill="#CBD5E1"/>
+      <g fill="#1D4ED8">
+        <rect x="22" y="22" width="60" height="30" rx="4"/><rect x="88" y="22" width="60" height="30" rx="4"/><rect x="154" y="22" width="60" height="30" rx="4" fill="#B45309"/><rect x="220" y="22" width="68" height="30" rx="4" fill="#B45309"/>
+        <rect x="22" y="57" width="60" height="30" rx="4"/><rect x="88" y="57" width="60" height="30" rx="4"/><rect x="154" y="57" width="60" height="30" rx="4" fill="#B45309"/><rect x="220" y="57" width="68" height="30" rx="4" fill="#991B1B"/>
+        <rect x="22" y="92" width="60" height="28" rx="4"/><rect x="88" y="92" width="60" height="28" rx="4"/><rect x="154" y="92" width="60" height="28" rx="4"/><rect x="220" y="92" width="68" height="28" rx="4" fill="#991B1B"/>
+      </g>
+      <rect x="143" y="132" width="24" height="16" fill="#94A3B8"/>
+    </svg>
+    <p style="font-size:21px;color:#475569;margin:16px 0 24px;max-width:390px;line-height:1.42">
+      We compare what the inverter <b>actually</b> delivers from telemetry or uploaded CSV logs
+    </p>
+    <div style="width:126px;height:255px;border-radius:16px;background:#E2E8F0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+      <div style="width:100%;height:195px;background:#D97706;border-radius:12px"></div>
+    </div>
+    <div style="font-size:34px;font-weight:800;color:#B45309;margin-top:14px">340 kW</div>
+  </div>
+
+  <!-- Right Navy Card -->
+  <div class="card-navy" style="flex:1.05;padding:42px 38px">
+    <div style="font-size:19px;font-weight:700;letter-spacing:0.16em;color:#F59E0B">PERFORMANCE RATIO (PR)</div>
+    <div style="font-size:52px;font-weight:800;margin:14px 0">340 ÷ 445 = <span style="color:#F59E0B">76.4%</span></div>
+    <p style="font-size:23px;color:#E2E8F0;line-height:1.48">
+      The inverter operates at 76.4% of its weather-adjusted potential — revealing a <b>23.6% real loss</b>.
+    </p>
+    <hr style="border:none;border-top:1px solid rgba(255,255,255,0.16);margin:26px 0">
+    <div style="font-size:20px;color:#94A3B8;line-height:1.65">
+      <div><b style="color:#4ADE80">PR ≥ 90%</b> → Healthy operation</div>
+      <div><b style="color:#FBBF24">PR 75–90%</b> → Warning (heat / soiling)</div>
+      <div><b style="color:#F87171">PR &lt; 75% or 0 kW</b> → Critical fault / trip</div>
+    </div>
+  </div>
+</div>
+<div class="page-num">6</div></div></body></html>

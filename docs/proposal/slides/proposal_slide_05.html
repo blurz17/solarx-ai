@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">OBJECTIVE</div>
+<h2 class="title">Turn raw solar logs into calibrated baselines, diagnostics, and forecasts</h2>
+<div class="bar"></div>
+
+<div class="callout-warm" style="margin-bottom:32px">
+  <b>Main objective:</b> Build an end-to-end machine-learning platform (<b>SolarX</b>) that estimates weather-expected AC power, audits real inverter losses, and forecasts multi-day solar output.
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1">
+  
+  <div class="card-white" style="padding:34px 36px;display:flex;gap:24px;align-items:flex-start">
+    <div class="num-badge">1</div>
+    <div>
+      <div style="font-size:29px;font-weight:700;color:#0E2038">Estimate expected AC power</div>
+      <div style="font-size:22.5px;color:#475569;margin-top:10px;line-height:1.48">Predict what each inverter should produce (kW) from irradiation, ambient &amp; module temperature, clouds, humidity, wind, and sun hour.</div>
+    </div>
+  </div>
+
+  <div class="card-white" style="padding:34px 36px;display:flex;gap:24px;align-items:flex-start">
+    <div class="num-badge">2</div>
+    <div>
+      <div style="font-size:29px;font-weight:700;color:#0E2038">Diagnose production gaps</div>
+      <div style="font-size:22.5px;color:#475569;margin-top:10px;line-height:1.48">Compare actual vs. ML-expected power (Loss = Expected − Actual, Performance Ratio = Actual ÷ Expected) across readings or uploaded CSVs.</div>
+    </div>
+  </div>
+
+  <div class="card-white" style="padding:34px 36px;display:flex;gap:24px;align-items:flex-start">
+    <div class="num-badge">3</div>
+    <div>
+      <div style="font-size:29px;font-weight:700;color:#0E2038">Isolate likely root causes</div>
+      <div style="font-size:22.5px;color:#475569;margin-top:10px;line-height:1.48">Distinguish normal nighttime standby from daytime 0-kW inverter outages, +24 °C thermal derating, and soiling/shading losses.</div>
+    </div>
+  </div>
+
+  <div class="card-white" style="padding:34px 36px;display:flex;gap:24px;align-items:flex-start">
+    <div class="num-badge">4</div>
+    <div>
+      <div style="font-size:29px;font-weight:700;color:#0E2038">Forecast 1–7 day generation</div>
+      <div style="font-size:22.5px;color:#475569;margin-top:10px;line-height:1.48">Fetch live Open-Meteo hourly weather, apply NOCT panel-heating physics, and predict 24-hour kW curves and daily kWh totals.</div>
+    </div>
+  </div>
+
+</div>
+<div class="page-num">5</div></div></body></html>

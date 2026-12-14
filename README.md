@@ -6,6 +6,7 @@ End-to-end Machine Learning and full-stack cloud platform for solar photovoltaic
 - **Live Web Application (Vercel):** https://solarx-ai.vercel.app
 - **Live REST API v2 Health (Render Docker):** https://solarx-ai.onrender.com/health/ready
 - **Interactive OpenAPI Reference (Scalar):** https://solarx-ai.onrender.com/scalar/v1
+- **Project Proposal & Final Presentation:** [`docs/proposal/SolarX_Project_Proposal.pdf`](docs/proposal/SolarX_Project_Proposal.pdf) · [`docs/proposal/README.md`](docs/proposal/README.md) · [`docs/presentation/SolarX_Presentation.pdf`](docs/presentation/SolarX_Presentation.pdf)
 - **End-User Guide & Architecture Docs:** [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) · [`docs/api/openapi.yaml`](docs/api/openapi.yaml)
 
 ---

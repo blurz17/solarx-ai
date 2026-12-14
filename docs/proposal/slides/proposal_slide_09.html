@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">WHERE MACHINE LEARNING FITS</div>
+<h2 class="title">Three tightly integrated layers working together</h2>
+<div class="bar"></div>
+
+<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;flex:1">
+  
+  <div class="card-white card-top-blue" style="padding:34px 32px;display:flex;flex-direction:column;gap:16px">
+    <div class="num-badge blue">1</div>
+    <div style="font-size:29px;font-weight:700;color:#0E2038">Weather-to-Power ML Engine</div>
+    <div style="font-size:21.5px;color:#475569;line-height:1.5">Four regression models trained on 77,098 daytime rows learn non-linear irradiance, thermal rise, cloud, humidity, wind, and cyclical hour effects — served via a private Python FastAPI sidecar.</div>
+  </div>
+
+  <div class="card-white card-top-blue" style="padding:34px 32px;display:flex;flex-direction:column;gap:16px">
+    <div class="num-badge blue">2</div>
+    <div style="font-size:29px;font-weight:700;color:#0E2038">C# Clean Architecture Audit Core</div>
+    <div style="font-size:21.5px;color:#475569;line-height:1.5">ASP.NET Core 10 domain policies validate uploaded CSVs, compute expected-vs-actual Performance Ratios, isolate daytime 0-kW trips and thermal stress, and persist workspace audits in PostgreSQL.</div>
+  </div>
+
+  <div class="card-white card-top-blue" style="padding:34px 32px;display:flex;flex-direction:column;gap:16px">
+    <div class="num-badge blue">3</div>
+    <div style="font-size:29px;font-weight:700;color:#0E2038">NOCT Physics + 7-Day Forecast</div>
+    <div style="font-size:21.5px;color:#475569;line-height:1.5">Live hourly weather from Open-Meteo (with MET Norway &amp; Clear-Sky failover) feeds NOCT panel-heating equations and the ML engine to forecast 24-hour kW curves and daily kWh.</div>
+  </div>
+
+</div>
+
+<div class="card-navy" style="margin-top:30px;padding:30px 38px">
+  <div style="font-size:25px;font-weight:700;color:#F59E0B;margin-bottom:14px">How we validate &amp; test it</div>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:28px;font-size:20.5px;color:#E2E8F0;line-height:1.48">
+    <div><b>Chronological split:</b> Strict date-based Train / Val / Test split prevents future data leakage (86.5 kW Test MAE).</div>
+    <div><b>Zero ID leakage:</b> Excluding PLANT_ID &amp; SOURCE_KEY ensures models learn physics, not faulty inverter IDs.</div>
+    <div><b>Automated test suites:</b> xUnit Domain, Application &amp; API integration tests + RFC 7807 ProblemDetails validation.</div>
+  </div>
+</div>
+<div class="page-num">9</div></div></body></html>

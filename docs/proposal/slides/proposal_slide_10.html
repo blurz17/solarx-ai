@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">EXPECTED OUTCOME</div>
+<h2 class="title">What the user will see</h2>
+<div class="bar"></div>
+
+<div style="display:flex;gap:52px;flex:1;align-items:stretch">
+  <!-- Dashboard preview card -->
+  <div class="card-white" style="flex:0.95;padding:38px 40px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 44px rgba(15,33,55,0.08)">
+    <div style="font-size:22px;color:#64748B;font-weight:500">SolarX &nbsp;·&nbsp; Live Platform Preview</div>
+
+    <div style="display:flex;flex-direction:column;gap:22px;margin:14px 0">
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1.5px solid #F1F5F9;font-size:25px">
+        <span style="color:#1E293B">ML Expected AC Power</span>
+        <b style="color:#15803D">790.0 kW</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1.5px solid #F1F5F9;font-size:25px">
+        <span style="color:#1E293B">Actual Inverter Output</span>
+        <b style="color:#D97706">612.0 kW (−22.5%)</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:16px;border-bottom:1.5px solid #F1F5F9;font-size:25px">
+        <span style="color:#1E293B">Fleet Audit Status</span>
+        <b style="color:#0E2038">77.5% PR · Warning</b>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:25px">
+        <span style="color:#1E293B">Tomorrow 24h Forecast</span>
+        <b style="color:#0284C7">5,420 kWh (Peak 12:00)</b>
+      </div>
+    </div>
+
+    <div style="background:#ECFDF5;border:2.5px solid #16A34A;border-radius:16px;padding:22px;text-align:center;font-size:25px;font-weight:700;color:#166534">
+      Action: Inspect thermal rise (+21 °C) &amp; clean array
+    </div>
+    <div style="text-align:center;font-size:17.5px;color:#94A3B8">Live cloud deployment: solarx-ai.vercel.app</div>
+  </div>
+
+  <!-- Deliverables & 4-Phase Plan -->
+  <div style="flex:1.08;display:flex;flex-direction:column;justify-content:space-between;padding:8px 0">
+    <div>
+      <div style="font-size:32px;font-weight:800;color:#D97706;margin-bottom:18px">Deliverables</div>
+      <ul style="list-style:disc;padding-left:30px;display:flex;flex-direction:column;gap:14px;font-size:24px;color:#1E293B;line-height:1.45">
+        <li>Interactive <b>Angular 22</b> web app (Power Simulator, CSV Fleet Loss Audit, 7-Day Forecast &amp; Model Benchmarks)</li>
+        <li><b>ASP.NET Core 10</b> Clean Architecture API (<code>/api/v2</code>) paired with a private <b>Python FastAPI</b> ML inference sidecar</li>
+        <li>Reproducible <b>Multi-Stage Docker</b> container, Neon PostgreSQL persistence, and interactive Scalar OpenAPI docs</li>
+      </ul>
+    </div>
+
+    <div>
+      <div style="font-size:32px;font-weight:800;color:#D97706;margin-bottom:18px">4-phase execution plan</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">
+        <div class="card-white card-top-amber" style="padding:20px 18px">
+          <div style="font-size:22px;font-weight:800;color:#0E2038">Phase 1</div>
+          <div style="font-size:19px;color:#475569;margin-top:8px;line-height:1.4">Dataset merge, EDA &amp; cyclical feature pipeline</div>
+        </div>
+        <div class="card-white card-top-amber" style="padding:20px 18px">
+          <div style="font-size:22px;font-weight:800;color:#0E2038">Phase 2</div>
+          <div style="font-size:19px;color:#475569;margin-top:8px;line-height:1.4">4-model training, ID ablation &amp; joblib export</div>
+        </div>
+        <div class="card-white card-top-amber" style="padding:20px 18px">
+          <div style="font-size:22px;font-weight:800;color:#0E2038">Phase 3</div>
+          <div style="font-size:19px;color:#475569;margin-top:8px;line-height:1.4">.NET 10 API, Python sidecar &amp; CSV audit engine</div>
+        </div>
+        <div class="card-white card-top-amber" style="padding:20px 18px">
+          <div style="font-size:22px;font-weight:800;color:#0E2038">Phase 4</div>
+          <div style="font-size:19px;color:#475569;margin-top:8px;line-height:1.4">Angular 22 UI, 7-day forecast &amp; cloud deploy</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="page-num">10</div></div></body></html>

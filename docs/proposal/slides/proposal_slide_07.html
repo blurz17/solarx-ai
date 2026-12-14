@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">THE SOLUTION, STEP BY STEP</div>
+<h2 class="title">Four simple steps, in plain language</h2>
+<div class="bar"></div>
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:24px;flex:1">
+  
+  <div class="card-white card-top-amber" style="padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div class="num-badge" style="margin-bottom:22px">1</div>
+      <div style="font-size:30px;font-weight:800;color:#0E2038;margin-bottom:14px">Ingest &amp; Engineer</div>
+      <div style="font-size:21.5px;color:#475569;line-height:1.5">Read weather and inverter data, validate ranges, and engineer physical features (thermal rise ΔT and cyclical sun-hour sin/cos).</div>
+    </div>
+    <div style="background:#FEF3C7;border-left:5px solid #F59E0B;border-radius:10px;padding:14px 16px;font-size:19px;font-weight:600;color:#92400E;margin-top:22px">
+      Example: 0.78 kW/m², ΔT = +18 °C, 12:00
+    </div>
+  </div>
+
+  <div class="card-white card-top-amber" style="padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div class="num-badge" style="margin-bottom:22px">2</div>
+      <div style="font-size:30px;font-weight:800;color:#0E2038;margin-bottom:14px">Predict Baseline</div>
+      <div style="font-size:21.5px;color:#475569;line-height:1.5">Score leak-free ML models (Gradient Boosting, XGBoost, Random Forest, Linear Regression) without station-ID memorization.</div>
+    </div>
+    <div style="background:#FEF3C7;border-left:5px solid #F59E0B;border-radius:10px;padding:14px 16px;font-size:19px;font-weight:600;color:#92400E;margin-top:22px">
+      Example: expected 445.0 kW per inverter
+    </div>
+  </div>
+
+  <div class="card-white card-top-amber" style="padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div class="num-badge" style="margin-bottom:22px">3</div>
+      <div style="font-size:30px;font-weight:800;color:#0E2038;margin-bottom:14px">Audit &amp; Diagnose</div>
+      <div style="font-size:21.5px;color:#475569;line-height:1.5">Compute loss kW and Performance Ratio per reading or across a full uploaded plant CSV, isolating outages and thermal stress.</div>
+    </div>
+    <div style="background:#FEF3C7;border-left:5px solid #F59E0B;border-radius:10px;padding:14px 16px;font-size:19px;font-weight:600;color:#92400E;margin-top:22px">
+      Example: actual 340 kW → 23.6% loss
+    </div>
+  </div>
+
+  <div class="card-white card-top-amber" style="padding:32px 28px;display:flex;flex-direction:column;justify-content:space-between">
+    <div>
+      <div class="num-badge" style="margin-bottom:22px">4</div>
+      <div style="font-size:30px;font-weight:800;color:#0E2038;margin-bottom:14px">Forecast 1–7 Days</div>
+      <div style="font-size:21.5px;color:#475569;line-height:1.5">Pull live hourly weather for any GPS site, estimate module heating via NOCT physics, and project 24-hour kW &amp; daily kWh.</div>
+    </div>
+    <div style="background:#FEF3C7;border-left:5px solid #F59E0B;border-radius:10px;padding:14px 16px;font-size:19px;font-weight:600;color:#92400E;margin-top:22px">
+      Example: tomorrow 5,420 kWh · peak 12:00
+    </div>
+  </div>
+
+</div>
+
+<div style="text-align:center;font-size:23px;color:#64748B;margin-top:26px">
+  Supports instant single-point simulation, multi-inverter CSV fleet uploads, and live GPS weather forecasting.
+</div>
+<div class="page-num">7</div></div></body></html>

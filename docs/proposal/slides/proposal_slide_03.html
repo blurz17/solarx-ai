@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  font-family: 'Poppins', 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.slide {
+  width: 1920px;
+  height: 1080px;
+  position: relative;
+  padding: 84px 110px 68px;
+  display: flex;
+  flex-direction: column;
+}
+.slide.cream {
+  background: #FAF8F3;
+  color: #0F2137;
+}
+.slide.navy {
+  background: radial-gradient(circle at 96% 96%, #1B4E4B 0%, #102A49 42%, #0B1930 100%);
+  color: #FFFFFF;
+}
+.kicker {
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #D97706;
+  margin-bottom: 12px;
+}
+h1.hero {
+  font-size: 92px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  color: #FFFFFF;
+}
+h2.title {
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  color: #0E2038;
+}
+.bar {
+  width: 104px;
+  height: 7px;
+  border-radius: 4px;
+  background: #F59E0B;
+  margin-top: 20px;
+  margin-bottom: 34px;
+}
+.page-num {
+  position: absolute;
+  right: 72px;
+  bottom: 42px;
+  font-size: 21px;
+  font-weight: 500;
+  color: #7C8798;
+}
+.callout-warm {
+  background: #FBF1E3;
+  border-left: 8px solid #F59E0B;
+  border-radius: 14px;
+  padding: 26px 32px;
+  font-size: 26px;
+  line-height: 1.48;
+  color: #1F2937;
+}
+.card-white {
+  background: #FFFFFF;
+  border: 1.5px solid #E6E2D8;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(15, 33, 55, 0.04);
+}
+.card-top-amber {
+  border-top: 8px solid #F59E0B;
+}
+.card-top-blue {
+  border-top: 8px solid #0EA5E9;
+}
+.card-navy {
+  background: #0B1F3A;
+  color: #FFFFFF;
+  border-radius: 22px;
+}
+.num-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: #F59E0B;
+  color: #FFFFFF;
+  font-size: 26px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.num-badge.blue {
+  background: #0EA5E9;
+}
+.team-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 13px 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #F8FAFC;
+  font-size: 22px;
+  font-weight: 500;
+}
+</style></head>
+<body><div class="slide cream">
+<div class="kicker">TARGET USERS</div>
+<h2 class="title">Who needs this?</h2>
+<div class="bar"></div>
+<p style="font-size:28px;color:#334155;margin-bottom:34px">
+  Anyone operating solar inverters who needs weather-adjusted diagnostics and 7-day forecasts without $10,000+ sensor hardware.
+</p>
+
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:26px;flex:1">
+  
+  <div class="card-white card-top-amber" style="padding:34px 30px;display:flex;flex-direction:column;gap:18px">
+    <svg width="64" height="64" viewBox="0 0 64 64"><rect x="10" y="14" width="44" height="38" rx="5" stroke="#F59E0B" stroke-width="4" fill="none"/><line x1="24" y1="14" x2="24" y2="52" stroke="#F59E0B" stroke-width="3.5"/><line x1="39" y1="14" x2="39" y2="52" stroke="#F59E0B" stroke-width="3.5"/><line x1="10" y1="27" x2="54" y2="27" stroke="#F59E0B" stroke-width="3.5"/><line x1="10" y1="39" x2="54" y2="39" stroke="#F59E0B" stroke-width="3.5"/></svg>
+    <div style="font-size:28px;font-weight:700;color:#0E2038;line-height:1.25">Commercial &amp; factory rooftops</div>
+    <div style="font-size:22px;color:#475569;line-height:1.5">0.5–10 MW rooftop arrays where undetected inverter losses directly inflate monthly electricity bills.</div>
+  </div>
+
+  <div class="card-white card-top-amber" style="padding:34px 30px;display:flex;flex-direction:column;gap:18px">
+    <svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="22" r="10" stroke="#F59E0B" stroke-width="4" fill="none"/><path d="M14 52 C14 40 50 40 50 52" stroke="#F59E0B" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+    <div style="font-size:28px;font-weight:700;color:#0E2038;line-height:1.25">Solar O&amp;M service teams</div>
+    <div style="font-size:22px;color:#475569;line-height:1.5">Field engineers maintaining dozens of inverters who need fast triage between 0-kW trips, heat, and dust.</div>
+  </div>
+
+  <div class="card-white card-top-amber" style="padding:34px 30px;display:flex;flex-direction:column;gap:18px">
+    <svg width="64" height="64" viewBox="0 0 64 64"><path d="M10 48 L22 20 L54 20 L42 48 Z" stroke="#F59E0B" stroke-width="4" fill="none"/><line x1="32" y1="48" x2="32" y2="56" stroke="#F59E0B" stroke-width="4"/></svg>
+    <div style="font-size:28px;font-weight:700;color:#0E2038;line-height:1.25">Multi-inverter solar parks</div>
+    <div style="font-size:22px;color:#475569;line-height:1.5">Utility and microgrid stations needing automated CSV fleet audits instead of manual spreadsheet reviews.</div>
+  </div>
+
+  <div class="card-white card-top-amber" style="padding:34px 30px;display:flex;flex-direction:column;gap:18px">
+    <svg width="64" height="64" viewBox="0 0 64 64"><polyline points="10,46 24,32 36,38 52,18" stroke="#F59E0B" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="52" cy="18" r="4.5" fill="#F59E0B"/></svg>
+    <div style="font-size:28px;font-weight:700;color:#0E2038;line-height:1.25">Energy &amp; grid planners</div>
+    <div style="font-size:22px;color:#475569;line-height:1.5">Operators requiring 1–7 day hourly kW and daily kWh solar forecasts to schedule loads and batteries.</div>
+  </div>
+
+</div>
+
+<div class="card-navy" style="margin-top:32px;padding:26px 40px;font-size:27px;font-weight:500">
+  Common need: a clear answer to <span style="color:#FBBF24;font-weight:700">"Is my solar plant performing as expected today — and what will it generate tomorrow?"</span>
+</div>
+<div class="page-num">3</div></div></body></html>
