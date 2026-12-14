@@ -1,0 +1,71 @@
+{
+  "total_merged_rows": 136476,
+  "daytime_rows": 77098,
+  "train_rows": 53338,
+  "val_rows": 11968,
+  "test_rows": 11792,
+  "active_test_rows": 9922,
+  "outage_count": 496,
+  "healthy_inverters": 26,
+  "warning_inverters": 4,
+  "critical_inverters": 14,
+  "worst_inverters": [
+    {
+      "PLANT_ID": 4136001,
+      "SOURCE_KEY": "Qf4GUc1pJu5T6c6",
+      "readings": 227,
+      "actual_kw": 303.616809314034,
+      "expected_kw": 445.04320386070697,
+      "outages": 55,
+      "gap_kw": 141.42639454667295,
+      "pr": 0.682218729957423,
+      "loss_pct": 31.778127004257694
+    },
+    {
+      "PLANT_ID": 4136001,
+      "SOURCE_KEY": "Quc1TzYxW2pYoWX",
+      "readings": 227,
+      "actual_kw": 315.0964568911265,
+      "expected_kw": 445.04320386070697,
+      "outages": 35,
+      "gap_kw": 129.9467469695805,
+      "pr": 0.7080131864899746,
+      "loss_pct": 29.19868135100254
+    },
+    {
+      "PLANT_ID": 4136001,
+      "SOURCE_KEY": "Et9kgGMDl729KT4",
+      "readings": 227,
+      "actual_kw": 327.9572498426684,
+      "expected_kw": 445.04320386070697,
+      "outages": 39,
+      "gap_kw": 117.08595401803859,
+      "pr": 0.7369110391927588,
+      "loss_pct": 26.30889608072412
+    },
+    {
+      "PLANT_ID": 4136001,
+      "SOURCE_KEY": "Mx2yZCDsyf6DPfv",
+      "readings": 227,
+      "actual_kw": 332.78835326200965,
+      "expected_kw": 445.04320386070697,
+      "outages": 48,
+      "gap_kw": 112.25485059869732,
+      "pr": 0.747766397453332,
+      "loss_pct": 25.223360254666805
+    },
+    {
+      "PLANT_ID": 4136001,
+      "SOURCE_KEY": "V94E5Ben1TlhnDV",
+      "readings": 227,
+      "actual_kw": 334.23454373820016,
+      "expected_kw": 445.04320386070697,
+      "outages": 46,
+      "gap_kw": 110.80866012250681,
+      "pr": 0.7510159482017648,
+      "loss_pct": 24.898405179823524
+    }
+  ],
+  "dc_ac_plant1": 10.21,
+  "dc_ac_plant2": 1.02
+}
