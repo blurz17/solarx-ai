@@ -14,7 +14,7 @@ export interface VirtualTableColumn<T> { key: keyof T; label: string; render?: (
         </tbody>
       </table>
     </div>`,
-  styles: [`:host{display:block;min-width:0}.viewport{overflow:auto;width:100%;border:1px solid var(--sc-input-border);border-radius:8px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}caption{text-align:left;padding:10px;color:var(--sc-text-secondary)}th,td{padding:10px;border-bottom:1px solid var(--sc-input-border);vertical-align:top}th{position:sticky;top:0;background:var(--sc-bg-surface);z-index:1;font-weight:600}.spacer td{padding:0;border:0}`],
+  styles: [`:host{display:block;min-width:0}.viewport{overflow:auto;width:100%;border:1px solid #E2E8F0;border-radius:12px}table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}caption{text-align:left;padding:10px 12px;color:#64748B;font-size:12.5px}th,td{padding:11px 12px;border-bottom:1px solid #F1F5F9;vertical-align:top}th{position:sticky;top:0;background:#F8FAFC;z-index:1;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#64748B}tbody tr:hover{background:#F8FAFC}.spacer td{padding:0;border:0}`],
 })
 export class ScVirtualTableComponent<T extends object> {
   readonly rows = input<T[]>([]);

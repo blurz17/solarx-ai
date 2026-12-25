@@ -1,31 +1,32 @@
 @use 'sass:map';
 
 $sc-color-tokens: (
-  green-900: #173F35,
-  green-700: #2B5D4C,
-  green-500: #2B5D4C,
-  green-300: #6F9A83,
-  mint: #BED4C6,
-  'gold': #E7D48C,
-  text-primary: #173F35,
-  text-secondary: #5C6E64,
-  bg-app: #F3F6F4,
+  green-900: #0F172A,
+  green-700: #D97706,
+  green-500: #F59E0B,
+  green-300: #FCD34D,
+  mint: #FEF3C7,
+  'gold': #F59E0B,
+  text-primary: #0F172A,
+  text-secondary: #475569,
+  bg-app: #F4F7FB,
   bg-surface: #FFFFFF,
-  input-border: #DFE7E1,
-  nav-active: #DDEFE4,
-  band-urgent: #173F35,
-  band-soon: #2B5D4C,
-  band-monitor: #5C6E64,
-  band-ok: #BED4C6,
-  chart-1: #2B5D4C,
-  chart-2: #5C6E64,
-  chart-3: #2B5D4C,
-  chart-4: #E7D48C,
-  chart-grid: #DFE7E1,
-  chart-axis: #5C6E64
+  input-border: #E2E8F0,
+  nav-active: #FFF7ED,
+  band-urgent: #DC2626,
+  band-soon: #D97706,
+  band-monitor: #0284C7,
+  band-ok: #10B981,
+  chart-1: #0284C7,
+  chart-2: #6366F1,
+  chart-3: #F59E0B,
+  chart-4: #10B981,
+  chart-grid: #E2E8F0,
+  chart-axis: #64748B
 );
 
 :root {
+  /* Legacy token names remapped to the vibrant SolarX palette for seamless compatibility */
   --sc-green-900: #{map.get($sc-color-tokens, green-900)};
   --sc-green-700: #{map.get($sc-color-tokens, green-700)};
   --sc-green-500: #{map.get($sc-color-tokens, green-500)};
@@ -48,30 +49,64 @@ $sc-color-tokens: (
   --sc-chart-4: #{map.get($sc-color-tokens, chart-4)};
   --sc-chart-grid: #{map.get($sc-color-tokens, chart-grid)};
   --sc-chart-axis: #{map.get($sc-color-tokens, chart-axis)};
+
+  /* Vibrant SolarX semantic system */
+  --sx-sidebar-bg: #0F172A;
+  --sx-sidebar-elevated: #1E293B;
+  --sx-sidebar-border: rgba(148, 163, 184, 0.14);
+  --sx-sidebar-text: #CBD5E1;
+  --sx-sidebar-muted: #64748B;
+  --sx-amber: #F59E0B;
+  --sx-amber-strong: #EA580C;
+  --sx-amber-soft: #FFFBEB;
+  --sx-amber-border: #FDE68A;
+  --sx-amber-text: #B45309;
+  --sx-sky: #0EA5E9;
+  --sx-sky-strong: #0284C7;
+  --sx-sky-soft: #F0F9FF;
+  --sx-sky-border: #BAE6FD;
+  --sx-sky-text: #0369A1;
+  --sx-emerald: #10B981;
+  --sx-emerald-soft: #ECFDF5;
+  --sx-emerald-border: #A7F3D0;
+  --sx-emerald-text: #047857;
+  --sx-rose: #EF4444;
+  --sx-rose-strong: #DC2626;
+  --sx-rose-soft: #FEF2F2;
+  --sx-rose-border: #FECACA;
+  --sx-rose-text: #B91C1C;
+  --sx-violet: #6366F1;
+  --sx-violet-soft: #EEF2FF;
+  --sx-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --sx-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.05), 0 8px 24px -6px rgba(15, 23, 42, 0.06);
+  --sx-shadow-btn: 0 4px 12px -2px rgba(234, 88, 12, 0.32);
+  --sx-font-display: 'Outfit', 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --sx-font-body: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --sx-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 }
 
-$sc-font-family: Inter, system-ui, sans-serif;
+$sc-font-family: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
 $sc-font-weight-regular: 400;
 $sc-font-weight-medium: 500;
 $sc-font-weight-semibold: 600;
 $sc-font-size-body-sm: 12px;
 
 $sc-type-scale: (
-  display-lg: (48px, 600, 69.6px),
-  display: (30px, 600, normal),
-  heading-xl: (32px, 600, normal),
-  heading-lg: (32px, 600, normal),
-  heading: (20px, 600, normal),
-  heading-sm: (18px, 600, normal),
-  body-lg: (17px, 400, 24.65px),
-  body: (14px, 400, 20.3px),
-  body-sm: (12px, 400, normal),
-  body-xs: (11px, 400, 15.95px),
-  label: (13px, 500, normal),
-  button: (14px, 600, normal),
-  eyebrow: (12px, 600, normal),
-  wordmark-auth: (20px, 600, normal),
-  wordmark: (18px, 600, normal)
+  display-lg: (48px, 700, 1.15),
+  display: (30px, 700, 1.2),
+  heading-xl: (32px, 700, 1.2),
+  heading-lg: (30px, 700, 1.2),
+  heading: (20px, 700, 1.3),
+  heading-sm: (18px, 600, 1.3),
+  body-lg: (17px, 400, 1.5),
+  body: (14px, 400, 1.5),
+  body-sm: (12px, 400, 1.45),
+  body-xs: (11px, 400, 1.45),
+  label: (13px, 600, 1.3),
+  button: (14px, 600, 1.2),
+  eyebrow: (11px, 700, 1.2),
+  wordmark-auth: (20px, 700, 1.2),
+  wordmark: (18px, 700, 1.2)
 );
 
 $sc-space-1: 4px;
@@ -101,23 +136,23 @@ $sc-space-scale: (
   '16': 64px
 );
 
-$sc-radius-cell: 5px;
-$sc-radius-control: 8px;
-$sc-radius-card: 12px;
-$sc-radius-primary-button: 12px;
+$sc-radius-cell: 6px;
+$sc-radius-control: 10px;
+$sc-radius-card: 16px;
+$sc-radius-primary-button: 10px;
 $sc-radius-small-button: 8px;
-$sc-radius-scale: (cell: 5px, control: 8px, card: 12px, primary-button: 12px, small-button: 8px);
+$sc-radius-scale: (cell: 6px, control: 10px, card: 16px, primary-button: 10px, small-button: 8px);
 
 $sc-breakpoint-mobile: 768px;
 $sc-breakpoint-tablet: 1024px;
-$sc-content-max-width: 1144px;
+$sc-content-max-width: 1220px;
 $sc-auth-brand-panel-width: 640px;
 $sc-auth-form-panel-width: 800px;
 $sc-auth-form-width: 420px;
 $sc-auth-vertical-padding: 56px;
-$sc-header-height-app: 72px;
-$sc-header-height-auth: 80px;
-$sc-sidebar-width: 232px;
+$sc-header-height-app: 68px;
+$sc-header-height-auth: 76px;
+$sc-sidebar-width: 260px;
 $sc-page-padding: 32px;
 $sc-auth-horizontal-padding: 48px;
 $sc-spacing-page-content: 24px;
@@ -127,12 +162,12 @@ $sc-spacing-label-control: 8px;
 $sc-spacing-form-internal: 24px;
 $sc-spacing-card-internal-min: 8px;
 $sc-spacing-card-internal-max: 16px;
-$sc-spacing-sidebar-items: 8px;
+$sc-spacing-sidebar-items: 6px;
 $sc-spacing-auth-form-internal: 24px;
-$sc-sidebar-item-height: 48px;
+$sc-sidebar-item-height: 44px;
 $sc-sidebar-eyebrow-size: 10px;
-$sc-sidebar-label-size: 13px;
-$sc-header-padding-app: 32px;
+$sc-sidebar-label-size: 13.5px;
+$sc-header-padding-app: 28px;
 $sc-auth-solar-cell-width: 82px;
 $sc-auth-solar-cell-height: 56px;
 $sc-auth-solar-cell-gap: 6px;

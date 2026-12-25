@@ -8,6 +8,6 @@ export class AppTitleStrategy extends TitleStrategy {
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
     const title = this.buildTitle(snapshot);
-    this.documentTitle.setTitle(title ? `${title} · SolarClean AI` : 'SolarClean AI');
+    this.documentTitle.setTitle(title ? `${title} · SolarX` : 'SolarX — Solar Intelligence');
   }
 }

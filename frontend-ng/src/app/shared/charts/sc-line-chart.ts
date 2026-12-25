@@ -71,8 +71,24 @@ export class ScLineChartComponent {
   readonly xTicks = computed(() => {
     const domain = this.xDomain();
     if (this.xType() !== 'date' || !domain) return [] as { label: string; position: number; anchor: 'start' | 'middle' | 'end' }[];
-    const [start, end] = [String(domain[0]), String(domain[1])].sort();
+    const startRaw = String(domain[0]);
+    const endRaw = String(domain[1]);
     const scale = this.xScale();
+    if (startRaw.includes('T') || endRaw.includes('T')) {
+      const sMs = this.xValue(startRaw);
+      const eMs = this.xValue(endRaw);
+      const fmt = (ms: number) => {
+        const d = new Date(ms);
+        return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}h`;
+      };
+      const steps = 4;
+      return Array.from({ length: steps + 1 }, (_, i) => {
+        const ms = sMs + ((eMs - sMs) * i) / steps;
+        const anchor: 'start' | 'middle' | 'end' = i === 0 ? 'start' : i === steps ? 'end' : 'middle';
+        return { label: fmt(ms), position: scale.map(ms), anchor };
+      });
+    }
+    const [start, end] = [startRaw, endRaw].sort();
     const interior = dateTicks([start, end], 5)
       .filter(date => date > start && date < end)
       .map(label => ({ label, position: scale.map(this.xValue(label)), anchor: 'middle' as const }))

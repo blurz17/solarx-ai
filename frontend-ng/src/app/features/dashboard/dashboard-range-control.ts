@@ -20,14 +20,20 @@ import { AnalyticsRange } from './dashboard-model';
     </div>
   `,
   styles: [`
-    :host{display:block}.range-control{display:flex;align-items:end;gap:12px;flex-wrap:wrap}label{display:grid;gap:5px;color:var(--sc-text-secondary);font:500 12px Inter,system-ui,sans-serif}input{min-height:38px;padding:7px 10px;border:1px solid var(--sc-input-border);border-radius:8px;color:var(--sc-text-primary);background:var(--sc-bg-surface);font:14px Inter,system-ui,sans-serif}.separator{padding-bottom:10px;color:var(--sc-text-secondary);font:12px Inter,system-ui,sans-serif}fieldset{display:flex;gap:4px;margin:0 0 0 auto;padding:3px;border:1px solid var(--sc-input-border);border-radius:9px}legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}button{padding:7px 12px;border:0;border-radius:6px;color:var(--sc-text-secondary);background:transparent;font:500 12px Inter,system-ui,sans-serif;cursor:pointer}button.active{color:var(--sc-green-900);background:var(--sc-nav-active)}button:focus-visible,input:focus-visible{outline:2px solid var(--sc-green-500);outline-offset:2px}@media(max-width:600px){.range-control{align-items:stretch}.range-control label{flex:1;min-width:130px}fieldset{margin-left:0}}
+    :host{display:block}
+    .range-control{display:flex;align-items:end;gap:10px;flex-wrap:wrap}
+    label{display:grid;gap:5px;color:#475569;font:600 11.5px var(--sx-font-body);text-transform:uppercase;letter-spacing:.03em}
+    input{min-height:40px;padding:7px 11px;border:1.5px solid #CBD5E1;border-radius:10px;color:#0F172A;background:#FFFFFF;font:500 13.5px var(--sx-font-body)}
+    input:focus{border-color:#F59E0B;outline:3px solid rgba(245,158,11,.16)}
+    .separator{padding-bottom:11px;color:#64748B;font:600 12px var(--sx-font-body)}
+    fieldset{display:inline-flex;gap:4px;margin:0 0 0 auto;padding:4px;border:1px solid #E2E8F0;border-radius:10px;background:#F1F5F9}
+    legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    button{min-height:32px;padding:0 12px;border:0;border-radius:7px;color:#475569;background:transparent;font:600 12px var(--sx-font-body);cursor:pointer}
+    button.active{color:#0F172A;background:#FFFFFF;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+    @media(max-width:600px){.range-control{align-items:stretch}.range-control label{flex:1;min-width:130px}fieldset{margin-left:0}}
   `],
 })
 export class DashboardRangeControlComponent {
-  /** The last value seen in the DOM. Edits merge into THIS, not the committed range, so
-    *  intermediate (possibly invalid) pairs are validated against the user's on-screen
-    *  intent instead of a stale committed `range` — otherwise a two-step move to an
-    *  earlier window can never complete (each step is rejected against the old range). */
   private lastDomRange: AnalyticsRange | undefined;
 
   readonly range = input.required<AnalyticsRange>();
@@ -37,11 +43,6 @@ export class DashboardRangeControlComponent {
   readonly granularityChange = output<'day' | 'week'>();
 
   constructor() {
-    // Sync from external changes (e.g. the store rejecting an edit re-renders the
-    // committed values), but NOT after a user edit: while the user is mid-edit the
-    // DOM may transiently hold an invalid pair, and merging edits into the DOM
-    // value (not the committed range) is what lets a two-step move to an earlier
-    // window complete instead of deadlocking against the old committed range.
     effect(() => {
       this.lastDomRange = { ...this.range() };
     });
